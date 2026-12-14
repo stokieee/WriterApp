@@ -565,6 +565,12 @@
 
   <!-- SCREEN 4: APPEARANCE / AI KEY / COPY / PASTE / EXPORT / IMPORT -->
   <div class="screen" id="screen-backup">
+    <span class="section-label">Folder Storage (Story Helper/)</span>
+    <div class="sheet-actions">
+      <button class="full-btn primary" onclick="syncAllToFolders(false)">📁 Sync All Books to "Story Helper" Folder</button>
+      <p class="hint-text" id="folder-sync-status">Auto-saves every change into /storage/emulated/0/Story Helper/ (with each book in its own folder).</p>
+    </div>
+
     <span class="section-label">Appearance</span>
     <div class="sheet-actions">
       <button class="full-btn center" id="theme-toggle-btn" onclick="toggleDarkMode()">🌙 Switch to Dark Mode</button>
@@ -595,7 +601,7 @@
       </div>
     </div>
 
-    <span class="section-label">Download & Load Files</span>
+    <span class="section-label">Save Files to Folder / Load Backup</span>
     <div class="sheet-actions">
       <div class="row-2">
         <button class="full-btn center" onclick="exportTxt()">📥 Book (.txt)</button>
@@ -763,11 +769,79 @@
   let isFetching = false;
   let deleteConfirmTimer = null;
   let deleteBookConfirmTimer = null;
+  let autoSyncTimer = null;
+
+  function safeFolderName(str) {
+    return (str || 'Untitled_Book').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'Untitled_Book';
+  }
+
+  function buildStoryTextForBook(book) {
+    return `# ${book.title}\n\n` + book.chapters.map((c, i) => `=== ${c.title || 'Chapter '+(i+1)} ===\n\n${c.text}`).join('\n\n\n');
+  }
+  function buildOutlineTextForBook(book) {
+    return `# ${book.title} — Outline\n\n` + book.chapters.map((c, i) => {
+      const title = `=== ${c.title || 'Chapter '+(i+1)} ===`;
+      const beats = c.beats.length
+        ? c.beats.map((b, idx) => `${b.done ? '[x]' : '[ ]'} Beat ${idx + 1}: ${b.text || '(empty)'}`).join('\n')
+        : '(No beats yet)';
+      return `${title}\n${beats}`;
+    }).join('\n\n');
+  }
+  function buildLoreTextForBook(book) {
+    normalizeBookLore(book);
+    if (!book.loreGroups || book.loreGroups.length === 0) return `# ${book.title} — Story Bible\n\n(No entries yet)`;
+    return `# ${book.title} — Story Bible\n\n` + book.loreGroups.map(g => {
+      const header = `=== ${g.title || 'Untitled Group'} ===`;
+      const items = (g.items && g.items.length > 0)
+        ? g.items.map(l => {
+            const chStr = l.chapterIdx >= 0 ? ` (${chapterLabel(book, l.chapterIdx)})` : '';
+            const shiftsStr = (l.shifts && l.shifts.length > 0)
+              ? '\n' + l.shifts.map(s => `  ↳ [${chapterLabel(book, s.chapterIdx)}] ${s.note}`).join('\n')
+              : '';
+            return `[${l.type}] ${l.name || '(Unnamed)'}${chStr}\n${l.details || ''}${shiftsStr}`;
+          }).join('\n\n')
+        : '(Empty group)';
+      return `${header}\n${items}`;
+    }).join('\n\n\n');
+  }
+
+  // Syncs full library JSON + individual book folders into /storage/emulated/0/Story Helper/
+  function syncAllToFolders(silent = true) {
+    if (!window.AndroidStorage || !window.AndroidStorage.saveFile) {
+      if (!silent) {
+        download('Story_Library_Backup.json', JSON.stringify(lib, null, 2), 'application/json');
+      }
+      return;
+    }
+
+    const jsonRes = window.AndroidStorage.saveFile("", "Story_Library_Backup.json", JSON.stringify(lib, null, 2), silent);
+    lib.books.forEach(book => {
+      const folder = safeFolderName(book.title);
+      window.AndroidStorage.saveFile(folder, `${folder}_Story.txt`, buildStoryTextForBook(book), true);
+      window.AndroidStorage.saveFile(folder, `${folder}_Outline.txt`, buildOutlineTextForBook(book), true);
+      window.AndroidStorage.saveFile(folder, `${folder}_Lore.txt`, buildLoreTextForBook(book), true);
+    });
+
+    const statusEl = document.getElementById('folder-sync-status');
+    if (statusEl) {
+      if (String(jsonRes).startsWith("ERROR:")) {
+        statusEl.textContent = "⚠️ Folder permission needed: enable 'Allow access to manage all files' for Story Helper in Android Settings.";
+        statusEl.style.color = "#ef4444";
+      } else {
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        statusEl.textContent = `✅ Synced at ${now} → /storage/emulated/0/Story Helper/ (${lib.books.length} book folder${lib.books.length === 1 ? '' : 's'}).`;
+        statusEl.style.color = "#16a34a";
+      }
+    }
+  }
 
   function persist() {
     curBook().updatedAt = Date.now();
     localStorage.setItem('storyLibrary_v1', JSON.stringify(lib));
+    clearTimeout(autoSyncTimer);
+    autoSyncTimer = setTimeout(() => syncAllToFolders(true), 1200);
   }
+
   function curBook() {
     const b = lib.books[lib.bookIdx];
     normalizeBookLore(b);
@@ -1239,7 +1313,6 @@
     renderLore();
   }
 
-  // Moving an entry from Group A to Group B automatically records a change log entry!
   function transferLoreItem(fromG, iIdx, toG) {
     if (fromG === toG) return;
     const book = curBook();
@@ -1295,7 +1368,6 @@
     showToast('Entry removed');
   }
 
-  // Showcase linked Lore events & character household/location shifts directly on the Outline screen
   function renderOutlineChapterEvents() {
     const book = curBook();
     const activeChIdx = book.chIdx;
@@ -1325,7 +1397,7 @@
     }
   }
 
-  // Quick-Peek Lore Sheet (Collapsible groups in Write & Outline)
+  // Quick-Peek Lore Sheet
   function openLorePeek() {
     document.getElementById('peek-lore-search').value = '';
     renderLorePeekList();
@@ -1649,7 +1721,7 @@
         throw new Error("Request timed out after 20s. Check your internet or try again.");
       }
       if (err.message === "Failed to fetch" || err.message.includes("NetworkError")) {
-        throw new Error("Blocked by previewer or offline. Open this HTML file directly in Chrome!");
+        throw new Error("Blocked by previewer or offline. Check your internet connection!");
       }
       throw err;
     }
@@ -1889,38 +1961,10 @@
   }
   function clearNote() { curCh().note = ""; persist(); render(); }
 
-  // Copy & Paste Import Helpers (Scoped to Current Book)
-  function buildStoryText() {
-    const book = curBook();
-    return `# ${book.title}\n\n` + book.chapters.map((c, i) => `=== ${c.title || 'Chapter '+(i+1)} ===\n\n${c.text}`).join('\n\n\n');
-  }
-  function buildOutlineText() {
-    const book = curBook();
-    return `# ${book.title} — Outline\n\n` + book.chapters.map((c, i) => {
-      const title = `=== ${c.title || 'Chapter '+(i+1)} ===`;
-      const beats = c.beats.length
-        ? c.beats.map((b, idx) => `${b.done ? '[x]' : '[ ]'} Beat ${idx + 1}: ${b.text || '(empty)'}`).join('\n')
-        : '(No beats yet)';
-      return `${title}\n${beats}`;
-    }).join('\n\n');
-  }
-  function buildLoreText() {
-    const book = curBook();
-    if (!book.loreGroups || book.loreGroups.length === 0) return `# ${book.title} — Story Bible\n\n(No entries yet)`;
-    return `# ${book.title} — Story Bible\n\n` + book.loreGroups.map(g => {
-      const header = `=== ${g.title || 'Untitled Group'} ===`;
-      const items = (g.items && g.items.length > 0)
-        ? g.items.map(l => {
-            const chStr = l.chapterIdx >= 0 ? ` (${chapterLabel(book, l.chapterIdx)})` : '';
-            const shiftsStr = (l.shifts && l.shifts.length > 0)
-              ? '\n' + l.shifts.map(s => `  ↳ [${chapterLabel(book, s.chapterIdx)}] ${s.note}`).join('\n')
-              : '';
-            return `[${l.type}] ${l.name || '(Unnamed)'}${chStr}\n${l.details || ''}${shiftsStr}`;
-          }).join('\n\n')
-        : '(Empty group)';
-      return `${header}\n${items}`;
-    }).join('\n\n\n');
-  }
+  // Copy & Paste Import Helpers
+  function buildStoryText() { return buildStoryTextForBook(curBook()); }
+  function buildOutlineText() { return buildOutlineTextForBook(curBook()); }
+  function buildLoreText() { return buildLoreTextForBook(curBook()); }
 
   function copyToClipboard(text, label) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1965,18 +2009,27 @@
     switchTab('write');
   }
 
-  // Export / Import Files
-  function download(name, content, type) {
+  // Export / Import Files (Native Android Folder + Browser Fallback)
+  function download(name, content, type, subFolder = "") {
+    if (window.AndroidStorage && window.AndroidStorage.saveFile) {
+      window.AndroidStorage.saveFile(subFolder, name, content, false);
+      return;
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([content], {type}));
     a.download = name; a.click();
   }
-  function safeFileName(str) {
-    return (str || 'My_Story').replace(/[^a-z0-9_-]+/gi, '_');
+  function exportTxt() {
+    const folder = safeFolderName(curBook().title);
+    download(`${folder}_Story.txt`, buildStoryText(), 'text/plain', folder);
   }
-  function exportTxt() { download(`${safeFileName(curBook().title)}.txt`, buildStoryText(), 'text/plain'); }
-  function exportOutlineTxt() { download(`${safeFileName(curBook().title)}_Outline.txt`, buildOutlineText(), 'text/plain'); }
-  function exportJson() { download('Story_Library_Backup.json', JSON.stringify(lib, null, 2), 'application/json'); }
+  function exportOutlineTxt() {
+    const folder = safeFolderName(curBook().title);
+    download(`${folder}_Outline.txt`, buildOutlineText(), 'text/plain', folder);
+  }
+  function exportJson() {
+    syncAllToFolders(false);
+  }
   function importJson(e) {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
@@ -2015,6 +2068,7 @@
   }
 
   render();
+  setTimeout(() => syncAllToFolders(true), 800);
 </script>
 </body>
 </html>
