@@ -20,6 +20,9 @@
     --danger-bg: #fffafa;
     --danger-border: #fecaca;
     --border: #eae8e3;
+    --branch-bg: #f5f3ff;
+    --branch-border: #ddd6fe;
+    --branch-text: #5b21b6;
   }
 
   body.dark {
@@ -37,6 +40,9 @@
     --danger-bg: #261717;
     --danger-border: #5c2323;
     --border: #2c2c32;
+    --branch-bg: #211b33;
+    --branch-border: #3b2d63;
+    --branch-text: #c4b5fd;
   }
 
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -242,7 +248,7 @@
   /* Chapter Navigator Bar (Outline Tab) */
   .ch-nav-bar {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; margin-bottom: 14px; background: var(--card);
+    gap: 8px; margin-bottom: 10px; background: var(--card);
     padding: 8px; border-radius: 12px; border: 1px solid var(--border);
   }
   .nav-step-btn {
@@ -253,6 +259,18 @@
   .nav-step-btn:disabled { opacity: 0.35; cursor: default; }
   .nav-counter {
     font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; flex: 1;
+  }
+
+  /* Incoming Branch Breadcrumb */
+  .incoming-branch-strip {
+    background: var(--branch-bg); border: 1px solid var(--branch-border);
+    color: var(--branch-text); border-radius: 10px; padding: 7px 11px;
+    font-size: 12px; font-weight: 600; margin-bottom: 10px;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+  .incoming-chip {
+    background: var(--card); border: 1px solid var(--branch-border);
+    padding: 2px 8px; border-radius: 8px; cursor: pointer;
   }
 
   /* Clean Outline Screen */
@@ -312,6 +330,58 @@
     cursor: pointer; margin-top: 4px;
   }
 
+  /* BRANCHING CHOICES SECTION (OUTLINE TAB) */
+  .choices-section {
+    margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border);
+  }
+  .choices-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .choice-card {
+    background: var(--branch-bg); border: 1px solid var(--branch-border);
+    border-radius: 12px; padding: 12px; margin-bottom: 10px;
+  }
+  .choice-top {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  }
+  .choice-badge {
+    font-size: 11px; font-weight: 800; color: var(--branch-text);
+    background: var(--card); border: 1px solid var(--branch-border);
+    padding: 3px 7px; border-radius: 6px; flex-shrink: 0;
+  }
+  .choice-label-input {
+    flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--branch-border);
+    background: transparent; font-size: 14.5px; font-weight: 700;
+    color: var(--text); padding: 3px 4px;
+  }
+  .choice-label-input:focus { outline: none; border-bottom-color: var(--accent); }
+  .choice-route-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; flex-wrap: wrap; margin-bottom: 6px;
+  }
+  .choice-target-select {
+    flex: 1; min-width: 140px; border: 1px solid var(--branch-border);
+    background: var(--card); color: var(--text); border-radius: 7px;
+    padding: 5px 8px; font-size: 12px; font-weight: 600;
+  }
+  .effect-row {
+    display: flex; align-items: center; gap: 5px; margin-top: 6px;
+  }
+  .effect-var-input {
+    flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--card);
+    color: var(--text); border-radius: 6px; padding: 4px 7px; font-size: 12px;
+  }
+  .effect-op-select {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 6px; padding: 4px 5px; font-size: 12px; font-weight: 700;
+  }
+  .effect-val-input {
+    width: 48px; border: 1px solid var(--border); background: var(--card);
+    color: var(--text); border-radius: 6px; padding: 4px 6px; font-size: 12px;
+    text-align: center;
+  }
+
   /* Clean Write Screen */
   #screen-write { display: none; flex-direction: column; padding: 0; overflow: hidden; }
   #screen-write.active { display: flex; }
@@ -335,6 +405,9 @@
     flex-shrink: 0;
   }
   .mini-pill:disabled { opacity: 0.35; }
+  .mini-pill.active-mode {
+    background: var(--branch-text); color: #fff; border-color: var(--branch-text);
+  }
 
   .note-strip {
     display: none; padding: 8px 16px; background: var(--note-bg); font-size: 13px;
@@ -348,18 +421,61 @@
   }
   .editor:focus { outline: none; }
 
+  /* LIVE PLAYTEST READER VIEW */
+  .playtest-view {
+    display: none; flex: 1; flex-direction: column; overflow-y: auto;
+    padding: 16px 18px 28px; background: var(--bg);
+  }
+  .playtest-view.active { display: flex; }
+  .playtest-stats-bar {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    padding: 9px 12px; background: var(--branch-bg); border: 1px solid var(--branch-border);
+    border-radius: 10px; margin-bottom: 14px;
+  }
+  .stat-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--card); border: 1px solid var(--branch-border);
+    border-radius: 8px; padding: 3px 8px; font-size: 12px; font-weight: 700;
+    color: var(--text);
+  }
+  .stat-adj-btn {
+    border: none; background: var(--bar-bg); color: var(--text);
+    border-radius: 4px; padding: 1px 6px; font-weight: 800; cursor: pointer;
+  }
+  .playtest-prose {
+    font-size: 17.5px; line-height: 1.75; color: var(--text);
+    white-space: pre-wrap; margin-bottom: 22px;
+  }
+  .playtest-choices {
+    display: flex; flex-direction: column; gap: 9px; margin-top: auto;
+    padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .playtest-choice-btn {
+    width: 100%; text-align: left; padding: 13px 14px;
+    background: var(--card); border: 1.5px solid var(--branch-border);
+    border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 700;
+    cursor: pointer;
+  }
+  .playtest-choice-sub {
+    display: block; font-size: 11.5px; font-weight: 600;
+    color: var(--branch-text); margin-top: 3px;
+  }
+
   .bottom-bar {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 8px 12px; background: var(--bg); border-top: 1px solid var(--border);
-    gap: 6px; flex-shrink: 0;
+    padding: 8px 10px; background: var(--bg); border-top: 1px solid var(--border);
+    gap: 4px; flex-shrink: 0; overflow-x: auto;
   }
-  .bottom-ch-nav { display: flex; align-items: center; gap: 5px; }
-  .bottom-right-btns { display: flex; align-items: center; gap: 6px; }
-  .word-count { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .bottom-ch-nav { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .bottom-right-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .word-count { font-size: 11px; color: var(--muted); white-space: nowrap; }
   .nudge-btn {
     border: 1px solid var(--border); background: var(--card); color: var(--text);
-    padding: 7px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 600;
+    padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
     cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); white-space: nowrap;
+  }
+  .nudge-btn.play-active {
+    background: var(--branch-text); color: #fff; border-color: var(--branch-text);
   }
 
   /* Save / Copy / Paste / AI Key Screen */
@@ -491,7 +607,7 @@
     <div id="books-list"></div>
   </div>
 
-  <!-- SCREEN 1: CALM WRITING PAGE -->
+  <!-- SCREEN 1: CALM WRITING PAGE + LIVE PLAYTEST READER -->
   <div class="screen" id="screen-write">
     <div class="thin-beat-bar" id="thin-beat-bar" onclick="handleBarClick()">
       <span class="thin-beat-text" id="bar-beat-text">No beats yet — tap to add one</span>
@@ -506,28 +622,41 @@
       <button class="icon-btn" onclick="clearNote()">✕</button>
     </div>
 
-    <textarea class="editor" id="editor" placeholder="Just write..." oninput="saveText()"></textarea>
+    <!-- Normal Author Editor -->
+    <textarea class="editor" id="editor" placeholder="Just write... (Tip: tap '+ If/Else' below to add branching dialogue based on choices or stats)" oninput="saveText()"></textarea>
+
+    <!-- Live Playtest Reader View -->
+    <div class="playtest-view" id="playtest-view">
+      <div class="playtest-stats-bar" id="playtest-stats-bar"></div>
+      <div class="playtest-prose" id="playtest-prose"></div>
+      <div class="playtest-choices" id="playtest-choices"></div>
+    </div>
 
     <div class="bottom-bar">
       <div class="bottom-ch-nav">
-        <button class="mini-pill" id="write-prev-ch" onclick="stepChapter(-1)">← Ch</button>
-        <button class="mini-pill" id="write-next-ch" onclick="stepChapter(1)">Ch →</button>
+        <button class="mini-pill" id="write-prev-ch" onclick="stepChapter(-1)">←</button>
+        <button class="mini-pill" id="write-next-ch" onclick="stepChapter(1)">→</button>
         <span class="word-count" id="word-count">0w</span>
       </div>
       <div class="bottom-right-btns">
+        <button class="nudge-btn" id="insert-if-btn" onclick="openConditionModal()">🔀 + If/Else</button>
+        <button class="nudge-btn" id="playtest-toggle-btn" onclick="togglePlaytest()">▶ Play</button>
         <button class="nudge-btn" onclick="openLorePeek()">📖 Lore</button>
-        <button class="nudge-btn" onclick="openHelper()">💡 Continue</button>
+        <button class="nudge-btn" onclick="openHelper()">💡 AI</button>
       </div>
     </div>
   </div>
 
-  <!-- SCREEN 2: MULTI-LINE PARAGRAPH OUTLINE -->
+  <!-- SCREEN 2: MULTI-LINE PARAGRAPH OUTLINE + BRANCHING CHOICES -->
   <div class="screen" id="screen-outline">
     <div class="ch-nav-bar">
       <button class="nav-step-btn" id="out-prev-ch" onclick="stepChapter(-1)">← Prev</button>
       <span class="nav-counter" id="out-ch-counter">Chapter 1 of 1</span>
       <button class="nav-step-btn" id="out-next-ch" onclick="stepChapter(1)">Next →</button>
     </div>
+
+    <!-- Shows which choices from earlier chapters lead into this chapter -->
+    <div class="incoming-branch-strip" id="incoming-branch-strip" style="display:none;"></div>
 
     <div class="outline-title-row">
       <input type="text" class="clean-input" id="ch-title" placeholder="Chapter Title..." oninput="renameChapter(this.value)">
@@ -540,7 +669,16 @@
     <div id="beat-list"></div>
     <button class="add-beat-btn" onclick="addBeat()">+ Add Beat</button>
 
-    <div class="row-2" style="margin-top:28px;">
+    <!-- Interactive Choices & Branch Routing -->
+    <div class="choices-section">
+      <div class="choices-header">
+        <span class="section-label" style="margin:0;">🔀 Chapter Choices & Branches</span>
+        <button class="mini-pill" onclick="addChapterChoice()">+ Add Choice</button>
+      </div>
+      <div id="choice-list"></div>
+    </div>
+
+    <div class="row-2" style="margin-top:24px;">
       <button class="full-btn center" onclick="addChapter()">+ New Chapter</button>
       <button class="full-btn danger" id="del-ch-outline-btn" onclick="handleDeleteChapter('del-ch-outline-btn')">Delete Chapter</button>
     </div>
@@ -553,7 +691,7 @@
       <button class="new-book-btn" onclick="addLoreGroup()">+ New Group</button>
     </div>
 
-    <input type="text" class="lore-search" id="lore-search-input" placeholder="Search families, towns, characters, events, chapters..." oninput="renderLore()">
+    <input type="text" class="lore-search" id="lore-search-input" placeholder="Search families, towns, characters, events, variables..." oninput="renderLore()">
 
     <div class="lore-toolbar">
       <span class="hint-text" style="margin:0;">Tap group header to furl / unfurl</span>
@@ -618,6 +756,46 @@
 
   <!-- Toast feedback -->
   <div class="toast" id="toast"></div>
+
+  <!-- INSERT CONDITIONAL [IF / ELSE] DIALOGUE MODAL -->
+  <div class="backdrop" id="cond-backdrop" onclick="closeConditionModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:16px;">🔀 Insert Conditional Scene / Dialogue</strong>
+        <button class="mini-pill" onclick="closeConditionModal()">✕</button>
+      </div>
+      <p class="hint-text" style="margin-bottom:12px;">Use this for foldback branching—show different character dialogue or reactions based on relationship, personality, or story flags.</p>
+
+      <span class="section-label">Stat / Relationship / Variable Name</span>
+      <input type="text" class="key-input" id="cond-var-input" list="known-vars-list" placeholder="e.g. Vance Trust, Ruthless, Has_Key">
+      <datalist id="known-vars-list"></datalist>
+
+      <div class="row-2" style="margin-top:10px;">
+        <div style="flex:1;">
+          <span class="section-label" style="margin-top:0;">Condition</span>
+          <select class="key-input" id="cond-op-select">
+            <option value=">=">&gt;= (At least)</option>
+            <option value="==">== (Equals)</option>
+            <option value="<=">&lt;= (At most)</option>
+            <option value=">">&gt; (Greater than)</option>
+            <option value="<">&lt; (Less than)</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <span class="section-label" style="margin-top:0;">Value</span>
+          <input type="number" class="key-input" id="cond-val-input" value="1">
+        </div>
+      </div>
+
+      <span class="section-label">If True (Scene / Dialogue Variant A)</span>
+      <textarea class="paste-box" id="cond-true-text" rows="2" placeholder="What happens or what they say when condition is met..."></textarea>
+
+      <span class="section-label">Else (Fallback Scene / Variant B — Optional)</span>
+      <textarea class="paste-box" id="cond-false-text" rows="2" placeholder="What happens otherwise..."></textarea>
+
+      <button class="full-btn primary" style="margin-top:12px;" onclick="insertConditionBlock()">+ Insert Into Story</button>
+    </div>
+  </div>
 
   <!-- BOOK CREATE / EDIT MODAL -->
   <div class="backdrop" id="book-backdrop" onclick="closeBookModal(event)">
@@ -695,7 +873,7 @@
     'Note': '📝 Note'
   };
 
-  function normalizeBookLore(book) {
+  function normalizeBookData(book) {
     if (!Array.isArray(book.loreGroups)) {
       const oldFlat = Array.isArray(book.lore) ? book.lore : [];
       book.loreGroups = oldFlat.length > 0
@@ -710,29 +888,43 @@
         if (typeof item.chapterIdx !== 'number') item.chapterIdx = -1;
       });
     });
+    if (!Array.isArray(book.chapters)) book.chapters = [];
+    book.chapters.forEach(ch => {
+      if (!Array.isArray(ch.beats)) ch.beats = [];
+      if (!Array.isArray(ch.choices)) ch.choices = [];
+      ch.choices.forEach(c => {
+        if (!Array.isArray(c.effects)) c.effects = [];
+        if (typeof c.targetChIdx !== 'number') c.targetChIdx = -1; // -1 means Next Chapter (foldback)
+      });
+    });
+    if (!book.playState || typeof book.playState !== 'object') {
+      book.playState = { vars: {}, history: [] };
+    }
+    if (!book.playState.vars) book.playState.vars = {};
+    if (!Array.isArray(book.playState.history)) book.playState.history = [];
   }
 
   function loadLibrary() {
     const savedLib = JSON.parse(localStorage.getItem('storyLibrary_v1'));
     if (savedLib && Array.isArray(savedLib.books) && savedLib.books.length > 0) {
-      savedLib.books.forEach(normalizeBookLore);
+      savedLib.books.forEach(normalizeBookData);
       return savedLib;
     }
     const legacyV3 = JSON.parse(localStorage.getItem('cleanStoryApp_v3'));
     if (legacyV3 && Array.isArray(legacyV3.chapters) && legacyV3.chapters.length > 0) {
-      return {
-        bookIdx: 0,
-        books: [{
-          id: Date.now(),
-          title: "My First Book",
-          tag: "Draft",
-          color: BOOK_COLORS[0],
-          updatedAt: Date.now(),
-          chIdx: legacyV3.chIdx || 0,
-          chapters: legacyV3.chapters,
-          loreGroups: []
-        }]
+      const b = {
+        id: Date.now(),
+        title: "My First Book",
+        tag: "Draft",
+        color: BOOK_COLORS[0],
+        updatedAt: Date.now(),
+        chIdx: legacyV3.chIdx || 0,
+        chapters: legacyV3.chapters,
+        loreGroups: [],
+        playState: { vars: {}, history: [] }
       };
+      normalizeBookData(b);
+      return { bookIdx: 0, books: [b] };
     }
     return {
       bookIdx: 0,
@@ -748,9 +940,11 @@
           activeBeat: 0,
           note: "",
           text: "",
-          beats: []
+          beats: [],
+          choices: []
         }],
-        loreGroups: []
+        loreGroups: [],
+        playState: { vars: {}, history: [] }
       }]
     };
   }
@@ -759,6 +953,7 @@
   let activeShelfFilter = "All";
   let editingBookIdx = -1;
   let selectedBookColor = BOOK_COLORS[0];
+  let isPlaytestMode = false;
 
   let apiKey = localStorage.getItem('storyHelper_freeKey') || "";
   let isDark = localStorage.getItem('storyHelper_darkMode') === 'true';
@@ -776,19 +971,37 @@
   }
 
   function buildStoryTextForBook(book) {
-    return `# ${book.title}\n\n` + book.chapters.map((c, i) => `=== ${c.title || 'Chapter '+(i+1)} ===\n\n${c.text}`).join('\n\n\n');
+    return `# ${book.title}\n\n` + book.chapters.map((c, i) => {
+      const choicesTxt = (c.choices && c.choices.length > 0)
+        ? '\n\n[Choices]\n' + c.choices.map((chItem, idx) => {
+            const dest = chItem.targetChIdx >= 0 ? chapterLabel(book, chItem.targetChIdx) : 'Next Chapter';
+            const effs = (chItem.effects || []).map(e => `${e.varName} ${e.op}${e.val}`).join(', ');
+            return `${idx + 1}. ${chItem.label || '(Choice)'} -> ${dest}${effs ? ` (${effs})` : ''}`;
+          }).join('\n')
+        : '';
+      return `=== ${c.title || 'Chapter '+(i+1)} ===\n\n${c.text}${choicesTxt}`;
+    }).join('\n\n\n');
   }
+
   function buildOutlineTextForBook(book) {
     return `# ${book.title} — Outline\n\n` + book.chapters.map((c, i) => {
       const title = `=== ${c.title || 'Chapter '+(i+1)} ===`;
       const beats = c.beats.length
         ? c.beats.map((b, idx) => `${b.done ? '[x]' : '[ ]'} Beat ${idx + 1}: ${b.text || '(empty)'}`).join('\n')
         : '(No beats yet)';
-      return `${title}\n${beats}`;
+      const choices = (c.choices && c.choices.length > 0)
+        ? '\nChoices:\n' + c.choices.map((chItem, idx) => {
+            const dest = chItem.targetChIdx >= 0 ? chapterLabel(book, chItem.targetChIdx) : 'Next Chapter';
+            const effs = (chItem.effects || []).map(e => `${e.varName} ${e.op}${e.val}`).join(', ');
+            return `  -> [${idx + 1}] ${chItem.label || '(Choice)'} => ${dest}${effs ? ` [${effs}]` : ''}`;
+          }).join('\n')
+        : '';
+      return `${title}\n${beats}${choices}`;
     }).join('\n\n');
   }
+
   function buildLoreTextForBook(book) {
-    normalizeBookLore(book);
+    normalizeBookData(book);
     if (!book.loreGroups || book.loreGroups.length === 0) return `# ${book.title} — Story Bible\n\n(No entries yet)`;
     return `# ${book.title} — Story Bible\n\n` + book.loreGroups.map(g => {
       const header = `=== ${g.title || 'Untitled Group'} ===`;
@@ -805,7 +1018,6 @@
     }).join('\n\n\n');
   }
 
-  // Syncs full library JSON + individual book folders into /storage/emulated/0/Story Helper/
   function syncAllToFolders(silent = true) {
     if (!window.AndroidStorage || !window.AndroidStorage.saveFile) {
       if (!silent) {
@@ -844,7 +1056,7 @@
 
   function curBook() {
     const b = lib.books[lib.bookIdx];
-    normalizeBookLore(b);
+    normalizeBookData(b);
     return b;
   }
   function curCh() {
@@ -931,7 +1143,396 @@
     render();
   }
 
+  // ==========================================
+  // BRANCHING CHOICES & VARIABLE SYNC ENGINE
+  // ==========================================
+  function getAllBookVariables(book) {
+    const vars = {};
+    // 1. Seed from Lore [Variable] entries (extract trailing number if present, default 0)
+    (book.loreGroups || []).forEach(g => {
+      (g.items || []).forEach(item => {
+        if (item.type === 'Variable' && item.name) {
+          const m = (item.details || '').match(/(-?\d+)/);
+          vars[item.name.trim()] = m ? Number(m[1]) : 0;
+        }
+      });
+    });
+    // 2. Include any variable referenced in chapter choices
+    (book.chapters || []).forEach(ch => {
+      (ch.choices || []).forEach(c => {
+        (c.effects || []).forEach(e => {
+          if (e.varName && !(e.varName.trim() in vars)) {
+            vars[e.varName.trim()] = 0;
+          }
+        });
+      });
+    });
+    // 3. Overlay active playtest state values
+    Object.assign(vars, book.playState.vars || {});
+    return vars;
+  }
+
+  function ensureVariableInLore(book, varName) {
+    const clean = (varName || '').trim();
+    if (!clean) return;
+    let exists = false;
+    (book.loreGroups || []).forEach(g => {
+      (g.items || []).forEach(item => {
+        if ((item.name || '').trim().toLowerCase() === clean.toLowerCase()) exists = true;
+      });
+    });
+    if (!exists) {
+      let varGroup = book.loreGroups.find(g => (g.title || '').toLowerCase().includes('variable') || (g.title || '').toLowerCase().includes('stat'));
+      if (!varGroup) {
+        varGroup = { id: Date.now(), title: "Stats & Variables", collapsed: false, items: [] };
+        book.loreGroups.push(varGroup);
+      }
+      varGroup.items.push({
+        type: 'Variable',
+        name: clean,
+        details: '0 (Auto-created from chapter choice)',
+        chapterIdx: -1,
+        shifts: []
+      });
+    }
+  }
+
+  function addChapterChoice() {
+    const ch = curCh();
+    ch.choices.push({
+      label: "",
+      targetChIdx: -1,
+      effects: []
+    });
+    persist();
+    renderChoices();
+  }
+
+  function updateChoiceLabel(cIdx, val) {
+    curCh().choices[cIdx].label = val;
+    persist();
+  }
+
+  function updateChoiceTarget(cIdx, targetIdx) {
+    curCh().choices[cIdx].targetChIdx = targetIdx;
+    persist();
+    renderIncomingBranches();
+  }
+
+  function deleteChapterChoice(cIdx) {
+    curCh().choices.splice(cIdx, 1);
+    persist();
+    renderChoices();
+    renderIncomingBranches();
+  }
+
+  function addChoiceEffect(cIdx) {
+    curCh().choices[cIdx].effects.push({
+      varName: "",
+      op: "+",
+      val: 1
+    });
+    persist();
+    renderChoices();
+  }
+
+  function updateChoiceEffect(cIdx, eIdx, field, val) {
+    const eff = curCh().choices[cIdx].effects[eIdx];
+    eff[field] = field === 'val' ? Number(val) : val;
+    if (field === 'varName' && val.trim()) {
+      ensureVariableInLore(curBook(), val.trim());
+    }
+    persist();
+  }
+
+  function deleteChoiceEffect(cIdx, eIdx) {
+    curCh().choices[cIdx].effects.splice(eIdx, 1);
+    persist();
+    renderChoices();
+  }
+
+  function renderChoices() {
+    const book = curBook();
+    const ch = curCh();
+    const container = document.getElementById('choice-list');
+    container.innerHTML = '';
+
+    if (!ch.choices || ch.choices.length === 0) {
+      container.innerHTML = `<p class="hint-text" style="margin:0;">Linear chapter (flows straight to next chapter). Tap <strong>+ Add Choice</strong> to branch.</p>`;
+      return;
+    }
+
+    ch.choices.forEach((choice, cIdx) => {
+      const card = document.createElement('div');
+      card.className = 'choice-card';
+
+      const effectsHtml = (choice.effects || []).map((eff, eIdx) => `
+        <div class="effect-row">
+          <input type="text" class="effect-var-input" list="known-vars-list"
+            value="${(eff.varName || '').replace(/"/g, '&quot;')}"
+            placeholder="Stat/Flag (e.g. Vance Trust, Ruthless)"
+            onchange="updateChoiceEffect(${cIdx}, ${eIdx}, 'varName', this.value)">
+          <select class="effect-op-select" onchange="updateChoiceEffect(${cIdx}, ${eIdx}, 'op', this.value)">
+            <option value="+" ${eff.op === '+' ? 'selected' : ''}>+</option>
+            <option value="-" ${eff.op === '-' ? 'selected' : ''}>-</option>
+            <option value="=" ${eff.op === '=' ? 'selected' : ''}>=</option>
+          </select>
+          <input type="number" class="effect-val-input" value="${eff.val ?? 1}"
+            oninput="updateChoiceEffect(${cIdx}, ${eIdx}, 'val', this.value)">
+          <button class="icon-btn" style="padding:2px 4px;" onclick="deleteChoiceEffect(${cIdx}, ${eIdx})">✕</button>
+        </div>
+      `).join('');
+
+      card.innerHTML = `
+        <div class="choice-top">
+          <span class="choice-badge">Choice ${cIdx + 1}</span>
+          <input type="text" class="choice-label-input"
+            value="${(choice.label || '').replace(/"/g, '&quot;')}"
+            placeholder="Player choice text (e.g. Defend Lord Vance)..."
+            oninput="updateChoiceLabel(${cIdx}, this.value)">
+          <button class="icon-btn" onclick="deleteChapterChoice(${cIdx})">✕</button>
+        </div>
+        <div class="choice-route-row">
+          <span class="hint-text" style="margin:0; font-size:11.5px;">Leads to:</span>
+          <select class="choice-target-select" onchange="updateChoiceTarget(${cIdx}, Number(this.value))">
+            <option value="-1" ${choice.targetChIdx === -1 ? 'selected' : ''}>↳ Next Chapter (Foldback)</option>
+            ${book.chapters.map((targetC, tIdx) =>
+              `<option value="${tIdx}" ${choice.targetChIdx === tIdx ? 'selected' : ''}>Jump → ${targetC.title || 'Chapter ' + (tIdx + 1)}</option>`
+            ).join('')}
+          </select>
+          <button class="mini-pill" style="font-size:11px; padding:3px 8px;" onclick="addChoiceEffect(${cIdx})">+ Effect</button>
+        </div>
+        ${effectsHtml}
+      `;
+      container.appendChild(card);
+    });
+
+    // Update datalist of known variables for autocomplete
+    const allVars = Object.keys(getAllBookVariables(book));
+    const dl = document.getElementById('known-vars-list');
+    if (dl) {
+      dl.innerHTML = allVars.map(v => `<option value="${v.replace(/"/g, '&quot;')}">`).join('');
+    }
+  }
+
+  function renderIncomingBranches() {
+    const book = curBook();
+    const activeIdx = book.chIdx;
+    const strip = document.getElementById('incoming-branch-strip');
+    const incoming = [];
+
+    book.chapters.forEach((srcCh, srcIdx) => {
+      (srcCh.choices || []).forEach(c => {
+        const resolvesHere = (c.targetChIdx === activeIdx) || (c.targetChIdx === -1 && srcIdx + 1 === activeIdx);
+        if (resolvesHere) {
+          incoming.push({ srcIdx, srcTitle: srcCh.title || `Ch ${srcIdx + 1}`, choiceLabel: c.label || 'Choice' });
+        }
+      });
+    });
+
+    if (incoming.length === 0) {
+      strip.style.display = 'none';
+      strip.innerHTML = '';
+    } else {
+      strip.style.display = 'flex';
+      strip.innerHTML = `<span>↳ Reached from:</span>` + incoming.map(inc =>
+        `<span class="incoming-chip" onclick="jumpToChapter(${inc.srcIdx})">${inc.srcTitle}: "${inc.choiceLabel}"</span>`
+      ).join('');
+    }
+  }
+
+  function jumpToChapter(idx) {
+    const book = curBook();
+    if (idx < 0 || idx >= book.chapters.length) return;
+    book.chIdx = idx;
+    persist();
+    render();
+  }
+
+  // Conditional [IF var >= val] ... [ELSE] ... [ENDIF] Modal & Evaluator
+  function openConditionModal() {
+    const allVars = Object.keys(getAllBookVariables(curBook()));
+    document.getElementById('known-vars-list').innerHTML = allVars.map(v => `<option value="${v.replace(/"/g, '&quot;')}">`).join('');
+    document.getElementById('cond-var-input').value = allVars[0] || '';
+    document.getElementById('cond-true-text').value = '';
+    document.getElementById('cond-false-text').value = '';
+    document.getElementById('cond-backdrop').classList.add('open');
+  }
+
+  function closeConditionModal(e) {
+    if (!e || e.target.id === 'cond-backdrop') {
+      document.getElementById('cond-backdrop').classList.remove('open');
+    }
+  }
+
+  function insertConditionBlock() {
+    const vName = document.getElementById('cond-var-input').value.trim() || 'Trust';
+    const op = document.getElementById('cond-op-select').value;
+    const val = document.getElementById('cond-val-input').value || '1';
+    const trueTxt = document.getElementById('cond-true-text').value.trim() || 'Dialogue when true...';
+    const falseTxt = document.getElementById('cond-false-text').value.trim();
+
+    ensureVariableInLore(curBook(), vName);
+
+    const block = falseTxt
+      ? `\n\n[IF ${vName} ${op} ${val}]\n${trueTxt}\n[ELSE]\n${falseTxt}\n[ENDIF]\n\n`
+      : `\n\n[IF ${vName} ${op} ${val}]\n${trueTxt}\n[ENDIF]\n\n`;
+
+    const ed = document.getElementById('editor');
+    const pos = ed.selectionStart || ed.value.length;
+    ed.value = ed.value.slice(0, pos) + block + ed.value.slice(pos);
+    curCh().text = ed.value;
+    persist();
+    updateWords();
+    closeConditionModal();
+    showToast('Conditional scene inserted');
+  }
+
+  function evaluateConditionals(rawText, vars) {
+    const regex = /\[IF\s+(.+?)\s*(>=|<=|==|>|<)\s*(-?\d+)\]([\s\S]*?)\[ENDIF\]/gi;
+    return rawText.replace(regex, (_, varName, op, targetStr, body) => {
+      const current = Number(vars[varName.trim()] ?? 0);
+      const target = Number(targetStr);
+      let pass = false;
+      if (op === '>=') pass = current >= target;
+      else if (op === '<=') pass = current <= target;
+      else if (op === '==') pass = current === target;
+      else if (op === '>') pass = current > target;
+      else if (op === '<') pass = current < target;
+
+      const parts = body.split(/\[ELSE\]/i);
+      const chosen = pass ? parts[0] : (parts[1] || '');
+      return chosen.trim();
+    });
+  }
+
+  // Live Playtest Mode
+  function togglePlaytest() {
+    isPlaytestMode = !isPlaytestMode;
+    const book = curBook();
+    if (isPlaytestMode) {
+      book.playState.vars = getAllBookVariables(book);
+    }
+    renderWriteScreen();
+  }
+
+  function adjustPlayVar(varName, delta) {
+    const book = curBook();
+    const vars = getAllBookVariables(book);
+    vars[varName] = (Number(vars[varName]) || 0) + delta;
+    book.playState.vars = vars;
+    persist();
+    renderPlaytestView();
+  }
+
+  function resetPlaytestStats() {
+    const book = curBook();
+    book.playState.vars = {};
+    book.playState.history = [];
+    book.playState.vars = getAllBookVariables(book);
+    persist();
+    renderPlaytestView();
+    showToast('Playtest stats reset');
+  }
+
+  function executePlaytestChoice(cIdx) {
+    const book = curBook();
+    const ch = curCh();
+    const choice = ch.choices[cIdx];
+    if (!choice) return;
+
+    const vars = getAllBookVariables(book);
+    (choice.effects || []).forEach(eff => {
+      const k = (eff.varName || '').trim();
+      if (!k) return;
+      const curVal = Number(vars[k]) || 0;
+      const delta = Number(eff.val) || 0;
+      if (eff.op === '+') vars[k] = curVal + delta;
+      else if (eff.op === '-') vars[k] = curVal - delta;
+      else if (eff.op === '=') vars[k] = delta;
+    });
+    book.playState.vars = vars;
+    book.playState.history.push(`${chapterLabel(book, book.chIdx)}: ${choice.label || 'Choice'}`);
+
+    const nextIdx = choice.targetChIdx >= 0 ? choice.targetChIdx : book.chIdx + 1;
+    if (nextIdx >= 0 && nextIdx < book.chapters.length) {
+      book.chIdx = nextIdx;
+      persist();
+      render();
+      showToast(`→ ${curCh().title || 'Chapter ' + (nextIdx + 1)}`);
+    } else {
+      persist();
+      renderPlaytestView();
+      showToast('End of branch reached');
+    }
+  }
+
+  function renderPlaytestView() {
+    const book = curBook();
+    const ch = curCh();
+    const vars = getAllBookVariables(book);
+    const varKeys = Object.keys(vars);
+
+    const statsBar = document.getElementById('playtest-stats-bar');
+    statsBar.innerHTML = (varKeys.length === 0
+      ? `<span class="hint-text" style="margin:0;">No relationship/personality stats yet. Add effects to choices in Outline!</span>`
+      : varKeys.map(k => `
+          <span class="stat-chip">
+            ${k}: <strong>${vars[k]}</strong>
+            <button class="stat-adj-btn" onclick="adjustPlayVar('${k.replace(/'/g, "\\'")}', -1)">-</button>
+            <button class="stat-adj-btn" onclick="adjustPlayVar('${k.replace(/'/g, "\\'")}', 1)">+</button>
+          </span>
+        `).join('')
+    ) + `<button class="mini-pill" style="margin-left:auto; font-size:11px;" onclick="resetPlaytestStats()">↺ Reset</button>`;
+
+    const renderedProse = evaluateConditionals(ch.text || '(This chapter has no text yet.)', vars);
+    document.getElementById('playtest-prose').textContent = renderedProse;
+
+    const choicesBox = document.getElementById('playtest-choices');
+    if (ch.choices && ch.choices.length > 0) {
+      choicesBox.innerHTML = ch.choices.map((c, idx) => {
+        const dest = c.targetChIdx >= 0 ? chapterLabel(book, c.targetChIdx) : (book.chIdx + 1 < book.chapters.length ? chapterLabel(book, book.chIdx + 1) : 'End');
+        const effStr = (c.effects || []).filter(e => e.varName).map(e => `${e.varName} ${e.op}${e.val}`).join(' • ');
+        return `
+          <button class="playtest-choice-btn" onclick="executePlaytestChoice(${idx})">
+            ${c.label || `Choice ${idx + 1}`}
+            <span class="playtest-choice-sub">→ ${dest}${effStr ? ` (${effStr})` : ''}</span>
+          </button>
+        `;
+      }).join('');
+    } else if (book.chIdx + 1 < book.chapters.length) {
+      const nextTitle = chapterLabel(book, book.chIdx + 1);
+      choicesBox.innerHTML = `<button class="playtest-choice-btn" onclick="stepChapter(1)">Continue → ${nextTitle}</button>`;
+    } else {
+      choicesBox.innerHTML = `<p class="hint-text" style="text-align:center;">— End of Story —</p>`;
+    }
+  }
+
+  function renderWriteScreen() {
+    const ed = document.getElementById('editor');
+    const pt = document.getElementById('playtest-view');
+    const playBtn = document.getElementById('playtest-toggle-btn');
+    const ifBtn = document.getElementById('insert-if-btn');
+
+    if (isPlaytestMode) {
+      ed.style.display = 'none';
+      pt.classList.add('active');
+      playBtn.textContent = '✍️ Edit';
+      playBtn.classList.add('play-active');
+      ifBtn.style.display = 'none';
+      renderPlaytestView();
+    } else {
+      ed.style.display = 'block';
+      pt.classList.remove('active');
+      playBtn.textContent = '▶ Play';
+      playBtn.classList.remove('play-active');
+      ifBtn.style.display = 'inline-block';
+    }
+  }
+
+  // ==========================================
   // BOOKSHELF RENDERING & ACTIONS
+  // ==========================================
   function renderBookshelf() {
     const filtersEl = document.getElementById('shelf-filters');
     const tags = ['All', ...new Set(lib.books.map(b => (b.tag || 'Uncategorized').trim()).filter(Boolean))];
@@ -945,7 +1546,7 @@
     listEl.innerHTML = '';
 
     lib.books.forEach((book, idx) => {
-      normalizeBookLore(book);
+      normalizeBookData(book);
       const bookTag = (book.tag || 'Uncategorized').trim();
       if (activeShelfFilter !== 'All' && bookTag !== activeShelfFilter) return;
 
@@ -954,7 +1555,7 @@
         return sum + (t ? t.split(/\s+/).length : 0);
       }, 0);
       const chCount = book.chapters.length;
-      const loreCount = book.loreGroups.reduce((sum, g) => sum + (g.items ? g.items.length : 0), 0);
+      const choiceCount = book.chapters.reduce((sum, c) => sum + (c.choices ? c.choices.length : 0), 0);
       const isCurrent = idx === lib.bookIdx;
 
       const card = document.createElement('div');
@@ -965,7 +1566,7 @@
         <div class="book-info">
           <span class="book-tag-pill">${bookTag}${isCurrent ? ' • Open' : ''}</span>
           <div class="book-name">${book.title || 'Untitled Book'}</div>
-          <div class="book-meta">${chCount} ch • ${totalWords} words • ${loreCount} lore items</div>
+          <div class="book-meta">${chCount} ch • ${totalWords} words${choiceCount > 0 ? ` • ${choiceCount} choices` : ''}</div>
         </div>
         <button class="book-edit-btn" onclick="event.stopPropagation(); openBookModal(${idx})">Edit</button>
       `;
@@ -1041,8 +1642,9 @@
         color: selectedBookColor,
         updatedAt: Date.now(),
         chIdx: 0,
-        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] }],
-        loreGroups: []
+        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [], choices: [] }],
+        loreGroups: [],
+        playState: { vars: {}, history: [] }
       });
       lib.bookIdx = lib.books.length - 1;
       persist();
@@ -1082,8 +1684,9 @@
         color: BOOK_COLORS[0],
         updatedAt: Date.now(),
         chIdx: 0,
-        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] }],
-        loreGroups: []
+        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [], choices: [] }],
+        loreGroups: [],
+        playState: { vars: {}, history: [] }
       };
       lib.bookIdx = 0;
     } else {
@@ -1096,7 +1699,9 @@
     showToast('Book removed');
   }
 
-  // GROUPED, COLLAPSIBLE, REORDERABLE & TIMELINE-TRACKED STORY BIBLE / LORE
+  // ==========================================
+  // GROUPED & COLLAPSIBLE STORY BIBLE / LORE
+  // ==========================================
   function renderLore() {
     const book = curBook();
     document.getElementById('lore-book-heading').textContent = `${book.title} • Lore`;
@@ -1109,7 +1714,7 @@
     document.getElementById('toggle-all-lore-btn').textContent = anyOpen ? 'Furl All' : 'Unfurl All';
 
     if (book.loreGroups.length === 0) {
-      listEl.innerHTML = `<p class="hint-text" style="text-align:center; padding:26px 10px;">No groups yet. Tap <strong>+ New Group</strong> to create a Family, Town, Story Arc, or Rules section.</p>`;
+      listEl.innerHTML = `<p class="hint-text" style="text-align:center; padding:26px 10px;">No groups yet. Tap <strong>+ New Group</strong> to create a Family, Town, Story Arc, or Stats/Variables section.</p>`;
       return;
     }
 
@@ -1181,7 +1786,7 @@
             <button class="order-btn" ${iIdx === group.items.length - 1 ? 'disabled' : ''} onclick="moveLoreItem(${gIdx}, ${iIdx}, 1)">↓</button>
             <button class="icon-btn" onclick="deleteLoreItem(${gIdx}, ${iIdx})">✕</button>
           </div>
-          <textarea class="lore-details-textarea" rows="1" placeholder="Base details, traits, location, or event summary..."
+          <textarea class="lore-details-textarea" rows="1" placeholder="Base details, starting stat number, traits, or event summary..."
             oninput="updateLoreItemDetails(${gIdx}, ${iIdx}, this)">${item.details || ''}</textarea>
 
           ${(item.shifts && item.shifts.length > 0) ? `<div class="shifts-box">${shiftsHtml}</div>` : ''}
@@ -1508,7 +2113,10 @@
     renderBookshelf();
     renderLore();
     updateChapterNavUI();
+    renderIncomingBranches();
     renderOutlineChapterEvents();
+    renderChoices();
+    renderWriteScreen();
 
     const ch = curCh();
     const barText = document.getElementById('bar-beat-text');
@@ -1564,7 +2172,7 @@
 
   function addChapter() {
     const book = curBook();
-    book.chapters.push({ title: "Chapter " + (book.chapters.length + 1), activeBeat: 0, note: "", text: "", beats: [] });
+    book.chapters.push({ title: "Chapter " + (book.chapters.length + 1), activeBeat: 0, note: "", text: "", beats: [], choices: [] });
     book.chIdx = book.chapters.length - 1;
     resetDeleteButtons();
     persist(); render();
@@ -1592,7 +2200,7 @@
 
     resetDeleteButtons();
     if (book.chapters.length <= 1) {
-      book.chapters[0] = { title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] };
+      book.chapters[0] = { title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [], choices: [] };
       book.chIdx = 0;
       persist();
       render();
@@ -1804,7 +2412,7 @@
     const refreshBtn = document.getElementById('refresh-tip-btn');
     refreshBtn.disabled = true;
     document.getElementById('helper-tag').textContent = "READING YOUR DRAFT...";
-    document.getElementById('prompt-text').textContent = "Analyzing your scene & lore...";
+    document.getElementById('prompt-text').textContent = "Analyzing your scene, lore & branch stats...";
     document.getElementById('starter-box').style.display = 'none';
 
     const book = curBook();
@@ -1826,20 +2434,30 @@
     });
     const loreSummary = loreLines.slice(0, 20).join('\n');
 
+    const activeVars = getAllBookVariables(book);
+    const varSummary = Object.keys(activeVars).length > 0
+      ? Object.entries(activeVars).map(([k, v]) => `${k}=${v}`).join(', ')
+      : "";
+    const choicesSummary = (ch.choices && ch.choices.length > 0)
+      ? ch.choices.map(c => c.label).filter(Boolean).join(' | ')
+      : "";
+
     const avoidNote = previousAiAngles.length
       ? `\nGive a COMPLETELY DIFFERENT direction from:\n- ${previousAiAngles.slice(-2).join('\n- ')}`
       : "";
 
     const systemPrompt = [
-      "You are a sharp fiction co-writer. Be concise.",
+      "You are a sharp interactive-fiction co-writer. Be concise.",
       "Output ONLY this exact format:",
-      "ANALYSIS: <1-2 short sentences on how to push their exact scene forward, matching POV/tense and respecting their Story Bible/Lore & character history. No summaries.>",
+      "ANALYSIS: <1-2 short sentences on how to push their exact scene forward, matching POV/tense and respecting their Story Bible/Lore, character relationships, and active branch stats. No summaries.>",
       "NEXT_LINES: <2-3 natural story sentences continuing directly from their last word, matching POV/tense/tone.>",
       avoidNote
     ].join("\n");
 
     const userPrompt = [
       loreSummary ? `Story Bible / Lore:\n${loreSummary}\n` : "",
+      varSummary ? `Current Relationship/Personality Stats: ${varSummary}` : "",
+      choicesSummary ? `Upcoming Chapter Choices: ${choicesSummary}` : "",
       `Current Chapter: ${chapterLabel(book, book.chIdx)}`,
       `Active Beat: ${activeBeat}`,
       `Next Beat: ${nextBeat}`,
@@ -2037,14 +2655,14 @@
       try {
         const p = JSON.parse(ev.target.result);
         if (p && Array.isArray(p.books) && p.books.length > 0) {
-          p.books.forEach(normalizeBookLore);
+          p.books.forEach(normalizeBookData);
           lib = p;
           persist();
           render();
           showToast("Full library loaded!");
           switchTab('shelf');
         } else if (p && Array.isArray(p.chapters)) {
-          lib.books.push({
+          const b = {
             id: Date.now(),
             title: "Imported Book",
             tag: "Imported",
@@ -2052,8 +2670,11 @@
             updatedAt: Date.now(),
             chIdx: p.chIdx || 0,
             chapters: p.chapters,
-            loreGroups: []
-          });
+            loreGroups: [],
+            playState: { vars: {}, history: [] }
+          };
+          normalizeBookData(b);
+          lib.books.push(b);
           lib.bookIdx = lib.books.length - 1;
           persist();
           render();
