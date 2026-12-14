@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Story Helper</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --card: #ffffff;
+    --bar-bg: #f3f2ee;
+    --text: #222222;
+    --muted: #7a7a7a;
+    --accent: #2563eb;
+    --accent-soft: #f4f8ff;
+    --accent-border: #cfe0fc;
+    --accent-text: #1e40af;
+    --note-bg: #fef9c3;
+    --note-text: #713f12;
+    --danger-bg: #fffafa;
+    --danger-border: #fecaca;
+    --border: #eae8e3;
+  }
+
+  body.dark {
+    --bg: #141416;
+    --card: #1e1e22;
+    --bar-bg: #19191d;
+    --text: #ececef;
+    --muted: #9898a0;
+    --accent: #3b82f6;
+    --accent-soft: #1b2434;
+    --accent-border: #2a3b58;
+    --accent-text: #93c5fd;
+    --note-bg: #2e2611;
+    --note-text: #fde68a;
+    --danger-bg: #261717;
+    --danger-border: #5c2323;
+    --border: #2c2c32;
+  }
+
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  /* Minimal Top Bar */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; gap: 8px;
+  }
+  .tabs { display: flex; gap: 14px; align-items: center; }
+  .tab-btn {
+    border: none; background: none; padding: 6px 2px; font-size: 14px;
+    font-weight: 600; color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  .ch-badge-top {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    background: var(--bg); padding: 4px 9px; border-radius: 12px;
+    border: 1px solid var(--border); max-width: 115px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Screens */
+  .screen { display: none; flex: 1; overflow-y: auto; padding: 18px; }
+  .screen.active { display: block; }
+
+  /* BOOKSHELF HOME SCREEN */
+  .shelf-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+  }
+  .shelf-title { font-size: 22px; font-weight: 800; margin: 0; }
+  .new-book-btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+
+  .filter-strip {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  .filter-pill {
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    padding: 5px 12px; border-radius: 16px; font-size: 12px; font-weight: 600;
+    white-space: nowrap; cursor: pointer;
+  }
+  .filter-pill.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+
+  .book-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 14px 14px 16px; margin-bottom: 12px;
+    border-left: 6px solid var(--accent); cursor: pointer;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  }
+  .book-card.current-book { box-shadow: 0 0 0 1px var(--accent); }
+  .book-info { flex: 1; min-width: 0; }
+  .book-tag-pill {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 6px; background: var(--bar-bg);
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .book-name {
+    font-size: 17px; font-weight: 700; color: var(--text); margin: 0 0 4px;
+    word-wrap: break-word;
+  }
+  .book-meta { font-size: 12px; color: var(--muted); }
+  .book-edit-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; flex-shrink: 0;
+  }
+
+  .color-row { display: flex; gap: 10px; margin: 8px 0 14px; }
+  .color-swatch {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .color-swatch.selected { border-color: var(--text); transform: scale(1.1); }
+
+  /* Chapter Navigator Bar (Outline Tab) */
+  .ch-nav-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 14px; background: var(--card);
+    padding: 8px; border-radius: 12px; border: 1px solid var(--border);
+  }
+  .nav-step-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .nav-step-btn:disabled { opacity: 0.35; cursor: default; }
+  .nav-counter {
+    font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; flex: 1;
+  }
+
+  /* Clean Outline Screen */
+  .clean-input {
+    width: 100%; border: none; background: transparent; font-size: 20px;
+    font-weight: 700; color: var(--text); padding: 4px 0; margin-bottom: 14px;
+  }
+  .clean-input:focus { outline: none; }
+
+  .beat-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 10px;
+  }
+  .beat-row.active { border-color: var(--accent); background: var(--accent-soft); }
+  .beat-dot {
+    width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted);
+    background: none; flex-shrink: 0; cursor: pointer; padding: 0; margin-top: 3px;
+  }
+  .beat-row.done .beat-dot { background: #16a34a; border-color: #16a34a; }
+  .beat-row.active .beat-dot { border-color: var(--accent); }
+
+  .beat-textarea {
+    flex: 1; width: 100%; border: none; background: transparent; font-size: 15px;
+    line-height: 1.5; color: var(--text); padding: 0; resize: none;
+    overflow: hidden; min-height: 24px; word-wrap: break-word;
+  }
+  .beat-textarea:focus { outline: none; }
+  .beat-row.done .beat-textarea { text-decoration: line-through; color: var(--muted); }
+
+  .beat-actions {
+    display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;
+  }
+  .icon-btn {
+    border: none; background: none; color: var(--muted); font-size: 13px;
+    padding: 4px 6px; cursor: pointer; text-align: right;
+  }
+
+  .add-beat-btn {
+    width: 100%; padding: 14px; border: 1px dashed var(--border); background: none;
+    border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-top: 4px;
+  }
+
+  /* Clean Write Screen */
+  #screen-write { display: none; flex-direction: column; padding: 0; overflow: hidden; }
+  #screen-write.active { display: flex; }
+
+  .thin-beat-bar {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 9px 16px; background: var(--bar-bg); border-bottom: 1px solid var(--border);
+    font-size: 13px; line-height: 1.45; color: var(--text); gap: 8px;
+    flex-shrink: 0; cursor: pointer; max-height: 40dvh; overflow-y: auto;
+  }
+  .thin-beat-text {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; font-weight: 500;
+  }
+  .thin-beat-bar.expanded .thin-beat-text {
+    white-space: pre-wrap; overflow: visible; text-overflow: clip;
+  }
+  .bar-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .mini-pill {
+    border: 1px solid var(--border); background: var(--card); border-radius: 6px;
+    padding: 4px 9px; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mini-pill:disabled { opacity: 0.35; }
+
+  .note-strip {
+    display: none; padding: 8px 16px; background: var(--note-bg); font-size: 13px;
+    color: var(--note-text); justify-content: space-between; align-items: center; flex-shrink: 0;
+  }
+  .note-strip.show { display: flex; }
+
+  .editor {
+    flex: 1; width: 100%; border: none; padding: 20px 18px;
+    font-size: 18px; line-height: 1.7; resize: none; background: var(--bg); color: var(--text);
+  }
+  .editor:focus { outline: none; }
+
+  .bottom-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 14px; background: var(--bg); border-top: 1px solid var(--border);
+    gap: 8px; flex-shrink: 0;
+  }
+  .bottom-ch-nav { display: flex; align-items: center; gap: 6px; }
+  .word-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .nudge-btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); white-space: nowrap;
+  }
+
+  /* Save / Copy / Paste / AI Key Screen */
+  .section-label {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; margin: 18px 0 8px; display: block;
+  }
+  .section-label:first-child { margin-top: 0; }
+  .sheet-actions { display: flex; flex-direction: column; gap: 8px; }
+  .row-2 { display: flex; gap: 8px; }
+  .full-btn {
+    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); font-size: 14px; font-weight: 600; color: var(--text);
+    cursor: pointer; text-align: left;
+  }
+  .full-btn.center { text-align: center; }
+  .full-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); text-align: center; }
+  .full-btn.danger { color: #ef4444; border-color: var(--danger-border); background: var(--danger-bg); text-align: center; }
+  .full-btn.danger.confirming { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+  .paste-box, .key-input {
+    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 12px; font-size: 14px; background: var(--card); color: var(--text);
+  }
+  .paste-box { resize: vertical; }
+  .paste-box:focus, .key-input:focus { outline: none; border-color: var(--accent); }
+  .hint-text { font-size: 12px; color: var(--muted); margin: 4px 0 0; line-height: 1.4; }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #222; color: #fff; padding: 10px 18px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s; z-index: 100; border: 1px solid rgba(255,255,255,0.12);
+  }
+  .toast.show { opacity: 1; }
+
+  /* Pop-Up Bottom Sheets */
+  .backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 50; align-items: flex-end;
+  }
+  .backdrop.open { display: flex; }
+  .sheet {
+    background: var(--card); width: 100%; border-radius: 18px 18px 0 0;
+    padding: 20px; max-height: 85dvh; overflow-y: auto; animation: up 0.18s ease-out;
+  }
+  @keyframes up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .context-tag {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent);
+    letter-spacing: 0.4px; margin-bottom: 4px; display: block;
+  }
+  .analysis-card {
+    background: var(--bg); padding: 12px 14px; border-radius: 12px;
+    font-size: 14px; line-height: 1.5; margin: 10px 0; color: var(--text);
+    border-left: 3px solid var(--accent); white-space: pre-line;
+  }
+  .continuation-card {
+    background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 12px;
+  }
+  .continuation-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent-text);
+    display: block; margin-bottom: 6px;
+  }
+  .continuation-text {
+    font-size: 15px; line-height: 1.55; color: var(--text); margin: 0 0 10px;
+    white-space: pre-line;
+  }
+  .dump-area {
+    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; font-size: 15px; margin-top: 8px; display: none;
+    background: var(--bg); color: var(--text);
+  }
+  .dump-area.show { display: block; }
+</style>
+</head>
+<body>
+
+  <!-- Minimal Top Bar -->
+  <div class="topbar">
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-shelf" onclick="switchTab('shelf')">📚 Books</button>
+      <button class="tab-btn" id="tab-write" onclick="switchTab('write')">Write</button>
+      <button class="tab-btn" id="tab-outline" onclick="switchTab('outline')">Outline</button>
+      <button class="tab-btn" id="tab-backup" onclick="switchTab('backup')">Save</button>
+    </div>
+    <span class="ch-badge-top" id="top-ch-label">Book 1</span>
+  </div>
+
+  <!-- SCREEN 0: BOOKSHELF HOME SCREEN -->
+  <div class="screen active" id="screen-shelf">
+    <div class="shelf-header">
+      <h1 class="shelf-title">Bookshelf</h1>
+      <button class="new-book-btn" onclick="openBookModal(-1)">+ New Book</button>
+    </div>
+
+    <div class="filter-strip" id="shelf-filters"></div>
+    <div id="books-list"></div>
+  </div>
+
+  <!-- SCREEN 1: CALM WRITING PAGE -->
+  <div class="screen" id="screen-write">
+    <div class="thin-beat-bar" id="thin-beat-bar" onclick="handleBarClick()">
+      <span class="thin-beat-text" id="bar-beat-text">No beats yet — tap to add one</span>
+      <div class="bar-btns" id="bar-btns" style="display:none;">
+        <button class="mini-pill" onclick="event.stopPropagation(); nextBeat()">Next →</button>
+        <button class="mini-pill" onclick="event.stopPropagation(); markBeatDone()">✓ Done</button>
+      </div>
+    </div>
+
+    <div class="note-strip" id="note-strip">
+      <span id="note-text"></span>
+      <button class="icon-btn" onclick="clearNote()">✕</button>
+    </div>
+
+    <textarea class="editor" id="editor" placeholder="Just write..." oninput="saveText()"></textarea>
+
+    <div class="bottom-bar">
+      <div class="bottom-ch-nav">
+        <button class="mini-pill" id="write-prev-ch" onclick="stepChapter(-1)">← Ch</button>
+        <button class="mini-pill" id="write-next-ch" onclick="stepChapter(1)">Ch →</button>
+        <span class="word-count" id="word-count">0w</span>
+      </div>
+      <button class="nudge-btn" onclick="openHelper()">💡 Analyze & Continue</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: MULTI-LINE PARAGRAPH OUTLINE -->
+  <div class="screen" id="screen-outline">
+    <div class="ch-nav-bar">
+      <button class="nav-step-btn" id="out-prev-ch" onclick="stepChapter(-1)">← Prev</button>
+      <span class="nav-counter" id="out-ch-counter">Chapter 1 of 1</span>
+      <button class="nav-step-btn" id="out-next-ch" onclick="stepChapter(1)">Next →</button>
+    </div>
+
+    <input type="text" class="clean-input" id="ch-title" placeholder="Chapter Title..." oninput="renameChapter(this.value)">
+    <div id="beat-list"></div>
+    <button class="add-beat-btn" onclick="addBeat()">+ Add Beat</button>
+
+    <div class="row-2" style="margin-top:28px;">
+      <button class="full-btn center" onclick="addChapter()">+ New Chapter</button>
+      <button class="full-btn danger" id="del-ch-outline-btn" onclick="handleDeleteChapter('del-ch-outline-btn')">Delete Chapter</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: APPEARANCE / AI KEY / COPY / PASTE / EXPORT / IMPORT -->
+  <div class="screen" id="screen-backup">
+    <span class="section-label">Appearance</span>
+    <div class="sheet-actions">
+      <button class="full-btn center" id="theme-toggle-btn" onclick="toggleDarkMode()">🌙 Switch to Dark Mode</button>
+    </div>
+
+    <span class="section-label">Free AI Connection ($0 Free Tier)</span>
+    <div class="sheet-actions">
+      <input type="text" class="key-input" id="api-key-input" placeholder="Paste Groq (gsk_...) or OpenRouter (sk-or-...) key" oninput="saveApiKey(this.value)">
+      <button class="full-btn center" id="test-key-btn" onclick="testAiConnection()">⚡ Test AI Connection</button>
+      <p class="hint-text" id="ai-status-text">Paste a Groq (gsk_...) or OpenRouter (sk-or-...) key, then tap Test AI Connection.</p>
+    </div>
+
+    <span class="section-label">Copy Current Book to Clipboard</span>
+    <div class="row-2">
+      <button class="full-btn center" onclick="copyStory()">📋 Copy Story</button>
+      <button class="full-btn center" onclick="copyOutline()">📋 Copy Outline</button>
+    </div>
+
+    <span class="section-label">Paste to Import (Into Current Chapter)</span>
+    <div class="sheet-actions">
+      <textarea class="paste-box" id="paste-import-box" rows="3" placeholder="Paste beats (separate multi-line beats with a blank line) or story text here..."></textarea>
+      <div class="row-2">
+        <button class="full-btn center" onclick="importPastedBeats()">+ Add as Beats</button>
+        <button class="full-btn center" onclick="importPastedStory()">+ Add to Story</button>
+      </div>
+    </div>
+
+    <span class="section-label">Download & Load Files</span>
+    <div class="sheet-actions">
+      <div class="row-2">
+        <button class="full-btn center" onclick="exportTxt()">📥 Book (.txt)</button>
+        <button class="full-btn center" onclick="exportOutlineTxt()">📥 Outline (.txt)</button>
+      </div>
+      <div class="row-2">
+        <button class="full-btn center" onclick="exportJson()">💾 Full Library Backup</button>
+        <button class="full-btn center" onclick="document.getElementById('file-in').click()">📂 Load Backup</button>
+      </div>
+      <input type="file" id="file-in" accept=".json" style="display:none" onchange="importJson(event)">
+      <button class="full-btn danger" id="del-ch-save-btn" style="margin-top:16px;" onclick="handleDeleteChapter('del-ch-save-btn')">Delete Current Chapter</button>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div class="toast" id="toast"></div>
+
+  <!-- BOOK CREATE / EDIT MODAL -->
+  <div class="backdrop" id="book-backdrop" onclick="closeBookModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong style="font-size:16px;" id="book-modal-title">New Book</strong>
+        <button class="mini-pill" onclick="closeBookModal()">✕ Close</button>
+      </div>
+
+      <span class="section-label">Book / Project Title</span>
+      <input type="text" class="key-input" id="book-title-input" placeholder="e.g. The Midnight Ferry, Sci-Fi Ideas...">
+
+      <span class="section-label">Shelf Tag / Category</span>
+      <input type="text" class="key-input" id="book-tag-input" placeholder="e.g. Draft, Fantasy, Short Story, Ideas...">
+
+      <span class="section-label">Spine Color</span>
+      <div class="color-row" id="book-color-picker"></div>
+
+      <div class="sheet-actions">
+        <button class="full-btn primary" onclick="saveBookDetails()">Save Book</button>
+        <button class="full-btn danger" id="del-book-btn" style="display:none;" onclick="handleDeleteBook()">Delete Entire Book</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMART POP-UP HELPER -->
+  <div class="backdrop" id="backdrop" onclick="closeHelper(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="context-tag" id="helper-tag">STORY ANALYSIS</span>
+        <button class="mini-pill" id="refresh-tip-btn" onclick="refreshHelper()">↻ Try another angle</button>
+      </div>
+
+      <div class="analysis-card" id="prompt-text"></div>
+
+      <div class="continuation-card" id="starter-box">
+        <span class="continuation-label">Suggested Next Lines (Fits Your Scene)</span>
+        <p class="continuation-text" id="starter-text"></p>
+        <button class="full-btn primary" id="insert-btn" style="padding:10px;" onclick="insertStarter()">+ Insert Into My Story</button>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="full-btn" onclick="insertSkip()">⏭️ Skip this part for now</button>
+        <button class="full-btn" onclick="toggleDumpBox()">🗣️ Talk it out in messy words</button>
+      </div>
+
+      <textarea class="dump-area" id="dump-box" rows="2" placeholder="Say or type what happens simply..."></textarea>
+      <button class="full-btn primary" id="dump-save-btn" style="display:none; margin-top:8px;" onclick="saveDump()">Pin Note</button>
+    </div>
+  </div>
+
+<script>
+  const BOOK_COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0d9488'];
+
+  // Initialize library and auto-migrate any existing single-book v3 data seamlessly
+  function loadLibrary() {
+    const savedLib = JSON.parse(localStorage.getItem('storyLibrary_v1'));
+    if (savedLib && Array.isArray(savedLib.books) && savedLib.books.length > 0) {
+      return savedLib;
+    }
+    const legacyV3 = JSON.parse(localStorage.getItem('cleanStoryApp_v3'));
+    if (legacyV3 && Array.isArray(legacyV3.chapters) && legacyV3.chapters.length > 0) {
+      return {
+        bookIdx: 0,
+        books: [{
+          id: Date.now(),
+          title: "My First Book",
+          tag: "Draft",
+          color: BOOK_COLORS[0],
+          updatedAt: Date.now(),
+          chIdx: legacyV3.chIdx || 0,
+          chapters: legacyV3.chapters
+        }]
+      };
+    }
+    return {
+      bookIdx: 0,
+      books: [{
+        id: Date.now(),
+        title: "My First Book",
+        tag: "Draft",
+        color: BOOK_COLORS[0],
+        updatedAt: Date.now(),
+        chIdx: 0,
+        chapters: [{
+          title: "Chapter 1",
+          activeBeat: 0,
+          note: "",
+          text: "",
+          beats: []
+        }]
+      }]
+    };
+  }
+
+  let lib = loadLibrary();
+  let activeShelfFilter = "All";
+  let editingBookIdx = -1;
+  let selectedBookColor = BOOK_COLORS[0];
+
+  let apiKey = localStorage.getItem('storyHelper_freeKey') || "";
+  let isDark = localStorage.getItem('storyHelper_darkMode') === 'true';
+  let localAnalyses = [];
+  let localIdx = 0;
+  let currentContinuation = "";
+  let previousAiAngles = [];
+  let isFetching = false;
+  let deleteConfirmTimer = null;
+  let deleteBookConfirmTimer = null;
+
+  function persist() {
+    curBook().updatedAt = Date.now();
+    localStorage.setItem('storyLibrary_v1', JSON.stringify(lib));
+  }
+  function curBook() { return lib.books[lib.bookIdx]; }
+  function curCh() {
+    const b = curBook();
+    return b.chapters[b.chIdx];
+  }
+
+  function applyTheme() {
+    document.body.classList.toggle('dark', isDark);
+    const btn = document.getElementById('theme-toggle-btn');
+    if (btn) {
+      btn.textContent = isDark ? '☀️ Switch to Light Mode' : '🌙 Switch to Dark Mode';
+    }
+  }
+
+  function toggleDarkMode() {
+    isDark = !isDark;
+    localStorage.setItem('storyHelper_darkMode', isDark);
+    applyTheme();
+  }
+
+  function autoResize(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+
+  function saveApiKey(val) {
+    apiKey = val.trim();
+    localStorage.setItem('storyHelper_freeKey', apiKey);
+    updateKeyStatus();
+  }
+
+  function updateKeyStatus() {
+    const status = document.getElementById('ai-status-text');
+    if (!apiKey) {
+      status.textContent = "Paste a Groq (gsk_...) or OpenRouter (sk-or-...) key, then tap Test AI Connection.";
+      status.style.color = "var(--muted)";
+    } else if (apiKey.startsWith('gsk_')) {
+      status.textContent = "Groq key saved. Tap 'Test AI Connection' to verify.";
+      status.style.color = "var(--accent)";
+    } else if (apiKey.startsWith('sk-or-')) {
+      status.textContent = "OpenRouter key saved. Tap 'Test AI Connection' to verify.";
+      status.style.color = "var(--accent)";
+    } else {
+      status.textContent = "⚠️ Key saved, though Groq keys start with 'gsk_' and OpenRouter keys start with 'sk-or-'.";
+      status.style.color = "#d97706";
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Swipe left/right to switch tabs
+  let sx = 0, sy = 0;
+  document.addEventListener('touchstart', e => { sx = e.changedTouches[0].screenX; sy = e.changedTouches[0].screenY; }, {passive:true});
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - sx;
+    const dy = e.changedTouches[0].screenY - sy;
+    if (Math.abs(dx) > 95 && Math.abs(dy) < 50) {
+      const tabs = ['shelf', 'write', 'outline', 'backup'];
+      const cur = document.querySelector('.tab-btn.active').id.replace('tab-', '');
+      const i = tabs.indexOf(cur);
+      if (dx < 0 && i < 3) switchTab(tabs[i + 1]);
+      if (dx > 0 && i > 0) switchTab(tabs[i - 1]);
+    }
+  }, {passive:true});
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('screen-' + name).classList.add('active');
+    resetDeleteButtons();
+    render();
+  }
+
+  // BOOKSHELF RENDERING & ACTIONS
+  function renderBookshelf() {
+    const filtersEl = document.getElementById('shelf-filters');
+    const tags = ['All', ...new Set(lib.books.map(b => (b.tag || 'Uncategorized').trim()).filter(Boolean))];
+    if (!tags.includes(activeShelfFilter)) activeShelfFilter = 'All';
+
+    filtersEl.innerHTML = tags.map(t =>
+      `<button class="filter-pill ${t === activeShelfFilter ? 'active' : ''}" onclick="setShelfFilter('${t.replace(/'/g, "\\'")}')">${t}</button>`
+    ).join('');
+
+    const listEl = document.getElementById('books-list');
+    listEl.innerHTML = '';
+
+    lib.books.forEach((book, idx) => {
+      const bookTag = (book.tag || 'Uncategorized').trim();
+      if (activeShelfFilter !== 'All' && bookTag !== activeShelfFilter) return;
+
+      const totalWords = book.chapters.reduce((sum, c) => {
+        const t = (c.text || '').trim();
+        return sum + (t ? t.split(/\s+/).length : 0);
+      }, 0);
+      const chCount = book.chapters.length;
+      const isCurrent = idx === lib.bookIdx;
+
+      const card = document.createElement('div');
+      card.className = 'book-card' + (isCurrent ? ' current-book' : '');
+      card.style.borderLeftColor = book.color || BOOK_COLORS[0];
+      card.onclick = () => openBook(idx);
+      card.innerHTML = `
+        <div class="book-info">
+          <span class="book-tag-pill">${bookTag}${isCurrent ? ' • Open' : ''}</span>
+          <div class="book-name">${book.title || 'Untitled Book'}</div>
+          <div class="book-meta">${chCount} ${chCount === 1 ? 'chapter' : 'chapters'} • ${totalWords} words</div>
+        </div>
+        <button class="book-edit-btn" onclick="event.stopPropagation(); openBookModal(${idx})">Edit</button>
+      `;
+      listEl.appendChild(card);
+    });
+  }
+
+  function setShelfFilter(tag) {
+    activeShelfFilter = tag;
+    renderBookshelf();
+  }
+
+  function openBook(idx) {
+    lib.bookIdx = idx;
+    persist();
+    switchTab('write');
+    showToast(`Opened "${curBook().title}"`);
+  }
+
+  function openBookModal(idx) {
+    editingBookIdx = idx;
+    clearTimeout(deleteBookConfirmTimer);
+    const delBtn = document.getElementById('del-book-btn');
+    delBtn.classList.remove('confirming');
+    delBtn.textContent = 'Delete Entire Book';
+
+    if (idx === -1) {
+      document.getElementById('book-modal-title').textContent = 'New Book';
+      document.getElementById('book-title-input').value = '';
+      document.getElementById('book-tag-input').value = 'Draft';
+      selectedBookColor = BOOK_COLORS[lib.books.length % BOOK_COLORS.length];
+      delBtn.style.display = 'none';
+    } else {
+      const b = lib.books[idx];
+      document.getElementById('book-modal-title').textContent = 'Edit Book';
+      document.getElementById('book-title-input').value = b.title;
+      document.getElementById('book-tag-input').value = b.tag || '';
+      selectedBookColor = b.color || BOOK_COLORS[0];
+      delBtn.style.display = 'block';
+    }
+
+    renderColorPicker();
+    document.getElementById('book-backdrop').classList.add('open');
+  }
+
+  function closeBookModal(e) {
+    if (!e || e.target.id === 'book-backdrop') {
+      document.getElementById('book-backdrop').classList.remove('open');
+    }
+  }
+
+  function renderColorPicker() {
+    const picker = document.getElementById('book-color-picker');
+    picker.innerHTML = BOOK_COLORS.map(c =>
+      `<div class="color-swatch ${c === selectedBookColor ? 'selected' : ''}" style="background:${c}" onclick="selectBookColor('${c}')"></div>`
+    ).join('');
+  }
+
+  function selectBookColor(c) {
+    selectedBookColor = c;
+    renderColorPicker();
+  }
+
+  function saveBookDetails() {
+    const title = document.getElementById('book-title-input').value.trim() || `Book ${lib.books.length + 1}`;
+    const tag = document.getElementById('book-tag-input').value.trim() || 'Draft';
+
+    if (editingBookIdx === -1) {
+      lib.books.push({
+        id: Date.now(),
+        title,
+        tag,
+        color: selectedBookColor,
+        updatedAt: Date.now(),
+        chIdx: 0,
+        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] }]
+      });
+      lib.bookIdx = lib.books.length - 1;
+      persist();
+      closeBookModal();
+      switchTab('outline');
+      showToast(`Created "${title}"`);
+    } else {
+      const b = lib.books[editingBookIdx];
+      b.title = title;
+      b.tag = tag;
+      b.color = selectedBookColor;
+      persist();
+      closeBookModal();
+      render();
+      showToast('Book updated');
+    }
+  }
+
+  function handleDeleteBook() {
+    const btn = document.getElementById('del-book-btn');
+    if (!btn.classList.contains('confirming')) {
+      btn.classList.add('confirming');
+      btn.textContent = lib.books.length <= 1 ? 'Tap again to reset book' : 'Tap again to permanently delete';
+      clearTimeout(deleteBookConfirmTimer);
+      deleteBookConfirmTimer = setTimeout(() => {
+        btn.classList.remove('confirming');
+        btn.textContent = 'Delete Entire Book';
+      }, 3500);
+      return;
+    }
+
+    if (lib.books.length <= 1) {
+      lib.books[0] = {
+        id: Date.now(),
+        title: "My First Book",
+        tag: "Draft",
+        color: BOOK_COLORS[0],
+        updatedAt: Date.now(),
+        chIdx: 0,
+        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] }]
+      };
+      lib.bookIdx = 0;
+    } else {
+      lib.books.splice(editingBookIdx, 1);
+      lib.bookIdx = Math.max(0, Math.min(lib.bookIdx, lib.books.length - 1));
+    }
+    persist();
+    closeBookModal();
+    render();
+    showToast('Book removed');
+  }
+
+  function updateChapterNavUI() {
+    const book = curBook();
+    const total = book.chapters.length;
+    const idx = book.chIdx;
+    const ch = curCh();
+    const chLabel = ch.title || `Ch ${idx + 1}`;
+
+    document.getElementById('top-ch-label').textContent = `${book.title} • ${chLabel}`;
+    document.getElementById('out-ch-counter').textContent = `Chapter ${idx + 1} of ${total}`;
+
+    const atStart = idx <= 0;
+    const atEnd = idx >= total - 1;
+    document.getElementById('out-prev-ch').disabled = atStart;
+    document.getElementById('out-next-ch').disabled = atEnd;
+    document.getElementById('write-prev-ch').disabled = atStart;
+    document.getElementById('write-next-ch').disabled = atEnd;
+  }
+
+  function stepChapter(delta) {
+    const book = curBook();
+    const nextIdx = book.chIdx + delta;
+    if (nextIdx < 0 || nextIdx >= book.chapters.length) return;
+    book.chIdx = nextIdx;
+    resetDeleteButtons();
+    persist();
+    render();
+    showToast(curCh().title || `Chapter ${book.chIdx + 1}`);
+  }
+
+  function render() {
+    applyTheme();
+    renderBookshelf();
+    updateChapterNavUI();
+
+    const ch = curCh();
+    const barText = document.getElementById('bar-beat-text');
+    const barBtns = document.getElementById('bar-btns');
+
+    if (ch.beats.length === 0) {
+      barText.textContent = 'No beats yet — tap to add one';
+      barText.style.color = 'var(--muted)';
+      barBtns.style.display = 'none';
+      document.getElementById('thin-beat-bar').classList.remove('expanded');
+    } else {
+      const b = ch.beats[ch.activeBeat] || ch.beats[0];
+      barText.textContent = `Beat ${ch.activeBeat + 1}: ${b.text || '(empty beat)'}`;
+      barText.style.color = 'var(--text)';
+      barBtns.style.display = 'flex';
+    }
+
+    const strip = document.getElementById('note-strip');
+    if (ch.note) {
+      strip.classList.add('show');
+      document.getElementById('note-text').textContent = ch.note;
+    } else {
+      strip.classList.remove('show');
+    }
+
+    const ed = document.getElementById('editor');
+    if (ed.value !== ch.text) ed.value = ch.text;
+    updateWords();
+
+    document.getElementById('ch-title').value = ch.title;
+    const list = document.getElementById('beat-list');
+    list.innerHTML = '';
+    ch.beats.forEach((beat, i) => {
+      const row = document.createElement('div');
+      row.className = 'beat-row' + (i === ch.activeBeat ? ' active' : '') + (beat.done ? ' done' : '');
+      row.innerHTML = `
+        <button class="beat-dot" onclick="toggleDone(${i})"></button>
+        <textarea class="beat-textarea" rows="1" id="beat-in-${i}" placeholder="Beat ${i+1} (write a sentence or a whole paragraph)..."
+          onfocus="setActiveBeat(${i})" oninput="editBeat(${i}, this)">${beat.text}</textarea>
+        <div class="beat-actions">
+          <button class="icon-btn" onclick="goWriteBeat(${i})">✍️ Go</button>
+          <button class="icon-btn" onclick="delBeat(${i})">✕</button>
+        </div>
+      `;
+      list.appendChild(row);
+      const ta = row.querySelector('textarea');
+      autoResize(ta);
+    });
+
+    document.getElementById('api-key-input').value = apiKey;
+    updateKeyStatus();
+  }
+
+  function addChapter() {
+    const book = curBook();
+    book.chapters.push({ title: "Chapter " + (book.chapters.length + 1), activeBeat: 0, note: "", text: "", beats: [] });
+    book.chIdx = book.chapters.length - 1;
+    resetDeleteButtons();
+    persist(); render();
+    showToast("Added " + curCh().title);
+  }
+
+  function resetDeleteButtons() {
+    clearTimeout(deleteConfirmTimer);
+    const b1 = document.getElementById('del-ch-outline-btn');
+    const b2 = document.getElementById('del-ch-save-btn');
+    if (b1) { b1.classList.remove('confirming'); b1.textContent = 'Delete Chapter'; }
+    if (b2) { b2.classList.remove('confirming'); b2.textContent = 'Delete Current Chapter'; }
+  }
+
+  function handleDeleteChapter(btnId) {
+    const book = curBook();
+    const btn = document.getElementById(btnId);
+    if (!btn.classList.contains('confirming')) {
+      btn.classList.add('confirming');
+      btn.textContent = book.chapters.length <= 1 ? 'Tap again to clear Ch 1' : 'Tap again to delete';
+      clearTimeout(deleteConfirmTimer);
+      deleteConfirmTimer = setTimeout(resetDeleteButtons, 3500);
+      return;
+    }
+
+    resetDeleteButtons();
+    if (book.chapters.length <= 1) {
+      book.chapters[0] = { title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] };
+      book.chIdx = 0;
+      persist();
+      render();
+      showToast("Chapter cleared!");
+    } else {
+      const removedTitle = curCh().title || ('Chapter ' + (book.chIdx + 1));
+      book.chapters.splice(book.chIdx, 1);
+      book.chIdx = Math.max(0, book.chIdx - 1);
+      persist();
+      render();
+      showToast(`Deleted ${removedTitle}`);
+    }
+  }
+
+  function renameChapter(val) {
+    curCh().title = val;
+    persist();
+    updateChapterNavUI();
+  }
+
+  function addBeat() {
+    const ch = curCh();
+    ch.beats.push({ text: "", done: false });
+    ch.activeBeat = ch.beats.length - 1;
+    persist();
+    render();
+    const newInput = document.getElementById('beat-in-' + ch.activeBeat);
+    if (newInput) newInput.focus();
+  }
+  function editBeat(i, el) {
+    curCh().beats[i].text = el.value;
+    autoResize(el);
+    persist();
+  }
+  function setActiveBeat(i) { curCh().activeBeat = i; persist(); }
+  function goWriteBeat(i) { curCh().activeBeat = i; persist(); switchTab('write'); }
+  function toggleDone(i) { curCh().beats[i].done = !curCh().beats[i].done; persist(); render(); }
+  function delBeat(i) {
+    const ch = curCh();
+    ch.beats.splice(i, 1);
+    if (ch.activeBeat >= ch.beats.length) ch.activeBeat = Math.max(0, ch.beats.length - 1);
+    persist(); render();
+  }
+
+  function handleBarClick() {
+    const ch = curCh();
+    if (ch.beats.length === 0) {
+      switchTab('outline');
+      addBeat();
+    } else {
+      document.getElementById('thin-beat-bar').classList.toggle('expanded');
+    }
+  }
+
+  function nextBeat() {
+    const ch = curCh();
+    if (ch.beats.length > 1) {
+      ch.activeBeat = (ch.activeBeat + 1) % ch.beats.length;
+      persist(); render();
+    }
+  }
+
+  function markBeatDone() {
+    const ch = curCh();
+    if (ch.beats[ch.activeBeat]) ch.beats[ch.activeBeat].done = true;
+    if (ch.activeBeat < ch.beats.length - 1) ch.activeBeat++;
+    persist(); render();
+  }
+
+  function saveText() { curCh().text = document.getElementById('editor').value; persist(); updateWords(); }
+  function updateWords() {
+    const t = document.getElementById('editor').value.trim();
+    const w = t ? t.split(/\s+/).length : 0;
+    document.getElementById('word-count').textContent = w + 'w';
+  }
+
+  // Unified AI Request
+  async function callAiProvider(messages, maxTokens = 280) {
+    if (!apiKey) throw new Error("No API key entered on the Save tab.");
+
+    const isGroq = apiKey.startsWith('gsk_');
+    const url = isGroq
+      ? "https://api.groq.com/openai/v1/chat/completions"
+      : "https://openrouter.ai/api/v1/chat/completions";
+    const model = isGroq
+      ? "llama-3.3-70b-versatile"
+      : "openrouter/free";
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: 0.85,
+          max_tokens: maxTokens
+        })
+      });
+
+      clearTimeout(timer);
+      const rawText = await res.text();
+      let json = {};
+      try { json = JSON.parse(rawText); } catch {}
+
+      if (!res.ok) {
+        const msg = json?.error?.message || rawText.slice(0, 120) || `HTTP ${res.status}`;
+        throw new Error(`${isGroq ? 'Groq' : 'OpenRouter'} (${res.status}): ${msg}`);
+      }
+
+      const content = json?.choices?.[0]?.message?.content;
+      if (typeof content === "string" && content.trim()) {
+        return { text: content.trim(), provider: isGroq ? "GROQ" : "OPENROUTER" };
+      }
+      throw new Error("Provider returned an empty message. Tap 'Try another angle' to retry.");
+    } catch (err) {
+      clearTimeout(timer);
+      if (err.name === "AbortError") {
+        throw new Error("Request timed out after 20s. Check your internet or try again.");
+      }
+      if (err.message === "Failed to fetch" || err.message.includes("NetworkError")) {
+        throw new Error("Blocked by previewer or offline. Open this HTML file directly in Chrome!");
+      }
+      throw err;
+    }
+  }
+
+  async function testAiConnection() {
+    const status = document.getElementById('ai-status-text');
+    const btn = document.getElementById('test-key-btn');
+    if (!apiKey) {
+      status.textContent = "⚠️ Paste your Groq or OpenRouter key in the box first.";
+      status.style.color = "#d97706";
+      return;
+    }
+    btn.disabled = true;
+    status.textContent = "Testing connection...";
+    status.style.color = "var(--accent)";
+    try {
+      const res = await callAiProvider([{ role: "user", content: "Reply with ONLY the word: READY" }], 15);
+      status.textContent = `✅ Connected to ${res.provider}! Your AI helper is ready to use.`;
+      status.style.color = "#16a34a";
+    } catch (err) {
+      status.textContent = `❌ ${err.message}`;
+      status.style.color = "#ef4444";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // Smart Offline Fallback
+  function buildOfflineDraftAnalysis() {
+    const ch = curCh();
+    const story = ch.text.trim();
+    const activeBeat = ch.beats[ch.activeBeat]?.text?.trim() || "";
+    const nextBeat = ch.beats[ch.activeBeat + 1]?.text?.trim() || "";
+
+    if (!story) {
+      return [{
+        tag: "OFFLINE ANALYZER • BLANK PAGE",
+        analysis: "Your page is currently blank.",
+        continuation: activeBeat
+          ? `The moment had finally arrived—${activeBeat.toLowerCase().replace(/\.$/, '')}.`
+          : "The room was quieter than usual, and something felt off right from the start."
+      }];
+    }
+
+    const usesHe = /\b(he|him|his)\b/i.test(story);
+    const usesShe = /\b(she|her|hers)\b/i.test(story);
+    const usesI = /\b(I|me|my)\b/.test(story);
+    const subject = usesI ? "I" : usesShe ? "she" : usesHe ? "he" : "they";
+    const capSubject = subject.charAt(0).toUpperCase() + subject.slice(1);
+    const possessive = subject === "I" ? "my" : subject === "she" ? "her" : subject === "he" ? "his" : "their";
+
+    const sentences = story.split(/(?<=[.!?])\s+/);
+    const lastSentence = sentences[sentences.length - 1] || story.slice(-120);
+
+    return [
+      {
+        tag: "OFFLINE DRAFT ANALYSIS • 1 OF 3",
+        analysis: `You stopped right after:\n"${lastSentence}"\n\nBreak the routine immediately—show what made today different.`,
+        continuation: `Today, however, ${subject} didn't even reach for ${possessive} shoes before noticing something was wrong.`
+      },
+      {
+        tag: "OFFLINE DRAFT ANALYSIS • 2 OF 3",
+        analysis: `Zoom into the physical moment after "${lastSentence.slice(-45)}" with a sudden sound or interruption.`,
+        continuation: `Before ${subject} could even sit up properly, a sharp knock echoed against the door.`
+      },
+      {
+        tag: "OFFLINE DRAFT ANALYSIS • 3 OF 3",
+        analysis: activeBeat
+          ? `Bridge from "${lastSentence.slice(-45)}" toward your beat ("${activeBeat.slice(0, 90)}${activeBeat.length > 90 ? '...' : ''}")${nextBeat ? ` and "${nextBeat.slice(0, 60)}"` : ''}.`
+          : `Jump straight into ${capSubject}'s immediate goal or worry right now.`,
+        continuation: `${capSubject} stared ahead for a second, knowing ${subject} couldn't put it off any longer.`
+      }
+    ];
+  }
+
+  async function loadAiIntoModal() {
+    if (isFetching) return;
+    isFetching = true;
+    const refreshBtn = document.getElementById('refresh-tip-btn');
+    refreshBtn.disabled = true;
+    document.getElementById('helper-tag').textContent = "READING YOUR DRAFT...";
+    document.getElementById('prompt-text').textContent = "Analyzing your scene...";
+    document.getElementById('starter-box').style.display = 'none';
+
+    const ch = curCh();
+    const activeBeat = ch.beats[ch.activeBeat]?.text?.trim() || "None specified";
+    const nextBeat = ch.beats[ch.activeBeat + 1]?.text?.trim() || "None specified";
+    const draft = ch.text.trim().slice(-2000);
+
+    const avoidNote = previousAiAngles.length
+      ? `\nGive a COMPLETELY DIFFERENT direction from:\n- ${previousAiAngles.slice(-2).join('\n- ')}`
+      : "";
+
+    const systemPrompt = [
+      "You are a sharp fiction co-writer. Be concise.",
+      "Output ONLY this exact format:",
+      "ANALYSIS: <1-2 short sentences on how to push their exact scene forward, matching POV/tense. No summaries.>",
+      "NEXT_LINES: <2-3 natural story sentences continuing directly from their last word, matching POV/tense/tone.>",
+      avoidNote
+    ].join("\n");
+
+    const userPrompt = draft
+      ? `Active Beat: ${activeBeat}\nNext Beat: ${nextBeat}\n\nDraft:\n${draft}\n\nGive ANALYSIS and NEXT_LINES.`
+      : `Active Beat: ${activeBeat}\nNext Beat: ${nextBeat}\n\nBlank page. Give ANALYSIS and NEXT_LINES to start.`;
+
+    try {
+      const res = await callAiProvider([
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt }
+      ], 280);
+
+      const nextSplit = res.text.split(/NEXT_LINES\s*:/i);
+      let analysis = "";
+      let nextLines = "";
+
+      if (nextSplit.length > 1) {
+        analysis = nextSplit[0].replace(/ANALYSIS\s*:/i, '').replace(/\*/g, '').trim();
+        nextLines = nextSplit[1].replace(/\*/g, '').replace(/^["“]|["”]$/g, '').trim();
+      } else {
+        const paras = res.text.split(/\n\n+/).map(p => p.replace(/\*/g, '').trim()).filter(Boolean);
+        analysis = paras[0] || "Here is a continuation based on your draft:";
+        nextLines = paras.slice(1).join("\n\n") || paras[0];
+      }
+
+      previousAiAngles.push(`${analysis.slice(0, 60)} | ${nextLines.slice(0, 60)}`);
+      document.getElementById('helper-tag').textContent = `${res.provider} ANALYSIS #${previousAiAngles.length}`;
+      document.getElementById('prompt-text').textContent = analysis;
+      currentContinuation = nextLines;
+      document.getElementById('starter-text').textContent = currentContinuation;
+      document.getElementById('starter-box').style.display = 'block';
+    } catch (err) {
+      localAnalyses = buildOfflineDraftAnalysis();
+      localIdx = 0;
+      const fallback = localAnalyses[0];
+      document.getElementById('helper-tag').textContent = "OFFLINE FALLBACK";
+      document.getElementById('prompt-text').textContent = `⚠️ ${err.message}\n\n${fallback.analysis}`;
+      currentContinuation = fallback.continuation;
+      document.getElementById('starter-text').textContent = currentContinuation;
+      document.getElementById('starter-box').style.display = 'block';
+    } finally {
+      isFetching = false;
+      refreshBtn.disabled = false;
+    }
+  }
+
+  async function openHelper() {
+    document.getElementById('dump-box').classList.remove('show');
+    document.getElementById('dump-save-btn').style.display = 'none';
+    document.getElementById('backdrop').classList.add('open');
+    previousAiAngles = [];
+
+    if (apiKey) {
+      await loadAiIntoModal();
+    } else {
+      localAnalyses = buildOfflineDraftAnalysis();
+      localIdx = 0;
+      showLocalAnalysis();
+    }
+  }
+
+  function showLocalAnalysis() {
+    const item = localAnalyses[localIdx];
+    document.getElementById('helper-tag').textContent = item.tag;
+    document.getElementById('prompt-text').textContent = item.analysis;
+    currentContinuation = item.continuation;
+    document.getElementById('starter-text').textContent = currentContinuation;
+    document.getElementById('starter-box').style.display = 'block';
+  }
+
+  async function refreshHelper() {
+    if (apiKey) {
+      await loadAiIntoModal();
+    } else {
+      if (!localAnalyses.length) localAnalyses = buildOfflineDraftAnalysis();
+      localIdx = (localIdx + 1) % localAnalyses.length;
+      showLocalAnalysis();
+    }
+  }
+
+  function closeHelper(e) {
+    if (!e || e.target.id === 'backdrop') {
+      document.getElementById('backdrop').classList.remove('open');
+    }
+  }
+
+  function insertStarter() {
+    const ch = curCh();
+    const ed = document.getElementById('editor');
+    const needsSpace = ed.value.length > 0 && !/\s$/.test(ed.value);
+    ed.value += (needsSpace ? ' ' : '') + currentContinuation;
+    ch.text = ed.value;
+    persist();
+    render();
+    closeHelper();
+    ed.focus();
+  }
+
+  function insertSkip() {
+    const ch = curCh();
+    const b = ch.beats[ch.activeBeat];
+    const ed = document.getElementById('editor');
+    ed.value += `\n\n[Write later: ${b && b.text ? b.text : 'this part'}]\n\n`;
+    ch.text = ed.value;
+    if (ch.beats.length > 0 && ch.activeBeat < ch.beats.length - 1) ch.activeBeat++;
+    persist(); render(); closeHelper();
+  }
+
+  function toggleDumpBox() {
+    const box = document.getElementById('dump-box');
+    box.classList.toggle('show');
+    document.getElementById('dump-save-btn').style.display = box.classList.contains('show') ? 'block' : 'none';
+    box.value = curCh().note || '';
+    box.focus();
+  }
+  function saveDump() {
+    curCh().note = document.getElementById('dump-box').value;
+    persist(); render(); closeHelper();
+  }
+  function clearNote() { curCh().note = ""; persist(); render(); }
+
+  // Copy & Paste Import Helpers (Scoped to Current Book)
+  function buildStoryText() {
+    const book = curBook();
+    return `# ${book.title}\n\n` + book.chapters.map((c, i) => `=== ${c.title || 'Chapter '+(i+1)} ===\n\n${c.text}`).join('\n\n\n');
+  }
+  function buildOutlineText() {
+    const book = curBook();
+    return `# ${book.title} — Outline\n\n` + book.chapters.map((c, i) => {
+      const title = `=== ${c.title || 'Chapter '+(i+1)} ===`;
+      const beats = c.beats.length
+        ? c.beats.map((b, idx) => `${b.done ? '[x]' : '[ ]'} Beat ${idx + 1}: ${b.text || '(empty)'}`).join('\n')
+        : '(No beats yet)';
+      return `${title}\n${beats}`;
+    }).join('\n\n');
+  }
+
+  function copyToClipboard(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(label + ' copied!'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(label + ' copied!');
+    }
+  }
+  function copyStory() { copyToClipboard(buildStoryText(), 'Book story'); }
+  function copyOutline() { copyToClipboard(buildOutlineText(), 'Book outline'); }
+
+  function importPastedBeats() {
+    const box = document.getElementById('paste-import-box');
+    const raw = box.value.trim();
+    if (!raw) return showToast('Paste some lines first!');
+    const chunks = /\n\s*\n/.test(raw) ? raw.split(/\n\s*\n/) : raw.split(/\r?\n/);
+    const lines = chunks.map(l => l.replace(/^(\[.\]\s*)?(Beat\s*\d+:\s*|[-*•]\s*)/i, '').trim()).filter(Boolean);
+    const ch = curCh();
+    lines.forEach(line => ch.beats.push({ text: line, done: false }));
+    box.value = '';
+    persist();
+    showToast(`Added ${lines.length} beat${lines.length === 1 ? '' : 's'}!`);
+    switchTab('outline');
+  }
+
+  function importPastedStory() {
+    const box = document.getElementById('paste-import-box');
+    const raw = box.value.trim();
+    if (!raw) return showToast('Paste some story text first!');
+    const ch = curCh();
+    ch.text = ch.text ? (ch.text + '\n\n' + raw) : raw;
+    box.value = '';
+    persist();
+    showToast('Added to story!');
+    switchTab('write');
+  }
+
+  // Export / Import Files (Supports both full library backups and legacy single-book backups)
+  function download(name, content, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], {type}));
+    a.download = name; a.click();
+  }
+  function safeFileName(str) {
+    return (str || 'My_Story').replace(/[^a-z0-9_-]+/gi, '_');
+  }
+  function exportTxt() { download(`${safeFileName(curBook().title)}.txt`, buildStoryText(), 'text/plain'); }
+  function exportOutlineTxt() { download(`${safeFileName(curBook().title)}_Outline.txt`, buildOutlineText(), 'text/plain'); }
+  function exportJson() { download('Story_Library_Backup.json', JSON.stringify(lib, null, 2), 'application/json'); }
+  function importJson(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const p = JSON.parse(ev.target.result);
+        if (p && Array.isArray(p.books) && p.books.length > 0) {
+          lib = p;
+          persist();
+          render();
+          showToast("Full library loaded!");
+          switchTab('shelf');
+        } else if (p && Array.isArray(p.chapters)) {
+          lib.books.push({
+            id: Date.now(),
+            title: "Imported Book",
+            tag: "Imported",
+            color: BOOK_COLORS[lib.books.length % BOOK_COLORS.length],
+            updatedAt: Date.now(),
+            chIdx: p.chIdx || 0,
+            chapters: p.chapters
+          });
+          lib.bookIdx = lib.books.length - 1;
+          persist();
+          render();
+          showToast("Imported into new book!");
+          switchTab('shelf');
+        } else {
+          alert("Invalid backup file.");
+        }
+      } catch { alert("Invalid backup file."); }
+    };
+    r.readAsText(f);
+  }
+
+  render();
+</script>
+</body>
+</html>
