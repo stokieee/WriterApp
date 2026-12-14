@@ -70,9 +70,9 @@
     padding: 8px 10px; background: var(--card); border-bottom: 1px solid var(--border);
     flex-shrink: 0; gap: 6px;
   }
-  .tabs { display: flex; gap: 10px; align-items: center; overflow-x: auto; }
+  .tabs { display: flex; gap: 10px; align-items: center; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .tab-btn {
-    border: none; background: none; padding: 6px 2px; font-size: 13.5px;
+    border: none; background: none; padding: 6px 2px; font-size: 13px;
     font-weight: 600; color: var(--muted); cursor: pointer;
     border-bottom: 2px solid transparent; white-space: nowrap;
   }
@@ -81,12 +81,12 @@
   .ch-badge-top {
     font-size: 11px; font-weight: 700; color: var(--muted);
     background: var(--bg); padding: 4px 8px; border-radius: 12px;
-    border: 1px solid var(--border); max-width: 95px;
+    border: 1px solid var(--border); max-width: 90px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
   }
 
   /* Screens */
-  .screen { display: none; flex: 1; overflow-y: auto; padding: 18px; }
+  .screen { display: none; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px; }
   .screen.active { display: block; }
 
   /* BOOKSHELF HOME SCREEN */
@@ -155,7 +155,7 @@
 
   .lore-toolbar {
     display: flex; justify-content: space-between; align-items: center;
-    gap: 8px; margin-bottom: 12px;
+    gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
   }
 
   .lore-group {
@@ -213,7 +213,7 @@
   .lore-type-select {
     border: 1px solid var(--border); background: var(--card); color: var(--text);
     border-radius: 7px; padding: 3px 6px; font-size: 11.5px; font-weight: 700;
-    flex-shrink: 0; max-width: 100px;
+    flex-shrink: 0; max-width: 112px;
   }
   .lore-name-input {
     flex: 1; min-width: 0; border: none; background: transparent;
@@ -276,6 +276,26 @@
     resize: vertical; overflow-y: auto;
   }
   .lore-modal-textarea:focus { outline: none; border-color: var(--accent); }
+
+  /* TWINE ROUND-TRIP HUB */
+  .twine-pipeline-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin-bottom: 14px;
+  }
+  .twine-step-badge {
+    display: inline-block; font-size: 11px; font-weight: 800;
+    color: var(--branch-text); background: var(--branch-bg);
+    border: 1px solid var(--branch-border); border-radius: 6px;
+    padding: 2px 8px; margin-bottom: 6px;
+  }
+  .twine-card-title {
+    font-size: 16px; font-weight: 800; margin: 0 0 6px; color: var(--text);
+  }
+  .twine-flow-banner {
+    background: var(--branch-bg); border: 1px solid var(--branch-border);
+    color: var(--branch-text); border-radius: 12px; padding: 10px 12px;
+    font-size: 12.5px; font-weight: 700; margin-bottom: 14px; line-height: 1.45;
+  }
 
   /* Chapter Navigator Bar (Outline Tab) */
   .ch-nav-bar {
@@ -691,6 +711,7 @@
       <button class="tab-btn" id="tab-write" onclick="switchTab('write')">Write</button>
       <button class="tab-btn" id="tab-outline" onclick="switchTab('outline')">Outline</button>
       <button class="tab-btn" id="tab-lore" onclick="switchTab('lore')">📖 Lore</button>
+      <button class="tab-btn" id="tab-twine" onclick="switchTab('twine')">🕷️ Twine</button>
       <button class="tab-btn" id="tab-backup" onclick="switchTab('backup')">Save</button>
     </div>
     <span class="ch-badge-top" id="top-ch-label">Book 1</span>
@@ -788,14 +809,17 @@
     </div>
   </div>
 
-  <!-- SCREEN 3: GROUPED & COLLAPSIBLE STORY BIBLE / LORE -->
+  <!-- SCREEN 3: GROUPED & COLLAPSIBLE STORY BIBLE / LORE + STATS/FLAGS -->
   <div class="screen" id="screen-lore">
     <div class="shelf-header" style="margin-bottom:10px;">
       <h2 style="font-size:19px; font-weight:800; margin:0;" id="lore-book-heading">Story Bible</h2>
-      <button class="new-book-btn" onclick="addLoreGroup()">+ New Group</button>
+      <div style="display:flex; gap:6px;">
+        <button class="mini-pill" style="background:var(--branch-bg); color:var(--branch-text); border-color:var(--branch-border);" onclick="addQuickStatEntry()">+ 📊 Stat/Flag</button>
+        <button class="new-book-btn" onclick="addLoreGroup()">+ Group</button>
+      </div>
     </div>
 
-    <input type="text" class="lore-search" id="lore-search-input" placeholder="Search families, towns, characters, events, variables..." oninput="renderLore()">
+    <input type="text" class="lore-search" id="lore-search-input" placeholder="Search families, towns, characters, stats, flags..." oninput="renderLore()">
 
     <div class="lore-toolbar">
       <span class="hint-text" style="margin:0;">Tap group or card arrow to furl / unfurl</span>
@@ -805,21 +829,53 @@
     <div id="lore-list"></div>
   </div>
 
-  <!-- SCREEN 4: APPEARANCE / AI KEY / TWINE EXPORT / COPY / PASTE / BACKUP -->
+  <!-- SCREEN 4: TWINE SUGARCUBE ROUND-TRIP STUDIO (HTML -> .TWEE -> BOOK -> .TWEE -> HTML) -->
+  <div class="screen" id="screen-twine">
+    <div class="twine-flow-banner">
+      🕷️ SugarCube Round-Trip Pipeline:<br>
+      Twine HTML → .twee (Tweego) → Book → Edit → .twee → Twine HTML
+    </div>
+
+    <div class="twine-pipeline-card">
+      <span class="twine-step-badge">STEP 1 & 2 • IMPORT TO BOOK</span>
+      <h3 class="twine-card-title">Load Twine HTML or .twee File into Story Helper</h3>
+      <p class="hint-text" style="margin-bottom:10px;">Converts Twine HTML into .twee passages automatically, creates a new book in your shelf, and imports stats/flags into Lore without breaking untouched passages.</p>
+      <div class="row-2">
+        <button class="full-btn twine" onclick="document.getElementById('twine-html-in').click()">🌐 Import Twine (.html)</button>
+        <button class="full-btn twine" onclick="document.getElementById('twee-file-in').click()">📄 Import Tweego (.twee)</button>
+      </div>
+      <input type="file" id="twine-html-in" accept=".html,.htm" style="display:none" onchange="importTwineHtmlFile(event)">
+      <input type="file" id="twee-file-in" accept=".twee,.txt" style="display:none" onchange="importTweeFile(event)">
+      <p class="hint-text" id="twine-import-status" style="margin-top:8px;">Ready to import a SugarCube HTML export or .twee source file.</p>
+    </div>
+
+    <div class="twine-pipeline-card">
+      <span class="twine-step-badge">STEP 3 • EXPORT BACK TO .TWEE (TWEEGO)</span>
+      <h3 class="twine-card-title">Save or Copy Updated .twee Source</h3>
+      <p class="hint-text" style="margin-bottom:10px;">Preserves untouched passages verbatim while compiling edited chapters, choices, labels, jumps, and 📊 Stat / Flag entries to SugarCube 2.</p>
+      <div class="row-2">
+        <button class="full-btn primary" onclick="exportSugarCubeTwee()">💾 Save (.twee) to Folder</button>
+        <button class="full-btn center" onclick="copySugarCubeTwee()">📋 Copy (.twee)</button>
+      </div>
+    </div>
+
+    <div class="twine-pipeline-card">
+      <span class="twine-step-badge">STEP 4 • EXPORT BACK TO TWINE HTML</span>
+      <h3 class="twine-card-title">Generate Playable SugarCube Twine (.html)</h3>
+      <p class="hint-text" style="margin-bottom:10px;">Builds a self-contained SugarCube HTML bundle with all updated passages and stats saved directly into your Story Helper book folder.</p>
+      <div class="row-2">
+        <button class="full-btn primary" onclick="exportPlayableTwineHtml()">🌐 Save Twine (.html)</button>
+        <button class="full-btn center" onclick="copyPlayableTwineHtml()">📋 Copy (.html)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 5: APPEARANCE / AI KEY / COPY / PASTE / BACKUP -->
   <div class="screen" id="screen-backup">
     <span class="section-label">Folder Storage (Story Helper/)</span>
     <div class="sheet-actions">
       <button class="full-btn primary" onclick="syncAllToFolders(false)">📁 Sync All Books to "Story Helper" Folder</button>
       <p class="hint-text" id="folder-sync-status">Auto-saves every change into /storage/emulated/0/Story Helper/ (with each book in its own folder).</p>
-    </div>
-
-    <span class="section-label">Twine SugarCube 2 Export (Ready to Import)</span>
-    <div class="sheet-actions">
-      <div class="row-2">
-        <button class="full-btn twine" onclick="exportSugarCubeTwee()">🕷️ Save SugarCube (.twee)</button>
-        <button class="full-btn twine" onclick="copySugarCubeTwee()">📋 Copy SugarCube (.twee)</button>
-      </div>
-      <p class="hint-text">Compiles foldback choices to &lt;&lt;replace&gt;&gt;, jumps &amp; labels to passages + &lt;&lt;link&gt;&gt;/&lt;&lt;goto&gt;&gt;, and stats to StoryInit.</p>
     </div>
 
     <span class="section-label">Appearance</span>
@@ -877,7 +933,7 @@
         <strong style="font-size:16px;" id="lore-expand-title">Edit Lore Entry</strong>
         <button class="mini-pill" onclick="closeLoreExpandModal()">✓ Done</button>
       </div>
-      <textarea class="lore-modal-textarea" id="lore-expand-textarea" placeholder="Write multi-paragraph character biography, place history, or arc details..." oninput="syncExpandedLoreText(this.value)"></textarea>
+      <textarea class="lore-modal-textarea" id="lore-expand-textarea" placeholder="Write multi-paragraph character biography, place history, or stat notes..." oninput="syncExpandedLoreText(this.value)"></textarea>
     </div>
   </div>
 
@@ -890,7 +946,7 @@
       </div>
       <p class="hint-text" style="margin-bottom:12px;">Use this for delayed consequences—show different dialogue or reactions based on relationship, personality, or story flags.</p>
 
-      <span class="section-label">Stat / Relationship / Variable Name</span>
+      <span class="section-label">Stat / Relationship / Flag Name</span>
       <input type="text" class="key-input" id="cond-var-input" list="known-vars-list" placeholder="e.g. Vance Trust, Ruthless, Has_Key">
       <datalist id="known-vars-list"></datalist>
 
@@ -955,7 +1011,7 @@
           <button class="mini-pill" onclick="closeLorePeek()">✕</button>
         </div>
       </div>
-      <input type="text" class="lore-search" id="peek-lore-search" placeholder="Filter by group, name, place, event..." oninput="renderLorePeekList()">
+      <input type="text" class="lore-search" id="peek-lore-search" placeholder="Filter by group, name, place, stat..." oninput="renderLorePeekList()">
       <div id="peek-lore-list"></div>
     </div>
   </div>
@@ -988,12 +1044,13 @@
 
 <script>
   const BOOK_COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0d9488'];
-  const LORE_TYPES = ['Character', 'Place', 'Event', 'Variable', 'Note'];
+  const LORE_TYPES = ['Character', 'Place', 'Event', 'Stat', 'Note'];
   const LORE_ICONS = {
     'Character': '👤 Character',
     'Place': '📍 Place',
     'Event': '⚡ Event',
-    'Variable': '🧩 Variable',
+    'Stat': '📊 Stat / Flag',
+    'Variable': '📊 Stat / Flag',
     'Note': '📝 Note'
   };
 
@@ -1004,6 +1061,20 @@
   function slugifySugarVar(str) {
     const clean = (str || '').trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
     return '$' + (clean || 'stat');
+  }
+
+  function decodeHtmlEntities(str) {
+    const txt = document.createElement('textarea');
+    txt.innerHTML = str || '';
+    return txt.value;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   function normalizeBookData(book) {
@@ -1017,6 +1088,7 @@
     book.loreGroups.forEach(g => {
       if (!Array.isArray(g.items)) g.items = [];
       g.items.forEach(item => {
+        if (item.type === 'Variable') item.type = 'Stat';
         if (!Array.isArray(item.shifts)) item.shifts = [];
         if (typeof item.chapterIdx !== 'number') item.chapterIdx = -1;
         if (typeof item.collapsed !== 'boolean') item.collapsed = false;
@@ -1025,6 +1097,8 @@
 
     if (!Array.isArray(book.chapters)) book.chapters = [];
     book.chapters.forEach(ch => {
+      if (typeof ch.rawPassage !== 'string') ch.rawPassage = ch.text || '';
+      if (typeof ch.dirty !== 'boolean') ch.dirty = false;
       if (!Array.isArray(ch.beats)) ch.beats = [];
       ch.beats.forEach(b => {
         if (!b.kind) b.kind = 'story';
@@ -1047,23 +1121,6 @@
           if (typeof b.targetChIdx !== 'number') b.targetChIdx = -1;
         }
       });
-
-      if (Array.isArray(ch.choices) && ch.choices.length > 0) {
-        ch.beats.push({
-          kind: 'choice',
-          text: 'Decision Point',
-          done: false,
-          options: ch.choices.map(c => ({
-            label: c.label || '',
-            routeType: c.targetChIdx >= 0 ? 'chapter' : 'continue',
-            targetLabel: '',
-            targetChIdx: typeof c.targetChIdx === 'number' ? c.targetChIdx : -1,
-            reaction: '',
-            effects: Array.isArray(c.effects) ? c.effects : []
-          }))
-        });
-        delete ch.choices;
-      }
     });
 
     if (!book.playState || typeof book.playState !== 'object') {
@@ -1082,22 +1139,6 @@
       savedLib.books.forEach(normalizeBookData);
       return savedLib;
     }
-    const legacyV3 = JSON.parse(localStorage.getItem('cleanStoryApp_v3'));
-    if (legacyV3 && Array.isArray(legacyV3.chapters) && legacyV3.chapters.length > 0) {
-      const b = {
-        id: Date.now(),
-        title: "My First Book",
-        tag: "Draft",
-        color: BOOK_COLORS[0],
-        updatedAt: Date.now(),
-        chIdx: legacyV3.chIdx || 0,
-        chapters: legacyV3.chapters,
-        loreGroups: [],
-        playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} }
-      };
-      normalizeBookData(b);
-      return { bookIdx: 0, books: [b] };
-    }
     return {
       bookIdx: 0,
       books: [{
@@ -1112,6 +1153,8 @@
           activeBeat: 0,
           note: "",
           text: "",
+          rawPassage: "",
+          dirty: true,
           beats: []
         }],
         loreGroups: [],
@@ -1162,9 +1205,7 @@
       const title = `=== ${c.title || 'Chapter '+(i+1)} ===`;
       if (!c.beats || c.beats.length === 0) return `${title}\n(No beats yet)`;
       const lines = c.beats.map((b, idx) => {
-        if (b.kind === 'label') {
-          return `[LABEL: ${slugifyLabel(b.labelName) || 'unnamed_label'}]`;
-        }
+        if (b.kind === 'label') return `[LABEL: ${slugifyLabel(b.labelName) || 'unnamed_label'}]`;
         if (b.kind === 'goto') {
           if (b.gotoType === 'chapter' && b.targetChIdx >= 0) {
             const chName = chapterLabel(book, b.targetChIdx);
@@ -1203,7 +1244,199 @@
     }).join('\n\n\n');
   }
 
-  // TWINE SUGARCUBE 2 (.TWEE) COMPILER
+  // =========================================================
+  // TWINE SUGARCUBE 2 PARSER & LOSS-SAFE ROUND-TRIP COMPILER
+  // =========================================================
+  function parseTweeToPassages(tweeText) {
+    const normalized = String(tweeText || '').replace(/\r\n/g, '\n');
+    const lines = normalized.split('\n');
+    const passages = [];
+    let current = null;
+
+    lines.forEach(line => {
+      const headerMatch = line.match(/^::\s*(.+?)\s*$/);
+      if (headerMatch) {
+        if (current) {
+          current.body = current.bodyLines.join('\n').trim();
+          passages.push(current);
+        }
+        let rawTitle = headerMatch[1].trim();
+        let tags = [];
+        const tagBracketMatch = rawTitle.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);
+        if (tagBracketMatch) {
+          rawTitle = tagBracketMatch[1].trim();
+          tags = tagBracketMatch[2].trim().split(/\s+/).filter(Boolean);
+        }
+        current = { title: rawTitle, tags, bodyLines: [], body: '' };
+      } else if (current) {
+        current.bodyLines.push(line);
+      }
+    });
+
+    if (current) {
+      current.body = current.bodyLines.join('\n').trim();
+      passages.push(current);
+    }
+    return passages;
+  }
+
+  function convertTwineHtmlToTwee(htmlText) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlText, 'text/html');
+    const storyDataEl = doc.querySelector('tw-storydata');
+    if (!storyDataEl) return null;
+
+    const storyName = storyDataEl.getAttribute('name') || 'Imported Twine Game';
+    const ifid = storyDataEl.getAttribute('ifid') || 'D674C58C-DEFA-4F70-B7A2-27742230C0FC';
+    const format = storyDataEl.getAttribute('format') || 'SugarCube';
+    const formatVersion = storyDataEl.getAttribute('format-version') || '2.36.1';
+    const startNodeId = storyDataEl.getAttribute('startnode') || '';
+
+    const passageEls = [...doc.querySelectorAll('tw-storydata > tw-passagedata')];
+    let startPassageName = 'Start';
+
+    const outPassages = [
+      `:: StoryTitle\n${storyName}`,
+      `:: StoryData\n${JSON.stringify({ ifid, format, "format-version": formatVersion }, null, 2)}`
+    ];
+
+    passageEls.forEach(el => {
+      const pid = el.getAttribute('pid') || '';
+      const name = (el.getAttribute('name') || 'Untitled Passage').trim();
+      const tagsAttr = (el.getAttribute('tags') || '').trim();
+      if (pid && pid === startNodeId) startPassageName = name;
+      const decodedBody = decodeHtmlEntities(el.innerHTML).trim();
+      const tagSuffix = tagsAttr ? ` [${tagsAttr}]` : '';
+      outPassages.push(`:: ${name}${tagSuffix}\n${decodedBody}`);
+    });
+
+    // Inject start into StoryData if startnode matched
+    if (startNodeId) {
+      outPassages[1] = `:: StoryData\n${JSON.stringify({ ifid, format, "format-version": formatVersion, start: startPassageName }, null, 2)}`;
+    }
+
+    return { storyName, twee: outPassages.join('\n\n') };
+  }
+
+  function importTweeSourceIntoNewBook(tweeText, fallbackTitle = 'Imported Twine Game') {
+    const parsed = parseTweeToPassages(tweeText);
+    if (!parsed || parsed.length === 0) return null;
+
+    let bookTitle = fallbackTitle;
+    const statsFound = {};
+    const storyPassages = [];
+
+    parsed.forEach(p => {
+      if (p.title === 'StoryTitle') {
+        if (p.body.trim()) bookTitle = p.body.trim();
+        return;
+      }
+      if (p.title === 'StoryData') return;
+      if (p.title === 'StoryInit') {
+        const setMatches = p.body.matchAll(/<<set\s+\$([a-zA-Z0-9_]+)\s+(?:to|=)\s*(-?\d+)\s*>>/gi);
+        for (const m of setMatches) {
+          statsFound[m[1]] = Number(m[2]);
+        }
+        return;
+      }
+      storyPassages.push(p);
+    });
+
+    if (storyPassages.length === 0) return null;
+
+    const loreGroups = [];
+    const statKeys = Object.keys(statsFound);
+    if (statKeys.length > 0) {
+      loreGroups.push({
+        id: Date.now() + 1,
+        title: "Stats & Flags",
+        collapsed: false,
+        items: statKeys.map(k => ({
+          type: 'Stat',
+          name: k,
+          details: `${statsFound[k]}`,
+          chapterIdx: -1,
+          collapsed: false,
+          shifts: []
+        }))
+      });
+    }
+
+    const chapters = storyPassages.map(p => ({
+      title: p.title,
+      activeBeat: 0,
+      note: p.tags && p.tags.length > 0 ? `Tags: ${p.tags.join(', ')}` : '',
+      text: p.body,
+      rawPassage: p.body,
+      dirty: false,
+      beats: []
+    }));
+
+    const newBook = {
+      id: Date.now(),
+      title: bookTitle,
+      tag: "Twine",
+      color: BOOK_COLORS[lib.books.length % BOOK_COLORS.length],
+      updatedAt: Date.now(),
+      chIdx: 0,
+      chapters,
+      loreGroups,
+      playState: { vars: statsFound, activeLabel: '', inlineChoicesMade: {} }
+    };
+    normalizeBookData(newBook);
+    lib.books.push(newBook);
+    lib.bookIdx = lib.books.length - 1;
+    persist();
+    render();
+    return newBook;
+  }
+
+  function importTwineHtmlFile(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const converted = convertTwineHtmlToTwee(ev.target.result);
+      if (!converted) {
+        alert("Could not find a Twine story (<tw-storydata>) inside this HTML file.");
+        return;
+      }
+      const folder = safeFolderName(converted.storyName);
+      if (window.AndroidStorage && window.AndroidStorage.saveFile) {
+        window.AndroidStorage.saveFile(folder, `${folder}.twee`, converted.twee, true);
+      }
+      const book = importTweeSourceIntoNewBook(converted.twee, converted.storyName);
+      if (book) {
+        const st = document.getElementById('twine-import-status');
+        if (st) st.textContent = `✅ Converted "${converted.storyName}" HTML → .twee and loaded ${book.chapters.length} passages as a Book.`;
+        showToast(`Imported "${book.title}"`);
+        switchTab('write');
+      }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  }
+
+  function importTweeFile(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const baseName = f.name.replace(/\.(twee|txt)$/i, '');
+      const book = importTweeSourceIntoNewBook(ev.target.result, baseName);
+      if (!book) {
+        alert("No valid :: Passage headers found in this .twee file.");
+        return;
+      }
+      const st = document.getElementById('twine-import-status');
+      if (st) st.textContent = `✅ Imported "${book.title}" (${book.chapters.length} passages) into your Bookshelf.`;
+      showToast(`Imported "${book.title}"`);
+      switchTab('write');
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  }
+
   function convertConditionalsToSugarCube(rawText) {
     return rawText.replace(/\[IF\s+(.+?)\s*(>=|<=|==|>|<)\s*(-?\d+)\]([\s\S]*?)\[ENDIF\]/gi, (_, varName, op, targetStr, body) => {
       const scVar = slugifySugarVar(varName);
@@ -1220,7 +1453,7 @@
   function resolvePassageNameForChapter(book, chIdx, labelSlug) {
     const chTitle = (book.chapters[chIdx]?.title || `Chapter ${chIdx + 1}`).trim();
     const cleanLbl = slugifyLabel(labelSlug);
-    return cleanLbl ? `Ch${chIdx + 1}_${cleanLbl}` : chTitle;
+    return cleanLbl ? `${chTitle}__${cleanLbl}` : chTitle;
   }
 
   function resolveCrossChapterPassage(book, targetRaw) {
@@ -1229,7 +1462,7 @@
     if (idx >= 0) {
       return resolvePassageNameForChapter(book, idx, lblPart || '');
     }
-    return lblPart ? `${chTitlePart}_${slugifyLabel(lblPart)}` : chTitlePart;
+    return lblPart ? `${chTitlePart}__${slugifyLabel(lblPart)}` : chTitlePart;
   }
 
   function compileSegmentToSugarCube(segmentText, book, chIdx, passagePrefix) {
@@ -1294,6 +1527,7 @@
     return text.trim();
   }
 
+  // Round-safe SugarCube .twee builder: keeps untouched imported passages intact
   function buildSugarCubeTweeForBook(book) {
     normalizeBookData(book);
     const startPassage = (book.chapters[0]?.title || 'Chapter 1').trim();
@@ -1317,6 +1551,12 @@
 
     book.chapters.forEach((ch, chIdx) => {
       const chTitle = (ch.title || `Chapter ${chIdx + 1}`).trim();
+      // If imported from Twine/Tweego and never modified in Story Helper, preserve raw passage untouched
+      if (!ch.dirty && typeof ch.rawPassage === 'string' && ch.text === ch.rawPassage) {
+        passages.push(`:: ${chTitle}\n${ch.rawPassage}`);
+        return;
+      }
+
       const rawText = ch.text || '';
       const labelRegex = /\[LABEL:\s*([^\]]+)\]/gi;
 
@@ -1339,7 +1579,7 @@
 
         const isLastSegmentInCh = sIdx === segments.length - 1;
         const hasNextChapter = chIdx + 1 < book.chapters.length;
-        const alreadyHasExit = /<<(goto|link)\b/i.test(compiled);
+        const alreadyHasExit = /<<(goto|link)\b/i.test(compiled) || /\[\[.*?\]\]/.test(compiled);
         if (isLastSegmentInCh && hasNextChapter && !alreadyHasExit) {
           const nextTitle = (book.chapters[chIdx + 1].title || `Chapter ${chIdx + 2}`).trim();
           compiled = (compiled ? compiled + '\n\n' : '') + `[[Continue->${nextTitle}]]`;
@@ -1352,15 +1592,57 @@
     return passages.join('\n\n');
   }
 
+  // Convert compiled .twee passages into a Twine SugarCube HTML document
+  function buildPlayableTwineHtmlForBook(book) {
+    const tweeText = buildSugarCubeTweeForBook(book);
+    const parsed = parseTweeToPassages(tweeText);
+    const storyTitle = escapeHtml(book.title || 'Untitled Story');
+    const startName = (book.chapters[0]?.title || 'Chapter 1').trim();
+
+    let startPid = '1';
+    const passageNodes = parsed
+      .filter(p => p.title !== 'StoryTitle' && p.title !== 'StoryData')
+      .map((p, idx) => {
+        const pid = String(idx + 1);
+        if (p.title === startName) startPid = pid;
+        const tagsAttr = (p.tags && p.tags.length > 0) ? ` tags="${escapeHtml(p.tags.join(' '))}"` : '';
+        return `<tw-passagedata pid="${pid}" name="${escapeHtml(p.title)}"${tagsAttr}>${escapeHtml(p.body)}</tw-passagedata>`;
+      });
+
+    return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>${storyTitle}</title>
+</head>
+<body>
+<tw-storydata name="${storyTitle}" startnode="${startPid}" creator="Story Helper" creator-version="26" ifid="D674C58C-DEFA-4F70-B7A2-27742230C0FC" format="SugarCube" format-version="2.36.1" options="">
+${passageNodes.join('\n')}
+</tw-storydata>
+</body>
+</html>`;
+  }
+
   function exportSugarCubeTwee() {
     const book = curBook();
     const folder = safeFolderName(book.title);
     const twee = buildSugarCubeTweeForBook(book);
-    download(`${folder}_SugarCube.twee`, twee, 'text/plain', folder);
+    download(`${folder}.twee`, twee, 'text/plain', folder);
   }
 
   function copySugarCubeTwee() {
     copyToClipboard(buildSugarCubeTweeForBook(curBook()), 'Twine SugarCube (.twee)');
+  }
+
+  function exportPlayableTwineHtml() {
+    const book = curBook();
+    const folder = safeFolderName(book.title);
+    const html = buildPlayableTwineHtmlForBook(book);
+    download(`${folder}_Twine.html`, html, 'text/html', folder);
+  }
+
+  function copyPlayableTwineHtml() {
+    copyToClipboard(buildPlayableTwineHtmlForBook(curBook()), 'Twine HTML');
   }
 
   function syncAllToFolders(silent = true) {
@@ -1377,7 +1659,8 @@
       window.AndroidStorage.saveFile(folder, `${folder}_Story.txt`, buildStoryTextForBook(book), true);
       window.AndroidStorage.saveFile(folder, `${folder}_Outline.txt`, buildOutlineTextForBook(book), true);
       window.AndroidStorage.saveFile(folder, `${folder}_Lore.txt`, buildLoreTextForBook(book), true);
-      window.AndroidStorage.saveFile(folder, `${folder}_SugarCube.twee`, buildSugarCubeTweeForBook(book), true);
+      window.AndroidStorage.saveFile(folder, `${folder}.twee`, buildSugarCubeTweeForBook(book), true);
+      window.AndroidStorage.saveFile(folder, `${folder}_Twine.html`, buildPlayableTwineHtmlForBook(book), true);
     });
 
     const statusEl = document.getElementById('folder-sync-status');
@@ -1485,15 +1768,17 @@
     setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  // Swipe left/right to switch tabs
+  // Swipe left/right across all 6 main sections
   let sx = 0, sy = 0;
   document.addEventListener('touchstart', e => { sx = e.changedTouches[0].screenX; sy = e.changedTouches[0].screenY; }, {passive:true});
   document.addEventListener('touchend', e => {
     const dx = e.changedTouches[0].screenX - sx;
     const dy = e.changedTouches[0].screenY - sy;
     if (Math.abs(dx) > 95 && Math.abs(dy) < 50) {
-      const tabs = ['shelf', 'write', 'outline', 'lore', 'backup'];
-      const cur = document.querySelector('.tab-btn.active').id.replace('tab-', '');
+      const tabs = ['shelf', 'write', 'outline', 'lore', 'twine', 'backup'];
+      const activeBtn = document.querySelector('.tab-btn.active');
+      if (!activeBtn) return;
+      const cur = activeBtn.id.replace('tab-', '');
       const i = tabs.indexOf(cur);
       if (dx < 0 && i < tabs.length - 1) switchTab(tabs[i + 1]);
       if (dx > 0 && i > 0) switchTab(tabs[i - 1]);
@@ -1503,8 +1788,15 @@
   function switchTab(name) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById('tab-' + name).classList.add('active');
-    document.getElementById('screen-' + name).classList.add('active');
+    const tabEl = document.getElementById('tab-' + name);
+    const screenEl = document.getElementById('screen-' + name);
+    if (tabEl) tabEl.classList.add('active');
+    if (screenEl) {
+      screenEl.classList.add('active');
+      if (tabEl && tabEl.scrollIntoView) {
+        tabEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
     resetDeleteButtons();
     render();
   }
@@ -1516,7 +1808,7 @@
     const vars = {};
     (book.loreGroups || []).forEach(g => {
       (g.items || []).forEach(item => {
-        if (item.type === 'Variable' && item.name) {
+        if ((item.type === 'Stat' || item.type === 'Variable') && item.name) {
           const m = (item.details || '').match(/(-?\d+)/);
           vars[item.name.trim()] = m ? Number(m[1]) : 0;
         }
@@ -1549,15 +1841,15 @@
       });
     });
     if (!exists) {
-      let varGroup = book.loreGroups.find(g => (g.title || '').toLowerCase().includes('variable') || (g.title || '').toLowerCase().includes('stat'));
+      let varGroup = book.loreGroups.find(g => (g.title || '').toLowerCase().includes('stat') || (g.title || '').toLowerCase().includes('flag') || (g.title || '').toLowerCase().includes('variable'));
       if (!varGroup) {
-        varGroup = { id: Date.now(), title: "Stats & Variables", collapsed: false, items: [] };
+        varGroup = { id: Date.now(), title: "Stats & Flags", collapsed: false, items: [] };
         book.loreGroups.push(varGroup);
       }
       varGroup.items.push({
-        type: 'Variable',
+        type: 'Stat',
         name: clean,
-        details: '0 (Auto-created from choice)',
+        details: '0',
         chapterIdx: -1,
         collapsed: false,
         shifts: []
@@ -1565,8 +1857,33 @@
     }
   }
 
+  function addQuickStatEntry() {
+    const book = curBook();
+    let statGroup = book.loreGroups.find(g => (g.title || '').toLowerCase().includes('stat') || (g.title || '').toLowerCase().includes('flag'));
+    if (!statGroup) {
+      statGroup = { id: Date.now(), title: "Stats & Flags", collapsed: false, items: [] };
+      book.loreGroups.push(statGroup);
+    }
+    statGroup.collapsed = false;
+    statGroup.items.push({
+      type: 'Stat',
+      name: '',
+      details: '0',
+      chapterIdx: -1,
+      collapsed: false,
+      shifts: []
+    });
+    persist();
+    renderLore();
+    const gIdx = book.loreGroups.indexOf(statGroup);
+    const iIdx = statGroup.items.length - 1;
+    const input = document.getElementById(`lore-item-name-${gIdx}-${iIdx}`);
+    if (input) input.focus();
+  }
+
   function addBeat(kind = 'story') {
     const ch = curCh();
+    ch.dirty = true;
     const existingLabels = getLabelsInChapter(ch);
     if (kind === 'label') {
       ch.beats.push({
@@ -1611,6 +1928,7 @@
 
   function moveTimelineBeat(idx, delta) {
     const ch = curCh();
+    ch.dirty = true;
     const target = idx + delta;
     if (target < 0 || target >= ch.beats.length) return;
     const [moved] = ch.beats.splice(idx, 1);
@@ -1621,18 +1939,21 @@
   }
 
   function editBeat(i, el) {
+    curCh().dirty = true;
     curCh().beats[i].text = el.value;
     autoResize(el);
     persist();
   }
 
   function editLabelBeat(i, val) {
+    curCh().dirty = true;
     curCh().beats[i].labelName = val;
     persist();
     render();
   }
 
   function updateGotoBeatField(i, field, val) {
+    curCh().dirty = true;
     const b = curCh().beats[i];
     b[field] = val;
     if (field === 'gotoType') {
@@ -1651,6 +1972,7 @@
   }
 
   function addChoiceOption(bIdx) {
+    curCh().dirty = true;
     curCh().beats[bIdx].options.push({
       label: '',
       routeType: 'continue',
@@ -1664,12 +1986,14 @@
   }
 
   function deleteChoiceOption(bIdx, oIdx) {
+    curCh().dirty = true;
     curCh().beats[bIdx].options.splice(oIdx, 1);
     persist();
     render();
   }
 
   function updateChoiceOptionField(bIdx, oIdx, field, val) {
+    curCh().dirty = true;
     const opt = curCh().beats[bIdx].options[oIdx];
     opt[field] = val;
     if (field === 'routeType') {
@@ -1696,12 +2020,14 @@
   }
 
   function addOptionEffect(bIdx, oIdx) {
+    curCh().dirty = true;
     curCh().beats[bIdx].options[oIdx].effects.push({ varName: '', op: '+', val: 1 });
     persist();
     render();
   }
 
   function updateOptionEffect(bIdx, oIdx, eIdx, field, val) {
+    curCh().dirty = true;
     const eff = curCh().beats[bIdx].options[oIdx].effects[eIdx];
     eff[field] = field === 'val' ? Number(val) : val;
     if (field === 'varName' && val.trim()) {
@@ -1711,6 +2037,7 @@
   }
 
   function deleteOptionEffect(bIdx, oIdx, eIdx) {
+    curCh().dirty = true;
     curCh().beats[bIdx].options[oIdx].effects.splice(eIdx, 1);
     persist();
     render();
@@ -1725,10 +2052,7 @@
     }
 
     const blocks = ch.beats.map((b, idx) => {
-      if (b.kind === 'label') {
-        const slug = slugifyLabel(b.labelName) || `label_${idx + 1}`;
-        return `[LABEL: ${slug}]`;
-      }
+      if (b.kind === 'label') return `[LABEL: ${slugifyLabel(b.labelName) || `label_${idx + 1}`}]`;
       if (b.kind === 'goto') {
         if (b.gotoType === 'chapter' && b.targetChIdx >= 0) {
           const chTitle = chapterLabel(book, b.targetChIdx);
@@ -1770,6 +2094,7 @@
       ch.text = generated;
     }
 
+    ch.dirty = true;
     persist();
     switchTab('write');
     showToast('Outline structure sent to Write!');
@@ -1835,6 +2160,7 @@
     const pos = ed.selectionStart || ed.value.length;
     ed.value = ed.value.slice(0, pos) + block + ed.value.slice(pos);
     curCh().text = ed.value;
+    curCh().dirty = true;
     persist();
     updateWords();
     ed.focus();
@@ -1846,6 +2172,7 @@
     const pos = ed.selectionStart || ed.value.length;
     ed.value = ed.value.slice(0, pos) + block + ed.value.slice(pos);
     curCh().text = ed.value;
+    curCh().dirty = true;
     persist();
     updateWords();
     ed.focus();
@@ -1859,6 +2186,7 @@
     const pos = ed.selectionStart || ed.value.length;
     ed.value = ed.value.slice(0, pos) + block + ed.value.slice(pos);
     curCh().text = ed.value;
+    curCh().dirty = true;
     persist();
     updateWords();
     ed.focus();
@@ -1896,6 +2224,7 @@
     const pos = ed.selectionStart || ed.value.length;
     ed.value = ed.value.slice(0, pos) + block + ed.value.slice(pos);
     curCh().text = ed.value;
+    curCh().dirty = true;
     persist();
     updateWords();
     closeConditionModal();
@@ -2408,7 +2737,7 @@
         color: selectedBookColor,
         updatedAt: Date.now(),
         chIdx: 0,
-        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] }],
+        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", rawPassage: "", dirty: true, beats: [] }],
         loreGroups: [],
         playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} }
       });
@@ -2450,7 +2779,7 @@
         color: BOOK_COLORS[0],
         updatedAt: Date.now(),
         chIdx: 0,
-        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] }],
+        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", rawPassage: "", dirty: true, beats: [] }],
         loreGroups: [],
         playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} }
       };
@@ -2480,7 +2809,7 @@
     document.getElementById('toggle-all-lore-btn').textContent = anyOpen ? 'Furl All' : 'Unfurl All';
 
     if (book.loreGroups.length === 0) {
-      listEl.innerHTML = `<p class="hint-text" style="text-align:center; padding:26px 10px;">No groups yet. Tap <strong>+ New Group</strong> to create a Family, Town, Story Arc, or Stats/Variables section.</p>`;
+      listEl.innerHTML = `<p class="hint-text" style="text-align:center; padding:26px 10px;">No groups yet. Tap <strong>+ Group</strong> for families/places or <strong>+ 📊 Stat/Flag</strong> to track stats &amp; relationships.</p>`;
       return;
     }
 
@@ -2512,7 +2841,7 @@
         <span class="lore-caret">${isCollapsed ? '▶' : '▼'}</span>
         <input type="text" class="lore-group-title-input" id="lore-group-title-${gIdx}"
           value="${(group.title || '').replace(/"/g, '&quot;')}"
-          placeholder="Group name (e.g. Vance Family, Oakhaven, Arc 1)..."
+          placeholder="Group name (e.g. Vance Family, Stats & Flags)..."
           onclick="event.stopPropagation()" oninput="renameLoreGroup(${gIdx}, this.value)">
         <span class="lore-group-count">${(group.items || []).length}</span>
         <button class="order-btn" ${gIdx === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); moveLoreGroup(${gIdx}, -1)">↑</button>
@@ -2549,7 +2878,7 @@
             </select>
             <input type="text" class="lore-name-input" id="lore-item-name-${gIdx}-${iIdx}"
               value="${(item.name || '').replace(/"/g, '&quot;')}"
-              placeholder="Name / Title..." oninput="updateLoreItemName(${gIdx}, ${iIdx}, this.value)">
+              placeholder="${item.type === 'Stat' ? 'Stat or Flag name (e.g. trust)...' : 'Name / Title...'}" oninput="updateLoreItemName(${gIdx}, ${iIdx}, this.value)">
             <button class="order-btn" ${iIdx === 0 ? 'disabled' : ''} onclick="moveLoreItem(${gIdx}, ${iIdx}, -1)">↑</button>
             <button class="order-btn" ${iIdx === group.items.length - 1 ? 'disabled' : ''} onclick="moveLoreItem(${gIdx}, ${iIdx}, 1)">↓</button>
             <button class="icon-btn" onclick="deleteLoreItem(${gIdx}, ${iIdx})">✕</button>
@@ -2557,7 +2886,7 @@
 
           <div class="lore-item-body">
             <textarea class="lore-details-textarea" id="lore-details-${gIdx}-${iIdx}" rows="3"
-              placeholder="Base details, starting stat number, traits, or event summary..."
+              placeholder="${item.type === 'Stat' ? 'Starting number (e.g. 0) and what this stat/flag tracks...' : 'Base details, traits, location, or event summary...'}"
               oninput="updateLoreItemDetails(${gIdx}, ${iIdx}, this)">${item.details || ''}</textarea>
 
             ${(item.shifts && item.shifts.length > 0) ? `<div class="shifts-box">${shiftsHtml}</div>` : ''}
@@ -2707,6 +3036,7 @@
   function updateLoreItemType(gIdx, iIdx, val) {
     curBook().loreGroups[gIdx].items[iIdx].type = val;
     persist();
+    renderLore();
   }
   function updateLoreItemName(gIdx, iIdx, val) {
     curBook().loreGroups[gIdx].items[iIdx].name = val;
@@ -2841,7 +3171,7 @@
     container.innerHTML = '';
 
     if (book.loreGroups.length === 0) {
-      container.innerHTML = `<p class="hint-text" style="text-align:center; padding:16px 0;">No lore groups yet. Tap <strong>+ Edit Lore</strong> to create families, towns, or story arcs.</p>`;
+      container.innerHTML = `<p class="hint-text" style="text-align:center; padding:16px 0;">No lore groups yet. Tap <strong>+ Edit Lore</strong> to create families, towns, or stats.</p>`;
       return;
     }
 
@@ -3182,7 +3512,7 @@
 
   function addChapter() {
     const book = curBook();
-    book.chapters.push({ title: "Chapter " + (book.chapters.length + 1), activeBeat: 0, note: "", text: "", beats: [] });
+    book.chapters.push({ title: "Chapter " + (book.chapters.length + 1), activeBeat: 0, note: "", text: "", rawPassage: "", dirty: true, beats: [] });
     book.chIdx = book.chapters.length - 1;
     resetDeleteButtons();
     persist(); render();
@@ -3210,7 +3540,7 @@
 
     resetDeleteButtons();
     if (book.chapters.length <= 1) {
-      book.chapters[0] = { title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] };
+      book.chapters[0] = { title: "Chapter 1", activeBeat: 0, note: "", text: "", rawPassage: "", dirty: true, beats: [] };
       book.chIdx = 0;
       persist();
       render();
@@ -3227,6 +3557,7 @@
 
   function renameChapter(val) {
     curCh().title = val;
+    curCh().dirty = true;
     persist();
     updateChapterNavUI();
   }
@@ -3236,6 +3567,7 @@
   function toggleDone(i) { curCh().beats[i].done = !curCh().beats[i].done; persist(); render(); }
   function delBeat(i) {
     const ch = curCh();
+    ch.dirty = true;
     ch.beats.splice(i, 1);
     if (ch.activeBeat >= ch.beats.length) ch.activeBeat = Math.max(0, ch.beats.length - 1);
     persist(); render();
@@ -3266,7 +3598,12 @@
     persist(); render();
   }
 
-  function saveText() { curCh().text = document.getElementById('editor').value; persist(); updateWords(); }
+  function saveText() {
+    curCh().text = document.getElementById('editor').value;
+    curCh().dirty = true;
+    persist();
+    updateWords();
+  }
   function updateWords() {
     const t = document.getElementById('editor').value.trim();
     const w = t ? t.split(/\s+/).length : 0;
@@ -3542,6 +3879,7 @@
     const needsSpace = ed.value.length > 0 && !/\s$/.test(ed.value);
     ed.value += (needsSpace ? ' ' : '') + currentContinuation;
     ch.text = ed.value;
+    ch.dirty = true;
     persist();
     render();
     closeHelper();
@@ -3554,6 +3892,7 @@
     const ed = document.getElementById('editor');
     ed.value += `\n\n[Write later: ${b && b.text ? b.text : 'this part'}]\n\n`;
     ch.text = ed.value;
+    ch.dirty = true;
     if (ch.beats.length > 0 && ch.activeBeat < ch.beats.length - 1) ch.activeBeat++;
     persist(); render(); closeHelper();
   }
@@ -3600,6 +3939,7 @@
     const chunks = /\n\s*\n/.test(raw) ? raw.split(/\n\s*\n/) : raw.split(/\r?\n/);
     const lines = chunks.map(l => l.replace(/^(\[.\]\s*)?(Beat\s*\d+:\s*|[-*•]\s*)/i, '').trim()).filter(Boolean);
     const ch = curCh();
+    ch.dirty = true;
     lines.forEach(line => ch.beats.push({ kind: 'story', text: line, done: false }));
     box.value = '';
     persist();
@@ -3613,6 +3953,7 @@
     if (!raw) return showToast('Paste some story text first!');
     const ch = curCh();
     ch.text = ch.text ? (ch.text + '\n\n' + raw) : raw;
+    ch.dirty = true;
     box.value = '';
     persist();
     showToast('Added to story!');
@@ -3652,25 +3993,6 @@
           persist();
           render();
           showToast("Full library loaded!");
-          switchTab('shelf');
-        } else if (p && Array.isArray(p.chapters)) {
-          const b = {
-            id: Date.now(),
-            title: "Imported Book",
-            tag: "Imported",
-            color: BOOK_COLORS[lib.books.length % BOOK_COLORS.length],
-            updatedAt: Date.now(),
-            chIdx: p.chIdx || 0,
-            chapters: p.chapters,
-            loreGroups: [],
-            playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} }
-          };
-          normalizeBookData(b);
-          lib.books.push(b);
-          lib.bookIdx = lib.books.length - 1;
-          persist();
-          render();
-          showToast("Imported into new book!");
           switchTab('shelf');
         } else {
           alert("Invalid backup file.");
