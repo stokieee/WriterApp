@@ -23,6 +23,12 @@
     --branch-bg: #f5f3ff;
     --branch-border: #ddd6fe;
     --branch-text: #5b21b6;
+    --label-bg: #ecfdf5;
+    --label-border: #a7f3d0;
+    --label-text: #065f46;
+    --goto-bg: #fff7ed;
+    --goto-border: #fed7aa;
+    --goto-text: #9a3412;
   }
 
   body.dark {
@@ -43,6 +49,12 @@
     --branch-bg: #211b33;
     --branch-border: #3b2d63;
     --branch-text: #c4b5fd;
+    --label-bg: #122922;
+    --label-border: #1e4d3f;
+    --label-text: #6ee7b7;
+    --goto-bg: #2b1a10;
+    --goto-border: #5c341d;
+    --goto-text: #fdba74;
   }
 
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -295,6 +307,7 @@
   }
   .ch-event-line { margin: 3px 0; line-height: 1.4; }
 
+  /* TIMELINE BEAT CARDS (STORY, CHOICE, LABEL, GOTO) */
   .beat-row {
     display: flex; align-items: flex-start; gap: 10px;
     padding: 12px; background: var(--card); border: 1px solid var(--border);
@@ -316,70 +329,139 @@
   .beat-textarea:focus { outline: none; }
   .beat-row.done .beat-textarea { text-decoration: line-through; color: var(--muted); }
 
+  /* Label Anchor Beat Card */
+  .label-beat-card {
+    background: var(--label-bg); border: 1.5px dashed var(--label-border);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .label-beat-top {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .label-badge {
+    font-size: 11px; font-weight: 800; color: var(--label-text);
+    background: var(--card); border: 1px solid var(--label-border);
+    padding: 3px 7px; border-radius: 6px; flex-shrink: 0;
+  }
+  .label-name-input {
+    flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--label-border);
+    background: transparent; font-size: 14.5px; font-weight: 800;
+    color: var(--label-text); padding: 2px 4px;
+  }
+  .label-name-input:focus { outline: none; border-bottom-color: var(--accent); }
+
+  /* Direct Jump (GOTO) Beat Card */
+  .goto-beat-card {
+    background: var(--goto-bg); border: 1.5px solid var(--goto-border);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .goto-beat-top {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .goto-badge {
+    font-size: 11px; font-weight: 800; color: var(--goto-text);
+    background: var(--card); border: 1px solid var(--goto-border);
+    padding: 3px 7px; border-radius: 6px; flex-shrink: 0;
+  }
+  .goto-select {
+    flex: 1; min-width: 125px; border: 1px solid var(--goto-border);
+    background: var(--card); color: var(--text); border-radius: 7px;
+    padding: 4px 7px; font-size: 12px; font-weight: 700;
+  }
+
+  /* Choice Beat Card */
+  .choice-beat-card {
+    background: var(--branch-bg); border: 1.5px solid var(--branch-border);
+    border-radius: 14px; padding: 12px; margin-bottom: 12px;
+  }
+  .choice-beat-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .choice-beat-title {
+    flex: 1; min-width: 0; border: none; border-bottom: 1px dashed var(--branch-border);
+    background: transparent; font-size: 13.5px; font-weight: 700;
+    color: var(--branch-text); padding: 2px 4px;
+  }
+  .choice-beat-title:focus { outline: none; }
+
+  .option-box {
+    background: var(--card); border: 1px solid var(--branch-border);
+    border-radius: 10px; padding: 10px; margin-bottom: 8px;
+  }
+  .option-top {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 7px;
+  }
+  .option-letter {
+    font-size: 11px; font-weight: 800; color: var(--branch-text);
+    background: var(--branch-bg); padding: 2px 7px; border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .option-label-input {
+    flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--border);
+    background: transparent; font-size: 14.5px; font-weight: 700;
+    color: var(--text); padding: 2px 4px;
+  }
+  .option-label-input:focus { outline: none; border-bottom-color: var(--accent); }
+  .option-route-row {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .option-route-select {
+    flex: 1; min-width: 150px; border: 1px solid var(--branch-border);
+    background: var(--bg); color: var(--text); border-radius: 7px;
+    padding: 5px 8px; font-size: 12px; font-weight: 600;
+  }
+  .option-reaction-input {
+    width: 100%; border: none; background: var(--bg); border-radius: 7px;
+    padding: 6px 8px; font-size: 12.5px; color: var(--text);
+    resize: none; overflow: hidden; min-height: 28px; margin-top: 4px;
+  }
+  .option-reaction-input:focus { outline: 1px solid var(--branch-border); }
+
+  .effect-row {
+    display: flex; align-items: center; gap: 5px; margin-top: 6px;
+  }
+  .effect-var-input {
+    flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); border-radius: 6px; padding: 4px 7px; font-size: 12px;
+  }
+  .effect-op-select {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 6px; padding: 4px 5px; font-size: 12px; font-weight: 700;
+  }
+  .effect-val-input {
+    width: 48px; border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); border-radius: 6px; padding: 4px 6px; font-size: 12px;
+    text-align: center;
+  }
+
   .beat-actions {
     display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;
+  }
+  .row-actions-inline {
+    display: flex; align-items: center; gap: 4px; flex-shrink: 0;
   }
   .icon-btn {
     border: none; background: none; color: var(--muted); font-size: 13px;
     padding: 4px 6px; cursor: pointer; text-align: right;
   }
 
+  .add-timeline-bar {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px;
+  }
   .add-beat-btn {
-    width: 100%; padding: 14px; border: 1px dashed var(--border); background: none;
-    border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 600;
-    cursor: pointer; margin-top: 4px;
+    padding: 11px 8px; border: 1px dashed var(--border); background: none;
+    border-radius: 10px; color: var(--muted); font-size: 13px; font-weight: 700;
+    cursor: pointer; text-align: center;
   }
-
-  /* BRANCHING CHOICES SECTION (OUTLINE TAB) */
-  .choices-section {
-    margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border);
+  .add-beat-btn.choice-add {
+    border-color: var(--branch-border); color: var(--branch-text); background: var(--branch-bg);
   }
-  .choices-header {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 10px;
+  .add-beat-btn.label-add {
+    border-color: var(--label-border); color: var(--label-text); background: var(--label-bg);
   }
-  .choice-card {
-    background: var(--branch-bg); border: 1px solid var(--branch-border);
-    border-radius: 12px; padding: 12px; margin-bottom: 10px;
-  }
-  .choice-top {
-    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
-  }
-  .choice-badge {
-    font-size: 11px; font-weight: 800; color: var(--branch-text);
-    background: var(--card); border: 1px solid var(--branch-border);
-    padding: 3px 7px; border-radius: 6px; flex-shrink: 0;
-  }
-  .choice-label-input {
-    flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--branch-border);
-    background: transparent; font-size: 14.5px; font-weight: 700;
-    color: var(--text); padding: 3px 4px;
-  }
-  .choice-label-input:focus { outline: none; border-bottom-color: var(--accent); }
-  .choice-route-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 6px; flex-wrap: wrap; margin-bottom: 6px;
-  }
-  .choice-target-select {
-    flex: 1; min-width: 140px; border: 1px solid var(--branch-border);
-    background: var(--card); color: var(--text); border-radius: 7px;
-    padding: 5px 8px; font-size: 12px; font-weight: 600;
-  }
-  .effect-row {
-    display: flex; align-items: center; gap: 5px; margin-top: 6px;
-  }
-  .effect-var-input {
-    flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--card);
-    color: var(--text); border-radius: 6px; padding: 4px 7px; font-size: 12px;
-  }
-  .effect-op-select {
-    border: 1px solid var(--border); background: var(--card); color: var(--text);
-    border-radius: 6px; padding: 4px 5px; font-size: 12px; font-weight: 700;
-  }
-  .effect-val-input {
-    width: 48px; border: 1px solid var(--border); background: var(--card);
-    color: var(--text); border-radius: 6px; padding: 4px 6px; font-size: 12px;
-    text-align: center;
+  .add-beat-btn.goto-add {
+    border-color: var(--goto-border); color: var(--goto-text); background: var(--goto-bg);
   }
 
   /* Clean Write Screen */
@@ -405,9 +487,6 @@
     flex-shrink: 0;
   }
   .mini-pill:disabled { opacity: 0.35; }
-  .mini-pill.active-mode {
-    background: var(--branch-text); color: #fff; border-color: var(--branch-text);
-  }
 
   .note-strip {
     display: none; padding: 8px 16px; background: var(--note-bg); font-size: 13px;
@@ -444,7 +523,7 @@
   }
   .playtest-prose {
     font-size: 17.5px; line-height: 1.75; color: var(--text);
-    white-space: pre-wrap; margin-bottom: 22px;
+    white-space: pre-wrap; margin-bottom: 18px;
   }
   .playtest-choices {
     display: flex; flex-direction: column; gap: 9px; margin-top: auto;
@@ -471,7 +550,7 @@
   .word-count { font-size: 11px; color: var(--muted); white-space: nowrap; }
   .nudge-btn {
     border: 1px solid var(--border); background: var(--card); color: var(--text);
-    padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    padding: 6px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600;
     cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); white-space: nowrap;
   }
   .nudge-btn.play-active {
@@ -493,6 +572,7 @@
   }
   .full-btn.center { text-align: center; }
   .full-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); text-align: center; }
+  .full-btn.twine { background: var(--branch-bg); color: var(--branch-text); border-color: var(--branch-border); text-align: center; }
   .full-btn.danger { color: #ef4444; border-color: var(--danger-border); background: var(--danger-bg); text-align: center; }
   .full-btn.danger.confirming { background: #dc2626; color: #fff; border-color: #dc2626; }
 
@@ -623,7 +703,7 @@
     </div>
 
     <!-- Normal Author Editor -->
-    <textarea class="editor" id="editor" placeholder="Just write... (Tip: tap '+ If/Else' below to add branching dialogue based on choices or stats)" oninput="saveText()"></textarea>
+    <textarea class="editor" id="editor" placeholder="Just write... (Tip: build choices, labels & jumps in Outline and tap 'Send Structure to Write Page')" oninput="saveText()"></textarea>
 
     <!-- Live Playtest Reader View -->
     <div class="playtest-view" id="playtest-view">
@@ -639,15 +719,18 @@
         <span class="word-count" id="word-count">0w</span>
       </div>
       <div class="bottom-right-btns">
-        <button class="nudge-btn" id="insert-if-btn" onclick="openConditionModal()">🔀 + If/Else</button>
+        <button class="nudge-btn" id="insert-choice-btn" onclick="insertChoiceTemplate()">🔀 +Choice</button>
+        <button class="nudge-btn" id="insert-label-btn" onclick="insertLabelTemplate()">🏷️ +Label</button>
+        <button class="nudge-btn" id="insert-goto-btn" onclick="insertGotoTemplate()">↪ +Jump</button>
+        <button class="nudge-btn" id="insert-if-btn" onclick="openConditionModal()">+If</button>
         <button class="nudge-btn" id="playtest-toggle-btn" onclick="togglePlaytest()">▶ Play</button>
-        <button class="nudge-btn" onclick="openLorePeek()">📖 Lore</button>
-        <button class="nudge-btn" onclick="openHelper()">💡 AI</button>
+        <button class="nudge-btn" onclick="openLorePeek()">📖</button>
+        <button class="nudge-btn" onclick="openHelper()">💡</button>
       </div>
     </div>
   </div>
 
-  <!-- SCREEN 2: MULTI-LINE PARAGRAPH OUTLINE + BRANCHING CHOICES -->
+  <!-- SCREEN 2: CHRONOLOGICAL TIMELINE OUTLINE (STORY, CHOICE, LABEL & JUMP BEATS) -->
   <div class="screen" id="screen-outline">
     <div class="ch-nav-bar">
       <button class="nav-step-btn" id="out-prev-ch" onclick="stepChapter(-1)">← Prev</button>
@@ -655,7 +738,7 @@
       <button class="nav-step-btn" id="out-next-ch" onclick="stepChapter(1)">Next →</button>
     </div>
 
-    <!-- Shows which choices from earlier chapters lead into this chapter -->
+    <!-- Shows which choices or jumps from earlier chapters lead into this chapter -->
     <div class="incoming-branch-strip" id="incoming-branch-strip" style="display:none;"></div>
 
     <div class="outline-title-row">
@@ -666,19 +749,20 @@
     <!-- Linked Lore Events & Character Shifts for this Chapter -->
     <div class="ch-events-strip" id="ch-events-strip" style="display:none;"></div>
 
+    <!-- Chronological Timeline List -->
     <div id="beat-list"></div>
-    <button class="add-beat-btn" onclick="addBeat()">+ Add Beat</button>
 
-    <!-- Interactive Choices & Branch Routing -->
-    <div class="choices-section">
-      <div class="choices-header">
-        <span class="section-label" style="margin:0;">🔀 Chapter Choices & Branches</span>
-        <button class="mini-pill" onclick="addChapterChoice()">+ Add Choice</button>
-      </div>
-      <div id="choice-list"></div>
+    <!-- Add Story Beat / Choice Beat / Label Beat / Direct Jump Beat -->
+    <div class="add-timeline-bar">
+      <button class="add-beat-btn" onclick="addBeat('story')">+ Beat</button>
+      <button class="add-beat-btn choice-add" onclick="addBeat('choice')">+ 🔀 Choice</button>
+      <button class="add-beat-btn label-add" onclick="addBeat('label')">+ 🏷️ Label</button>
+      <button class="add-beat-btn goto-add" onclick="addBeat('goto')">+ ↪ Jump</button>
     </div>
 
-    <div class="row-2" style="margin-top:24px;">
+    <button class="full-btn center" style="margin-top:14px; border-color:var(--accent-border); color:var(--accent-text); background:var(--accent-soft);" onclick="sendOutlineToWrite()">📋 Send Structure to Write Page</button>
+
+    <div class="row-2" style="margin-top:14px;">
       <button class="full-btn center" onclick="addChapter()">+ New Chapter</button>
       <button class="full-btn danger" id="del-ch-outline-btn" onclick="handleDeleteChapter('del-ch-outline-btn')">Delete Chapter</button>
     </div>
@@ -701,12 +785,21 @@
     <div id="lore-list"></div>
   </div>
 
-  <!-- SCREEN 4: APPEARANCE / AI KEY / COPY / PASTE / EXPORT / IMPORT -->
+  <!-- SCREEN 4: APPEARANCE / AI KEY / TWINE EXPORT / COPY / PASTE / BACKUP -->
   <div class="screen" id="screen-backup">
     <span class="section-label">Folder Storage (Story Helper/)</span>
     <div class="sheet-actions">
       <button class="full-btn primary" onclick="syncAllToFolders(false)">📁 Sync All Books to "Story Helper" Folder</button>
       <p class="hint-text" id="folder-sync-status">Auto-saves every change into /storage/emulated/0/Story Helper/ (with each book in its own folder).</p>
+    </div>
+
+    <span class="section-label">Twine SugarCube 2 Export (Ready to Import)</span>
+    <div class="sheet-actions">
+      <div class="row-2">
+        <button class="full-btn twine" onclick="exportSugarCubeTwee()">🕷️ Save SugarCube (.twee)</button>
+        <button class="full-btn twine" onclick="copySugarCubeTwee()">📋 Copy SugarCube (.twee)</button>
+      </div>
+      <p class="hint-text">Compiles foldback choices to &lt;&lt;replace&gt;&gt;, jumps &amp; labels to passages + &lt;&lt;link&gt;&gt;/&lt;&lt;goto&gt;&gt;, and stats to StoryInit.</p>
     </div>
 
     <span class="section-label">Appearance</span>
@@ -764,7 +857,7 @@
         <strong style="font-size:16px;">🔀 Insert Conditional Scene / Dialogue</strong>
         <button class="mini-pill" onclick="closeConditionModal()">✕</button>
       </div>
-      <p class="hint-text" style="margin-bottom:12px;">Use this for foldback branching—show different character dialogue or reactions based on relationship, personality, or story flags.</p>
+      <p class="hint-text" style="margin-bottom:12px;">Use this for delayed consequences—show different dialogue or reactions based on relationship, personality, or story flags.</p>
 
       <span class="section-label">Stat / Relationship / Variable Name</span>
       <input type="text" class="key-input" id="cond-var-input" list="known-vars-list" placeholder="e.g. Vance Trust, Ruthless, Has_Key">
@@ -873,6 +966,15 @@
     'Note': '📝 Note'
   };
 
+  function slugifyLabel(str) {
+    return (str || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+  }
+
+  function slugifySugarVar(str) {
+    const clean = (str || '').trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+    return '$' + (clean || 'stat');
+  }
+
   function normalizeBookData(book) {
     if (!Array.isArray(book.loreGroups)) {
       const oldFlat = Array.isArray(book.lore) ? book.lore : [];
@@ -888,20 +990,58 @@
         if (typeof item.chapterIdx !== 'number') item.chapterIdx = -1;
       });
     });
+
     if (!Array.isArray(book.chapters)) book.chapters = [];
     book.chapters.forEach(ch => {
       if (!Array.isArray(ch.beats)) ch.beats = [];
-      if (!Array.isArray(ch.choices)) ch.choices = [];
-      ch.choices.forEach(c => {
-        if (!Array.isArray(c.effects)) c.effects = [];
-        if (typeof c.targetChIdx !== 'number') c.targetChIdx = -1; // -1 means Next Chapter (foldback)
+      ch.beats.forEach(b => {
+        if (!b.kind) b.kind = 'story'; // 'story' | 'choice' | 'label' | 'goto'
+        if (b.kind === 'choice') {
+          if (!Array.isArray(b.options)) b.options = [];
+          b.options.forEach(opt => {
+            if (!Array.isArray(opt.effects)) opt.effects = [];
+            if (!opt.routeType) opt.routeType = 'continue'; // 'continue' | 'label' | 'chapter'
+            if (!opt.targetLabel) opt.targetLabel = '';
+            if (typeof opt.targetChIdx !== 'number') opt.targetChIdx = -1;
+            if (typeof opt.reaction !== 'string') opt.reaction = '';
+          });
+        }
+        if (b.kind === 'label') {
+          if (typeof b.labelName !== 'string') b.labelName = b.text || '';
+        }
+        if (b.kind === 'goto') {
+          if (!b.gotoType) b.gotoType = 'label'; // 'label' | 'chapter'
+          if (typeof b.targetLabel !== 'string') b.targetLabel = '';
+          if (typeof b.targetChIdx !== 'number') b.targetChIdx = -1;
+        }
       });
+
+      if (Array.isArray(ch.choices) && ch.choices.length > 0) {
+        ch.beats.push({
+          kind: 'choice',
+          text: 'Decision Point',
+          done: false,
+          options: ch.choices.map(c => ({
+            label: c.label || '',
+            routeType: c.targetChIdx >= 0 ? 'chapter' : 'continue',
+            targetLabel: '',
+            targetChIdx: typeof c.targetChIdx === 'number' ? c.targetChIdx : -1,
+            reaction: '',
+            effects: Array.isArray(c.effects) ? c.effects : []
+          }))
+        });
+        delete ch.choices;
+      }
     });
+
     if (!book.playState || typeof book.playState !== 'object') {
-      book.playState = { vars: {}, history: [] };
+      book.playState = { vars: {}, activeLabel: '', inlineChoicesMade: {} };
     }
     if (!book.playState.vars) book.playState.vars = {};
-    if (!Array.isArray(book.playState.history)) book.playState.history = [];
+    if (typeof book.playState.activeLabel !== 'string') book.playState.activeLabel = '';
+    if (!book.playState.inlineChoicesMade || typeof book.playState.inlineChoicesMade !== 'object') {
+      book.playState.inlineChoicesMade = {};
+    }
   }
 
   function loadLibrary() {
@@ -921,7 +1061,7 @@
         chIdx: legacyV3.chIdx || 0,
         chapters: legacyV3.chapters,
         loreGroups: [],
-        playState: { vars: {}, history: [] }
+        playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} }
       };
       normalizeBookData(b);
       return { bookIdx: 0, books: [b] };
@@ -940,11 +1080,10 @@
           activeBeat: 0,
           note: "",
           text: "",
-          beats: [],
-          choices: []
+          beats: []
         }],
         loreGroups: [],
-        playState: { vars: {}, history: [] }
+        playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} }
       }]
     };
   }
@@ -970,33 +1109,46 @@
     return (str || 'Untitled_Book').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'Untitled_Book';
   }
 
+  function formatOptionRouteSummary(book, opt) {
+    if (opt.routeType === 'label') {
+      return `Jump -> [LABEL: ${opt.targetLabel || '?'}]`;
+    }
+    if (opt.routeType === 'chapter') {
+      const chName = opt.targetChIdx >= 0 ? chapterLabel(book, opt.targetChIdx) : 'Next Chapter';
+      return opt.targetLabel ? `Jump -> ${chName} [LABEL: ${opt.targetLabel}]` : `Jump -> ${chName}`;
+    }
+    return 'Continue straight (Foldback)';
+  }
+
   function buildStoryTextForBook(book) {
-    return `# ${book.title}\n\n` + book.chapters.map((c, i) => {
-      const choicesTxt = (c.choices && c.choices.length > 0)
-        ? '\n\n[Choices]\n' + c.choices.map((chItem, idx) => {
-            const dest = chItem.targetChIdx >= 0 ? chapterLabel(book, chItem.targetChIdx) : 'Next Chapter';
-            const effs = (chItem.effects || []).map(e => `${e.varName} ${e.op}${e.val}`).join(', ');
-            return `${idx + 1}. ${chItem.label || '(Choice)'} -> ${dest}${effs ? ` (${effs})` : ''}`;
-          }).join('\n')
-        : '';
-      return `=== ${c.title || 'Chapter '+(i+1)} ===\n\n${c.text}${choicesTxt}`;
-    }).join('\n\n\n');
+    return `# ${book.title}\n\n` + book.chapters.map((c, i) => `=== ${c.title || 'Chapter '+(i+1)} ===\n\n${c.text}`).join('\n\n\n');
   }
 
   function buildOutlineTextForBook(book) {
     return `# ${book.title} — Outline\n\n` + book.chapters.map((c, i) => {
       const title = `=== ${c.title || 'Chapter '+(i+1)} ===`;
-      const beats = c.beats.length
-        ? c.beats.map((b, idx) => `${b.done ? '[x]' : '[ ]'} Beat ${idx + 1}: ${b.text || '(empty)'}`).join('\n')
-        : '(No beats yet)';
-      const choices = (c.choices && c.choices.length > 0)
-        ? '\nChoices:\n' + c.choices.map((chItem, idx) => {
-            const dest = chItem.targetChIdx >= 0 ? chapterLabel(book, chItem.targetChIdx) : 'Next Chapter';
-            const effs = (chItem.effects || []).map(e => `${e.varName} ${e.op}${e.val}`).join(', ');
-            return `  -> [${idx + 1}] ${chItem.label || '(Choice)'} => ${dest}${effs ? ` [${effs}]` : ''}`;
-          }).join('\n')
-        : '';
-      return `${title}\n${beats}${choices}`;
+      if (!c.beats || c.beats.length === 0) return `${title}\n(No beats yet)`;
+      const lines = c.beats.map((b, idx) => {
+        if (b.kind === 'label') {
+          return `[LABEL: ${slugifyLabel(b.labelName) || 'unnamed_label'}]`;
+        }
+        if (b.kind === 'goto') {
+          if (b.gotoType === 'chapter' && b.targetChIdx >= 0) {
+            const chName = chapterLabel(book, b.targetChIdx);
+            return b.targetLabel ? `[JUMP -> ${chName} #${slugifyLabel(b.targetLabel)}]` : `[JUMP -> ${chName}]`;
+          }
+          return `[JUMP -> LABEL: ${slugifyLabel(b.targetLabel) || '?'}]`;
+        }
+        if (b.kind === 'choice') {
+          const opts = (b.options || []).map((o, oIdx) => {
+            const effs = (o.effects || []).filter(e => e.varName).map(e => `${e.varName} ${e.op}${e.val}`).join(', ');
+            return `   * Option ${String.fromCharCode(65 + oIdx)}: ${o.label || '(Choice)'} -> ${formatOptionRouteSummary(book, o)}${effs ? ` [${effs}]` : ''}`;
+          }).join('\n');
+          return `[CHOICE: ${b.text || 'Decision Point'}]\n${opts}`;
+        }
+        return `${b.done ? '[x]' : '[ ]'} Beat ${idx + 1}: ${b.text || '(empty)'}`;
+      });
+      return `${title}\n${lines.join('\n')}`;
     }).join('\n\n');
   }
 
@@ -1018,6 +1170,183 @@
     }).join('\n\n\n');
   }
 
+  // =========================================================
+  // TWINE SUGARCUBE 2 (.TWEE) COMPILER
+  // - Immediate reaction (no jump) -> <<link>> + <<replace>>
+  // - Jump (-> [GOTO] / -> [CHAPTER]) -> <<link "Label" "TargetPassage">>
+  // =========================================================
+  function convertConditionalsToSugarCube(rawText) {
+    return rawText.replace(/\[IF\s+(.+?)\s*(>=|<=|==|>|<)\s*(-?\d+)\]([\s\S]*?)\[ENDIF\]/gi, (_, varName, op, targetStr, body) => {
+      const scVar = slugifySugarVar(varName);
+      const scOp = op === '==' ? 'is' : op;
+      const parts = body.split(/\[ELSE\]/i);
+      const ifPart = (parts[0] || '').trim();
+      const elsePart = parts[1] !== undefined ? parts[1].trim() : null;
+      return elsePart !== null
+        ? `<<if ${scVar} ${scOp} ${targetStr}>>\n${ifPart}\n<<else>>\n${elsePart}\n<</if>>`
+        : `<<if ${scVar} ${scOp} ${targetStr}>>\n${ifPart}\n<</if>>`;
+    });
+  }
+
+  function resolvePassageNameForChapter(book, chIdx, labelSlug) {
+    const chTitle = (book.chapters[chIdx]?.title || `Chapter ${chIdx + 1}`).trim();
+    const cleanLbl = slugifyLabel(labelSlug);
+    return cleanLbl ? `Ch${chIdx + 1}_${cleanLbl}` : chTitle;
+  }
+
+  function resolveCrossChapterPassage(book, targetRaw) {
+    const [chTitlePart, lblPart] = targetRaw.split('#').map(s => s.trim());
+    const idx = book.chapters.findIndex(c => (c.title || '').toLowerCase() === chTitlePart.toLowerCase());
+    if (idx >= 0) {
+      return resolvePassageNameForChapter(book, idx, lblPart || '');
+    }
+    return lblPart ? `${chTitlePart}_${slugifyLabel(lblPart)}` : chTitlePart;
+  }
+
+  function compileSegmentToSugarCube(segmentText, book, chIdx, passagePrefix) {
+    // Strip author beat placeholders
+    let text = segmentText.replace(/\[Beat:\s*[^\]]+\]/gi, '').trim();
+
+    // Convert [IF/ELSE/ENDIF]
+    text = convertConditionalsToSugarCube(text);
+
+    // Convert direct [GOTO: label] and [GOTO_CH: Chapter #label]
+    text = text.replace(/\[GOTO:\s*([^\]]+)\]/gi, (_, lbl) => {
+      const targetPassage = resolvePassageNameForChapter(book, chIdx, lbl);
+      return `<<goto "${targetPassage}">>`;
+    });
+    text = text.replace(/\[GOTO_CH:\s*([^\]]+)\]/gi, (_, targetRaw) => {
+      const targetPassage = resolveCrossChapterPassage(book, targetRaw);
+      return `<<goto "${targetPassage}">>`;
+    });
+
+    // Convert [CHOICE] ... [ENDCHOICE] blocks
+    // Rule:
+    // - If option jumps (-> [GOTO] / -> [CHAPTER]): use <<link "Text" "TargetPassage">><<set ...>><</link>>
+    // - If option stays (immediate reaction / foldback): use <<link "Text">><<set ...>><<replace "#id">>reaction<</replace>><<replace "#id_after">>rest<</replace>><</link>>
+    const choiceRegex = /\[CHOICE\]([\s\S]*?)\[ENDCHOICE\]/i;
+    let choiceIdx = 0;
+
+    while (choiceRegex.test(text)) {
+      const m = text.match(choiceRegex);
+      const before = text.slice(0, m.index).trim();
+      const after = text.slice(m.index + m[0].length).trim();
+      const options = parseInlineChoiceBlock(m[1]);
+      const spanId = `${passagePrefix}_c${++choiceIdx}`;
+      const afterId = `${spanId}_after`;
+
+      const hasAnyFoldback = options.some(o => !o.gotoLabel && !o.gotoChapter);
+
+      const linkLines = options.map(opt => {
+        const safeLabel = (opt.label || 'Continue').replace(/"/g, '\\"');
+        const setMacros = (opt.effects || []).map(e => {
+          const scVar = slugifySugarVar(e.varName);
+          const scOp = e.op === '+' ? '+=' : (e.op === '-' ? '-=' : '=');
+          return `<<set ${scVar} ${scOp} ${e.val}>>`;
+        }).join('');
+
+        // Jump option -> <<link "Label" "TargetPassage">>
+        if (opt.gotoChapter || opt.gotoLabel) {
+          const destPassage = opt.gotoChapter
+            ? resolveCrossChapterPassage(book, opt.gotoChapter)
+            : resolvePassageNameForChapter(book, chIdx, opt.gotoLabel);
+          return `<<link "${safeLabel}" "${destPassage}">>${setMacros}<</link>>`;
+        }
+
+        // Foldback option -> <<link "Label">> with <<replace>>
+        const reactionBody = opt.reactionLines && opt.reactionLines.length > 0
+          ? opt.reactionLines.join('\n')
+          : '';
+        let inner = setMacros;
+        inner += `\n  <<replace "#${spanId}">>${reactionBody ? '\n    ' + reactionBody + '\n  ' : ''}<</replace>>`;
+        if (after) {
+          inner += `\n  <<replace "#${afterId}">>\n    ${after}\n  <</replace>>`;
+        }
+        return `<<link "${safeLabel}">>${inner}\n<</link>>`;
+      }).join('\n');
+
+      const choiceBlock = `<span id="${spanId}">\n${linkLines}\n</span>` +
+        (hasAnyFoldback && after ? `\n<span id="${afterId}"></span>` : (after ? `\n\n${after}` : ''));
+
+      text = [before, choiceBlock].filter(Boolean).join('\n\n');
+      break; // 'after' has already been folded into the block
+    }
+
+    return text.trim();
+  }
+
+  function buildSugarCubeTweeForBook(book) {
+    normalizeBookData(book);
+    const startPassage = (book.chapters[0]?.title || 'Chapter 1').trim();
+    const storyData = JSON.stringify({
+      ifid: "D674C58C-DEFA-4F70-B7A2-27742230C0FC",
+      format: "SugarCube",
+      "format-version": "2.36.1",
+      start: startPassage
+    }, null, 2);
+
+    const passages = [];
+    passages.push(`:: StoryTitle\n${book.title || 'Untitled Story'}`);
+    passages.push(`:: StoryData\n${storyData}`);
+
+    // Initialize all Lore [Variable] entries and choice variables in :: StoryInit
+    const vars = getAllBookVariables(book);
+    const varKeys = Object.keys(vars);
+    if (varKeys.length > 0) {
+      const initLines = varKeys.map(k => `<<set ${slugifySugarVar(k)} to ${Number(vars[k]) || 0}>>`).join('\n');
+      passages.push(`:: StoryInit\n${initLines}`);
+    }
+
+    // Compile each chapter & split on [LABEL: ...] into dedicated SugarCube passages
+    book.chapters.forEach((ch, chIdx) => {
+      const chTitle = (ch.title || `Chapter ${chIdx + 1}`).trim();
+      const rawText = ch.text || '';
+      const labelRegex = /\[LABEL:\s*([^\]]+)\]/gi;
+
+      let segments = [];
+      let lastIndex = 0;
+      let currentPassageName = chTitle;
+      let match;
+
+      while ((match = labelRegex.exec(rawText)) !== null) {
+        const segBody = rawText.slice(lastIndex, match.index);
+        segments.push({ name: currentPassageName, raw: segBody });
+        currentPassageName = resolvePassageNameForChapter(book, chIdx, match[1]);
+        lastIndex = match.index + match[0].length;
+      }
+      segments.push({ name: currentPassageName, raw: rawText.slice(lastIndex) });
+
+      segments.forEach((seg, sIdx) => {
+        const prefix = `ch${chIdx + 1}_p${sIdx + 1}`;
+        let compiled = compileSegmentToSugarCube(seg.raw, book, chIdx, prefix);
+
+        // If this is the final segment of a linear chapter (no explicit <<goto>> or <<link>> at end) and another chapter follows, append a clean next-chapter link
+        const isLastSegmentInCh = sIdx === segments.length - 1;
+        const hasNextChapter = chIdx + 1 < book.chapters.length;
+        const alreadyHasExit = /<<(goto|link)\b/i.test(compiled);
+        if (isLastSegmentInCh && hasNextChapter && !alreadyHasExit) {
+          const nextTitle = (book.chapters[chIdx + 1].title || `Chapter ${chIdx + 2}`).trim();
+          compiled = (compiled ? compiled + '\n\n' : '') + `[[Continue->${nextTitle}]]`;
+        }
+
+        passages.push(`:: ${seg.name}\n${compiled}`);
+      });
+    });
+
+    return passages.join('\n\n');
+  }
+
+  function exportSugarCubeTwee() {
+    const book = curBook();
+    const folder = safeFolderName(book.title);
+    const twee = buildSugarCubeTweeForBook(book);
+    download(`${folder}_SugarCube.twee`, twee, 'text/plain', folder);
+  }
+
+  function copySugarCubeTwee() {
+    copyToClipboard(buildSugarCubeTweeForBook(curBook()), 'Twine SugarCube (.twee)');
+  }
+
   function syncAllToFolders(silent = true) {
     if (!window.AndroidStorage || !window.AndroidStorage.saveFile) {
       if (!silent) {
@@ -1032,6 +1361,7 @@
       window.AndroidStorage.saveFile(folder, `${folder}_Story.txt`, buildStoryTextForBook(book), true);
       window.AndroidStorage.saveFile(folder, `${folder}_Outline.txt`, buildOutlineTextForBook(book), true);
       window.AndroidStorage.saveFile(folder, `${folder}_Lore.txt`, buildLoreTextForBook(book), true);
+      window.AndroidStorage.saveFile(folder, `${folder}_SugarCube.twee`, buildSugarCubeTweeForBook(book), true);
     });
 
     const statusEl = document.getElementById('folder-sync-status');
@@ -1067,6 +1397,22 @@
   function chapterLabel(book, idx) {
     if (idx < 0 || idx >= book.chapters.length) return "";
     return book.chapters[idx].title || `Ch ${idx + 1}`;
+  }
+
+  function getLabelsInChapter(ch) {
+    const set = new Set();
+    (ch.beats || []).forEach(b => {
+      if (b.kind === 'label' && b.labelName) {
+        const slug = slugifyLabel(b.labelName);
+        if (slug) set.add(slug);
+      }
+    });
+    const textMatches = (ch.text || '').matchAll(/\[LABEL:\s*([^\]]+)\]/gi);
+    for (const m of textMatches) {
+      const slug = slugifyLabel(m[1]);
+      if (slug) set.add(slug);
+    }
+    return [...set];
   }
 
   function applyTheme() {
@@ -1144,11 +1490,10 @@
   }
 
   // ==========================================
-  // BRANCHING CHOICES & VARIABLE SYNC ENGINE
+  // VARIABLES & TIMELINE OUTLINE ENGINE
   // ==========================================
   function getAllBookVariables(book) {
     const vars = {};
-    // 1. Seed from Lore [Variable] entries (extract trailing number if present, default 0)
     (book.loreGroups || []).forEach(g => {
       (g.items || []).forEach(item => {
         if (item.type === 'Variable' && item.name) {
@@ -1157,17 +1502,19 @@
         }
       });
     });
-    // 2. Include any variable referenced in chapter choices
     (book.chapters || []).forEach(ch => {
-      (ch.choices || []).forEach(c => {
-        (c.effects || []).forEach(e => {
-          if (e.varName && !(e.varName.trim() in vars)) {
-            vars[e.varName.trim()] = 0;
-          }
-        });
+      (ch.beats || []).forEach(b => {
+        if (b.kind === 'choice') {
+          (b.options || []).forEach(opt => {
+            (opt.effects || []).forEach(e => {
+              if (e.varName && !(e.varName.trim() in vars)) {
+                vars[e.varName.trim()] = 0;
+              }
+            });
+          });
+        }
       });
     });
-    // 3. Overlay active playtest state values
     Object.assign(vars, book.playState.vars || {});
     return vars;
   }
@@ -1190,54 +1537,151 @@
       varGroup.items.push({
         type: 'Variable',
         name: clean,
-        details: '0 (Auto-created from chapter choice)',
+        details: '0 (Auto-created from choice)',
         chapterIdx: -1,
         shifts: []
       });
     }
   }
 
-  function addChapterChoice() {
+  function addBeat(kind = 'story') {
     const ch = curCh();
-    ch.choices.push({
-      label: "",
+    const existingLabels = getLabelsInChapter(ch);
+    if (kind === 'label') {
+      ch.beats.push({
+        kind: 'label',
+        labelName: `scene_${ch.beats.length + 1}`,
+        text: '',
+        done: false
+      });
+    } else if (kind === 'goto') {
+      ch.beats.push({
+        kind: 'goto',
+        gotoType: 'label',
+        targetLabel: existingLabels[existingLabels.length - 1] || '',
+        targetChIdx: Math.min(curBook().chIdx + 1, curBook().chapters.length - 1),
+        text: '',
+        done: false
+      });
+    } else if (kind === 'choice') {
+      ch.beats.push({
+        kind: 'choice',
+        text: 'Decision Point',
+        done: false,
+        options: [
+          { label: '', routeType: 'continue', targetLabel: '', targetChIdx: -1, reaction: '', effects: [] },
+          { label: '', routeType: 'continue', targetLabel: '', targetChIdx: -1, reaction: '', effects: [] }
+        ]
+      });
+    } else {
+      ch.beats.push({ kind: 'story', text: "", done: false });
+    }
+    ch.activeBeat = ch.beats.length - 1;
+    persist();
+    render();
+    if (kind === 'story') {
+      const newInput = document.getElementById('beat-in-' + ch.activeBeat);
+      if (newInput) newInput.focus();
+    } else if (kind === 'label') {
+      const lblInput = document.getElementById('label-in-' + ch.activeBeat);
+      if (lblInput) { lblInput.focus(); lblInput.select(); }
+    }
+  }
+
+  function moveTimelineBeat(idx, delta) {
+    const ch = curCh();
+    const target = idx + delta;
+    if (target < 0 || target >= ch.beats.length) return;
+    const [moved] = ch.beats.splice(idx, 1);
+    ch.beats.splice(target, 0, moved);
+    if (ch.activeBeat === idx) ch.activeBeat = target;
+    persist();
+    render();
+  }
+
+  function editBeat(i, el) {
+    curCh().beats[i].text = el.value;
+    autoResize(el);
+    persist();
+  }
+
+  function editLabelBeat(i, val) {
+    curCh().beats[i].labelName = val;
+    persist();
+    render();
+  }
+
+  function updateGotoBeatField(i, field, val) {
+    const b = curCh().beats[i];
+    b[field] = val;
+    if (field === 'gotoType') {
+      if (val === 'label') {
+        const labels = getLabelsInChapter(curCh());
+        if (!b.targetLabel && labels.length > 0) b.targetLabel = labels[0];
+      } else if (val === 'chapter') {
+        if (b.targetChIdx < 0) {
+          b.targetChIdx = Math.min(curBook().chIdx + 1, curBook().chapters.length - 1);
+        }
+      }
+    }
+    persist();
+    render();
+    renderIncomingBranches();
+  }
+
+  function addChoiceOption(bIdx) {
+    curCh().beats[bIdx].options.push({
+      label: '',
+      routeType: 'continue',
+      targetLabel: '',
       targetChIdx: -1,
+      reaction: '',
       effects: []
     });
     persist();
-    renderChoices();
+    render();
   }
 
-  function updateChoiceLabel(cIdx, val) {
-    curCh().choices[cIdx].label = val;
+  function deleteChoiceOption(bIdx, oIdx) {
+    curCh().beats[bIdx].options.splice(oIdx, 1);
+    persist();
+    render();
+  }
+
+  function updateChoiceOptionField(bIdx, oIdx, field, val) {
+    const opt = curCh().beats[bIdx].options[oIdx];
+    opt[field] = val;
+    if (field === 'routeType') {
+      if (val === 'label') {
+        const labels = getLabelsInChapter(curCh());
+        if (!opt.targetLabel && labels.length > 0) opt.targetLabel = labels[0];
+      } else if (val === 'chapter') {
+        if (opt.targetChIdx < 0) {
+          opt.targetChIdx = Math.min(curBook().chIdx + 1, curBook().chapters.length - 1);
+        }
+      }
+      persist();
+      render();
+      renderIncomingBranches();
+      return;
+    }
+    if (field === 'targetChIdx') {
+      persist();
+      render();
+      renderIncomingBranches();
+      return;
+    }
     persist();
   }
 
-  function updateChoiceTarget(cIdx, targetIdx) {
-    curCh().choices[cIdx].targetChIdx = targetIdx;
+  function addOptionEffect(bIdx, oIdx) {
+    curCh().beats[bIdx].options[oIdx].effects.push({ varName: '', op: '+', val: 1 });
     persist();
-    renderIncomingBranches();
+    render();
   }
 
-  function deleteChapterChoice(cIdx) {
-    curCh().choices.splice(cIdx, 1);
-    persist();
-    renderChoices();
-    renderIncomingBranches();
-  }
-
-  function addChoiceEffect(cIdx) {
-    curCh().choices[cIdx].effects.push({
-      varName: "",
-      op: "+",
-      val: 1
-    });
-    persist();
-    renderChoices();
-  }
-
-  function updateChoiceEffect(cIdx, eIdx, field, val) {
-    const eff = curCh().choices[cIdx].effects[eIdx];
+  function updateOptionEffect(bIdx, oIdx, eIdx, field, val) {
+    const eff = curCh().beats[bIdx].options[oIdx].effects[eIdx];
     eff[field] = field === 'val' ? Number(val) : val;
     if (field === 'varName' && val.trim()) {
       ensureVariableInLore(curBook(), val.trim());
@@ -1245,74 +1689,69 @@
     persist();
   }
 
-  function deleteChoiceEffect(cIdx, eIdx) {
-    curCh().choices[cIdx].effects.splice(eIdx, 1);
+  function deleteOptionEffect(bIdx, oIdx, eIdx) {
+    curCh().beats[bIdx].options[oIdx].effects.splice(eIdx, 1);
     persist();
-    renderChoices();
+    render();
   }
 
-  function renderChoices() {
+  function sendOutlineToWrite() {
     const book = curBook();
     const ch = curCh();
-    const container = document.getElementById('choice-list');
-    container.innerHTML = '';
-
-    if (!ch.choices || ch.choices.length === 0) {
-      container.innerHTML = `<p class="hint-text" style="margin:0;">Linear chapter (flows straight to next chapter). Tap <strong>+ Add Choice</strong> to branch.</p>`;
+    if (!ch.beats || ch.beats.length === 0) {
+      showToast('Add some beats, choices, labels, or jumps first!');
       return;
     }
 
-    ch.choices.forEach((choice, cIdx) => {
-      const card = document.createElement('div');
-      card.className = 'choice-card';
+    const blocks = ch.beats.map((b, idx) => {
+      if (b.kind === 'label') {
+        const slug = slugifyLabel(b.labelName) || `label_${idx + 1}`;
+        return `[LABEL: ${slug}]`;
+      }
+      if (b.kind === 'goto') {
+        if (b.gotoType === 'chapter' && b.targetChIdx >= 0) {
+          const chTitle = chapterLabel(book, b.targetChIdx);
+          return b.targetLabel
+            ? `[GOTO_CH: ${chTitle} #${slugifyLabel(b.targetLabel)}]`
+            : `[GOTO_CH: ${chTitle}]`;
+        }
+        return `[GOTO: ${slugifyLabel(b.targetLabel) || 'merge_point'}]`;
+      }
+      if (b.kind === 'choice') {
+        const optLines = (b.options || []).map((opt, oIdx) => {
+          const optText = opt.label || `Option ${String.fromCharCode(65 + oIdx)}`;
+          const effList = (opt.effects || []).filter(e => e.varName).map(e => `${e.varName} ${e.op}${e.val}`);
+          const effTag = effList.length > 0 ? ` (${effList.join(', ')})` : '';
+          let gotoTag = '';
+          if (opt.routeType === 'label' && opt.targetLabel) {
+            gotoTag = ` -> [GOTO: ${slugifyLabel(opt.targetLabel)}]`;
+          } else if (opt.routeType === 'chapter' && opt.targetChIdx >= 0) {
+            const chTitle = chapterLabel(book, opt.targetChIdx);
+            gotoTag = opt.targetLabel
+              ? ` -> [CHAPTER: ${chTitle} #${slugifyLabel(opt.targetLabel)}]`
+              : ` -> [CHAPTER: ${chTitle}]`;
+          }
+          const reactionLine = opt.reaction && opt.reaction.trim()
+            ? `\n  ${opt.reaction.trim()}`
+            : '';
+          return `* ${optText}${effTag}${gotoTag}${reactionLine}`;
+        }).join('\n');
+        return `[CHOICE]\n${optLines}\n[ENDCHOICE]`;
+      }
+      return b.text ? `[Beat: ${b.text}]` : '';
+    }).filter(Boolean);
 
-      const effectsHtml = (choice.effects || []).map((eff, eIdx) => `
-        <div class="effect-row">
-          <input type="text" class="effect-var-input" list="known-vars-list"
-            value="${(eff.varName || '').replace(/"/g, '&quot;')}"
-            placeholder="Stat/Flag (e.g. Vance Trust, Ruthless)"
-            onchange="updateChoiceEffect(${cIdx}, ${eIdx}, 'varName', this.value)">
-          <select class="effect-op-select" onchange="updateChoiceEffect(${cIdx}, ${eIdx}, 'op', this.value)">
-            <option value="+" ${eff.op === '+' ? 'selected' : ''}>+</option>
-            <option value="-" ${eff.op === '-' ? 'selected' : ''}>-</option>
-            <option value="=" ${eff.op === '=' ? 'selected' : ''}>=</option>
-          </select>
-          <input type="number" class="effect-val-input" value="${eff.val ?? 1}"
-            oninput="updateChoiceEffect(${cIdx}, ${eIdx}, 'val', this.value)">
-          <button class="icon-btn" style="padding:2px 4px;" onclick="deleteChoiceEffect(${cIdx}, ${eIdx})">✕</button>
-        </div>
-      `).join('');
-
-      card.innerHTML = `
-        <div class="choice-top">
-          <span class="choice-badge">Choice ${cIdx + 1}</span>
-          <input type="text" class="choice-label-input"
-            value="${(choice.label || '').replace(/"/g, '&quot;')}"
-            placeholder="Player choice text (e.g. Defend Lord Vance)..."
-            oninput="updateChoiceLabel(${cIdx}, this.value)">
-          <button class="icon-btn" onclick="deleteChapterChoice(${cIdx})">✕</button>
-        </div>
-        <div class="choice-route-row">
-          <span class="hint-text" style="margin:0; font-size:11.5px;">Leads to:</span>
-          <select class="choice-target-select" onchange="updateChoiceTarget(${cIdx}, Number(this.value))">
-            <option value="-1" ${choice.targetChIdx === -1 ? 'selected' : ''}>↳ Next Chapter (Foldback)</option>
-            ${book.chapters.map((targetC, tIdx) =>
-              `<option value="${tIdx}" ${choice.targetChIdx === tIdx ? 'selected' : ''}>Jump → ${targetC.title || 'Chapter ' + (tIdx + 1)}</option>`
-            ).join('')}
-          </select>
-          <button class="mini-pill" style="font-size:11px; padding:3px 8px;" onclick="addChoiceEffect(${cIdx})">+ Effect</button>
-        </div>
-        ${effectsHtml}
-      `;
-      container.appendChild(card);
-    });
-
-    // Update datalist of known variables for autocomplete
-    const allVars = Object.keys(getAllBookVariables(book));
-    const dl = document.getElementById('known-vars-list');
-    if (dl) {
-      dl.innerHTML = allVars.map(v => `<option value="${v.replace(/"/g, '&quot;')}">`).join('');
+    const generated = blocks.join('\n\n');
+    if (ch.text && ch.text.trim().length > 0) {
+      if (!confirm('Append this outline structure to the end of your current Write draft?')) return;
+      ch.text = ch.text.trim() + '\n\n' + generated;
+    } else {
+      ch.text = generated;
     }
+
+    persist();
+    switchTab('write');
+    showToast('Outline structure sent to Write!');
   }
 
   function renderIncomingBranches() {
@@ -1322,10 +1761,25 @@
     const incoming = [];
 
     book.chapters.forEach((srcCh, srcIdx) => {
-      (srcCh.choices || []).forEach(c => {
-        const resolvesHere = (c.targetChIdx === activeIdx) || (c.targetChIdx === -1 && srcIdx + 1 === activeIdx);
-        if (resolvesHere) {
-          incoming.push({ srcIdx, srcTitle: srcCh.title || `Ch ${srcIdx + 1}`, choiceLabel: c.label || 'Choice' });
+      (srcCh.beats || []).forEach(b => {
+        if (b.kind === 'choice') {
+          (b.options || []).forEach(opt => {
+            if (opt.routeType === 'chapter' && opt.targetChIdx === activeIdx) {
+              incoming.push({
+                srcIdx,
+                srcTitle: srcCh.title || `Ch ${srcIdx + 1}`,
+                choiceLabel: opt.label || 'Choice',
+                targetLabel: opt.targetLabel
+              });
+            }
+          });
+        } else if (b.kind === 'goto' && b.gotoType === 'chapter' && b.targetChIdx === activeIdx) {
+          incoming.push({
+            srcIdx,
+            srcTitle: srcCh.title || `Ch ${srcIdx + 1}`,
+            choiceLabel: 'Direct Jump',
+            targetLabel: b.targetLabel
+          });
         }
       });
     });
@@ -1336,7 +1790,7 @@
     } else {
       strip.style.display = 'flex';
       strip.innerHTML = `<span>↳ Reached from:</span>` + incoming.map(inc =>
-        `<span class="incoming-chip" onclick="jumpToChapter(${inc.srcIdx})">${inc.srcTitle}: "${inc.choiceLabel}"</span>`
+        `<span class="incoming-chip" onclick="jumpToChapter(${inc.srcIdx})">${inc.srcTitle}: "${inc.choiceLabel}"${inc.targetLabel ? ` → 🏷️${inc.targetLabel}` : ''}</span>`
       ).join('');
     }
   }
@@ -1349,7 +1803,46 @@
     render();
   }
 
-  // Conditional [IF var >= val] ... [ELSE] ... [ENDIF] Modal & Evaluator
+  // ==========================================
+  // WRITE SCREEN HELPERS & INLINE PLAYTEST ENGINE
+  // ==========================================
+  function insertChoiceTemplate() {
+    const ed = document.getElementById('editor');
+    const labels = getLabelsInChapter(curCh());
+    const sampleGoto = labels[0] ? ` -> [GOTO: ${labels[0]}]` : '';
+    const block = `\n\n[CHOICE]\n* Option A (Trust +1)\n  Immediate response for Option A...\n* Option B${sampleGoto}\n  Immediate response for Option B...\n[ENDCHOICE]\n\n`;
+    const pos = ed.selectionStart || ed.value.length;
+    ed.value = ed.value.slice(0, pos) + block + ed.value.slice(pos);
+    curCh().text = ed.value;
+    persist();
+    updateWords();
+    ed.focus();
+  }
+
+  function insertLabelTemplate() {
+    const ed = document.getElementById('editor');
+    const block = `\n\n[LABEL: scene_anchor]\n`;
+    const pos = ed.selectionStart || ed.value.length;
+    ed.value = ed.value.slice(0, pos) + block + ed.value.slice(pos);
+    curCh().text = ed.value;
+    persist();
+    updateWords();
+    ed.focus();
+  }
+
+  function insertGotoTemplate() {
+    const ed = document.getElementById('editor');
+    const labels = getLabelsInChapter(curCh());
+    const target = labels[labels.length - 1] || 'merge_point';
+    const block = `\n[GOTO: ${target}]\n`;
+    const pos = ed.selectionStart || ed.value.length;
+    ed.value = ed.value.slice(0, pos) + block + ed.value.slice(pos);
+    curCh().text = ed.value;
+    persist();
+    updateWords();
+    ed.focus();
+  }
+
   function openConditionModal() {
     const allVars = Object.keys(getAllBookVariables(curBook()));
     document.getElementById('known-vars-list').innerHTML = allVars.map(v => `<option value="${v.replace(/"/g, '&quot;')}">`).join('');
@@ -1406,12 +1899,116 @@
     });
   }
 
-  // Live Playtest Mode
+  function resolveDirectGotos(rawText, book) {
+    let remaining = rawText;
+    let out = [];
+    let chapterJumpTarget = null;
+    let safety = 0;
+
+    while (remaining.length > 0 && safety++ < 40) {
+      const m = remaining.match(/\[(GOTO|GOTO_CH):\s*([^\]]+)\]/i);
+      if (!m) {
+        out.push(remaining);
+        break;
+      }
+      const before = remaining.slice(0, m.index).trim();
+      if (before) out.push(before);
+
+      const tagType = m[1].toUpperCase();
+      const targetRaw = m[2].trim();
+      let after = remaining.slice(m.index + m[0].length);
+
+      if (tagType === 'GOTO_CH') {
+        const [chTitlePart, lblPart] = targetRaw.split('#').map(s => s.trim());
+        const targetIdx = book.chapters.findIndex(c => (c.title || '').toLowerCase() === chTitlePart.toLowerCase());
+        if (targetIdx >= 0) {
+          chapterJumpTarget = { chIdx: targetIdx, label: lblPart ? slugifyLabel(lblPart) : '' };
+        }
+        break;
+      } else {
+        const targetSlug = slugifyLabel(targetRaw);
+        const lblMatch = after.match(new RegExp(`\\[LABEL:\\s*${targetSlug}\\s*\\]`, 'i'));
+        if (lblMatch && typeof lblMatch.index === 'number') {
+          remaining = after.slice(lblMatch.index + lblMatch[0].length).trim();
+        } else {
+          remaining = after.trim();
+        }
+      }
+    }
+
+    return { text: out.join('\n\n'), chapterJumpTarget };
+  }
+
+  function parseInlineChoiceBlock(blockText) {
+    const lines = blockText.split(/\r?\n/);
+    const options = [];
+    let currentOpt = null;
+
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('* ')) {
+        if (currentOpt) options.push(currentOpt);
+        let rest = trimmed.slice(2).trim();
+        let gotoLabel = '';
+        let gotoChapter = '';
+
+        const chGotoMatch = rest.match(/->\s*\[CHAPTER:\s*([^\]]+)\]/i);
+        if (chGotoMatch) {
+          gotoChapter = chGotoMatch[1].trim();
+          rest = rest.replace(chGotoMatch[0], '').trim();
+        }
+        const lblGotoMatch = rest.match(/->\s*\[GOTO:\s*([^\]]+)\]/i);
+        if (lblGotoMatch) {
+          gotoLabel = slugifyLabel(lblGotoMatch[1]);
+          rest = rest.replace(lblGotoMatch[0], '').trim();
+        }
+
+        const effects = [];
+        const effMatch = rest.match(/\(([^)]+)\)\s*$/);
+        if (effMatch) {
+          effMatch[1].split(',').forEach(part => {
+            const m = part.trim().match(/^(.+?)\s*(\+|-|=)\s*(-?\d+)$/);
+            if (m) {
+              effects.push({ varName: m[1].trim(), op: m[2], val: Number(m[3]) });
+            }
+          });
+          rest = rest.replace(effMatch[0], '').trim();
+        }
+
+        currentOpt = {
+          label: rest,
+          effects,
+          gotoLabel,
+          gotoChapter,
+          reactionLines: []
+        };
+      } else if (currentOpt && trimmed.length > 0) {
+        currentOpt.reactionLines.push(trimmed);
+      }
+    });
+    if (currentOpt) options.push(currentOpt);
+    return options;
+  }
+
+  function applyEffectsList(vars, effects) {
+    (effects || []).forEach(eff => {
+      const k = (eff.varName || '').trim();
+      if (!k) return;
+      const curVal = Number(vars[k]) || 0;
+      const delta = Number(eff.val) || 0;
+      if (eff.op === '+') vars[k] = curVal + delta;
+      else if (eff.op === '-') vars[k] = curVal - delta;
+      else if (eff.op === '=') vars[k] = delta;
+    });
+  }
+
   function togglePlaytest() {
     isPlaytestMode = !isPlaytestMode;
     const book = curBook();
     if (isPlaytestMode) {
       book.playState.vars = getAllBookVariables(book);
+      book.playState.activeLabel = '';
+      book.playState.inlineChoicesMade = {};
     }
     renderWriteScreen();
   }
@@ -1428,42 +2025,75 @@
   function resetPlaytestStats() {
     const book = curBook();
     book.playState.vars = {};
-    book.playState.history = [];
+    book.playState.activeLabel = '';
+    book.playState.inlineChoicesMade = {};
     book.playState.vars = getAllBookVariables(book);
     persist();
     renderPlaytestView();
-    showToast('Playtest stats reset');
+    showToast('Playtest state reset');
   }
 
-  function executePlaytestChoice(cIdx) {
+  function selectInlinePlayChoice(choiceKey, optIdx, encodedOpt) {
+    const book = curBook();
+    const opt = JSON.parse(decodeURIComponent(encodedOpt));
+    const vars = getAllBookVariables(book);
+    applyEffectsList(vars, opt.effects);
+    book.playState.vars = vars;
+    book.playState.inlineChoicesMade[choiceKey] = opt;
+
+    if (opt.gotoChapter) {
+      const [chTitlePart, lblPart] = opt.gotoChapter.split('#').map(s => s.trim());
+      const targetIdx = book.chapters.findIndex(c => (c.title || '').toLowerCase() === chTitlePart.toLowerCase());
+      if (targetIdx >= 0) {
+        book.chIdx = targetIdx;
+        book.playState.activeLabel = lblPart ? slugifyLabel(lblPart) : '';
+        book.playState.inlineChoicesMade = {};
+        persist();
+        render();
+        showToast(`→ ${chapterLabel(book, targetIdx)}`);
+        return;
+      }
+    }
+
+    if (opt.gotoLabel) {
+      book.playState.activeLabel = opt.gotoLabel;
+    }
+    persist();
+    renderPlaytestView();
+  }
+
+  function executeOutlinePlayChoice(bIdx, oIdx) {
     const book = curBook();
     const ch = curCh();
-    const choice = ch.choices[cIdx];
-    if (!choice) return;
+    const choiceBeat = ch.beats[bIdx];
+    const opt = choiceBeat?.options?.[oIdx];
+    if (!opt) return;
 
     const vars = getAllBookVariables(book);
-    (choice.effects || []).forEach(eff => {
-      const k = (eff.varName || '').trim();
-      if (!k) return;
-      const curVal = Number(vars[k]) || 0;
-      const delta = Number(eff.val) || 0;
-      if (eff.op === '+') vars[k] = curVal + delta;
-      else if (eff.op === '-') vars[k] = curVal - delta;
-      else if (eff.op === '=') vars[k] = delta;
-    });
+    applyEffectsList(vars, opt.effects);
     book.playState.vars = vars;
-    book.playState.history.push(`${chapterLabel(book, book.chIdx)}: ${choice.label || 'Choice'}`);
 
-    const nextIdx = choice.targetChIdx >= 0 ? choice.targetChIdx : book.chIdx + 1;
-    if (nextIdx >= 0 && nextIdx < book.chapters.length) {
-      book.chIdx = nextIdx;
+    if (opt.routeType === 'label' && opt.targetLabel) {
+      book.playState.activeLabel = slugifyLabel(opt.targetLabel);
+      persist();
+      renderPlaytestView();
+      showToast(`Jumped → 🏷️ ${opt.targetLabel}`);
+    } else if (opt.routeType === 'chapter' && opt.targetChIdx >= 0 && opt.targetChIdx < book.chapters.length) {
+      book.chIdx = opt.targetChIdx;
+      book.playState.activeLabel = opt.targetLabel ? slugifyLabel(opt.targetLabel) : '';
+      book.playState.inlineChoicesMade = {};
       persist();
       render();
-      showToast(`→ ${curCh().title || 'Chapter ' + (nextIdx + 1)}`);
+      showToast(`→ ${chapterLabel(book, opt.targetChIdx)}`);
+    } else if (book.chIdx + 1 < book.chapters.length) {
+      book.chIdx++;
+      book.playState.activeLabel = '';
+      book.playState.inlineChoicesMade = {};
+      persist();
+      render();
     } else {
       persist();
       renderPlaytestView();
-      showToast('End of branch reached');
     }
   }
 
@@ -1475,7 +2105,7 @@
 
     const statsBar = document.getElementById('playtest-stats-bar');
     statsBar.innerHTML = (varKeys.length === 0
-      ? `<span class="hint-text" style="margin:0;">No relationship/personality stats yet. Add effects to choices in Outline!</span>`
+      ? `<span class="hint-text" style="margin:0;">No relationship/personality stats yet. Add effects to choices!</span>`
       : varKeys.map(k => `
           <span class="stat-chip">
             ${k}: <strong>${vars[k]}</strong>
@@ -1485,18 +2115,114 @@
         `).join('')
     ) + `<button class="mini-pill" style="margin-left:auto; font-size:11px;" onclick="resetPlaytestStats()">↺ Reset</button>`;
 
-    const renderedProse = evaluateConditionals(ch.text || '(This chapter has no text yet.)', vars);
-    document.getElementById('playtest-prose').textContent = renderedProse;
+    let text = evaluateConditionals(ch.text || '', vars);
+
+    const activeLbl = slugifyLabel(book.playState.activeLabel);
+    if (activeLbl) {
+      const lblRegex = new RegExp(`\\[LABEL:\\s*${activeLbl}\\s*\\]`, 'i');
+      const m = text.match(lblRegex);
+      if (m && typeof m.index === 'number') {
+        text = text.slice(m.index + m[0].length).trim();
+      }
+    }
+
+    const choiceRegex = /\[CHOICE\]([\s\S]*?)\[ENDCHOICE\]/i;
+    let outputChunks = [];
+    let pendingInlineOptions = null;
+    let pendingChoiceKey = '';
+    let choiceCounter = 0;
+    let pendingChapterJump = null;
+
+    while (text.length > 0) {
+      const m = text.match(choiceRegex);
+      if (!m) {
+        const resolved = resolveDirectGotos(text, book);
+        if (resolved.text) outputChunks.push(resolved.text);
+        if (resolved.chapterJumpTarget) pendingChapterJump = resolved.chapterJumpTarget;
+        break;
+      }
+
+      const before = text.slice(0, m.index).trim();
+      if (before) {
+        const resolvedBefore = resolveDirectGotos(before, book);
+        if (resolvedBefore.text) outputChunks.push(resolvedBefore.text);
+        if (resolvedBefore.chapterJumpTarget) {
+          pendingChapterJump = resolvedBefore.chapterJumpTarget;
+          break;
+        }
+      }
+
+      const cKey = `ch${book.chIdx}_c${choiceCounter++}`;
+      const chosenOpt = book.playState.inlineChoicesMade[cKey];
+      if (!chosenOpt) {
+        pendingInlineOptions = parseInlineChoiceBlock(m[1]);
+        pendingChoiceKey = cKey;
+        break;
+      } else {
+        if (chosenOpt.reactionLines && chosenOpt.reactionLines.length > 0) {
+          outputChunks.push(chosenOpt.reactionLines.join('\n'));
+        }
+        let after = text.slice(m.index + m[0].length);
+        if (chosenOpt.gotoLabel) {
+          const jumpMatch = after.match(new RegExp(`\\[LABEL:\\s*${chosenOpt.gotoLabel}\\s*\\]`, 'i'));
+          if (jumpMatch && typeof jumpMatch.index === 'number') {
+            after = after.slice(jumpMatch.index + jumpMatch[0].length);
+          }
+        }
+        text = after.trim();
+      }
+    }
+
+    const cleanProse = outputChunks.join('\n\n')
+      .replace(/\[LABEL:\s*[^\]]+\]/gi, '')
+      .replace(/\[(GOTO|GOTO_CH):\s*[^\]]+\]/gi, '')
+      .replace(/\[Beat:\s*[^\]]+\]/gi, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+
+    document.getElementById('playtest-prose').textContent = cleanProse || '(No story prose written yet for this chapter.)';
 
     const choicesBox = document.getElementById('playtest-choices');
-    if (ch.choices && ch.choices.length > 0) {
-      choicesBox.innerHTML = ch.choices.map((c, idx) => {
-        const dest = c.targetChIdx >= 0 ? chapterLabel(book, c.targetChIdx) : (book.chIdx + 1 < book.chapters.length ? chapterLabel(book, book.chIdx + 1) : 'End');
-        const effStr = (c.effects || []).filter(e => e.varName).map(e => `${e.varName} ${e.op}${e.val}`).join(' • ');
+    if (pendingInlineOptions && pendingInlineOptions.length > 0) {
+      choicesBox.innerHTML = pendingInlineOptions.map((opt, idx) => {
+        const effStr = (opt.effects || []).map(e => `${e.varName} ${e.op}${e.val}`).join(' • ');
+        const destStr = opt.gotoChapter ? `→ ${opt.gotoChapter}` : (opt.gotoLabel ? `→ 🏷️ ${opt.gotoLabel}` : '');
+        const sub = [destStr, effStr].filter(Boolean).join(' • ');
+        const encoded = encodeURIComponent(JSON.stringify(opt));
         return `
-          <button class="playtest-choice-btn" onclick="executePlaytestChoice(${idx})">
-            ${c.label || `Choice ${idx + 1}`}
-            <span class="playtest-choice-sub">→ ${dest}${effStr ? ` (${effStr})` : ''}</span>
+          <button class="playtest-choice-btn" onclick="selectInlinePlayChoice('${pendingChoiceKey}', ${idx}, '${encoded}')">
+            ${opt.label || `Option ${idx + 1}`}
+            ${sub ? `<span class="playtest-choice-sub">${sub}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+      return;
+    }
+
+    if (pendingChapterJump) {
+      const targetTitle = chapterLabel(book, pendingChapterJump.chIdx);
+      const lblTag = pendingChapterJump.label ? ` → 🏷️ ${pendingChapterJump.label}` : '';
+      choicesBox.innerHTML = `
+        <button class="playtest-choice-btn" onclick="executeCrossChapterGoto(${pendingChapterJump.chIdx}, '${pendingChapterJump.label}')">
+          Continue → ${targetTitle}${lblTag}
+        </button>
+      `;
+      return;
+    }
+
+    const outlineChoices = (ch.beats || [])
+      .map((b, bIdx) => ({ b, bIdx }))
+      .filter(({ b }) => b.kind === 'choice' && Array.isArray(b.options) && b.options.length > 0);
+
+    if (outlineChoices.length > 0) {
+      const lastChoice = outlineChoices[outlineChoices.length - 1];
+      choicesBox.innerHTML = lastChoice.b.options.map((opt, oIdx) => {
+        const effStr = (opt.effects || []).filter(e => e.varName).map(e => `${e.varName} ${e.op}${e.val}`).join(' • ');
+        const routeStr = formatOptionRouteSummary(book, opt);
+        return `
+          <button class="playtest-choice-btn" onclick="executeOutlinePlayChoice(${lastChoice.bIdx}, ${oIdx})">
+            ${opt.label || `Option ${String.fromCharCode(65 + oIdx)}`}
+            <span class="playtest-choice-sub">${routeStr}${effStr ? ` (${effStr})` : ''}</span>
           </button>
         `;
       }).join('');
@@ -1508,10 +2234,23 @@
     }
   }
 
+  function executeCrossChapterGoto(targetChIdx, targetLbl) {
+    const book = curBook();
+    if (targetChIdx < 0 || targetChIdx >= book.chapters.length) return;
+    book.chIdx = targetChIdx;
+    book.playState.activeLabel = targetLbl || '';
+    book.playState.inlineChoicesMade = {};
+    persist();
+    render();
+  }
+
   function renderWriteScreen() {
     const ed = document.getElementById('editor');
     const pt = document.getElementById('playtest-view');
     const playBtn = document.getElementById('playtest-toggle-btn');
+    const choiceBtn = document.getElementById('insert-choice-btn');
+    const labelBtn = document.getElementById('insert-label-btn');
+    const gotoBtn = document.getElementById('insert-goto-btn');
     const ifBtn = document.getElementById('insert-if-btn');
 
     if (isPlaytestMode) {
@@ -1519,6 +2258,9 @@
       pt.classList.add('active');
       playBtn.textContent = '✍️ Edit';
       playBtn.classList.add('play-active');
+      choiceBtn.style.display = 'none';
+      labelBtn.style.display = 'none';
+      gotoBtn.style.display = 'none';
       ifBtn.style.display = 'none';
       renderPlaytestView();
     } else {
@@ -1526,6 +2268,9 @@
       pt.classList.remove('active');
       playBtn.textContent = '▶ Play';
       playBtn.classList.remove('play-active');
+      choiceBtn.style.display = 'inline-block';
+      labelBtn.style.display = 'inline-block';
+      gotoBtn.style.display = 'inline-block';
       ifBtn.style.display = 'inline-block';
     }
   }
@@ -1555,7 +2300,7 @@
         return sum + (t ? t.split(/\s+/).length : 0);
       }, 0);
       const chCount = book.chapters.length;
-      const choiceCount = book.chapters.reduce((sum, c) => sum + (c.choices ? c.choices.length : 0), 0);
+      const choiceCount = book.chapters.reduce((sum, c) => sum + (c.beats || []).filter(b => b.kind === 'choice').length, 0);
       const isCurrent = idx === lib.bookIdx;
 
       const card = document.createElement('div');
@@ -1566,7 +2311,7 @@
         <div class="book-info">
           <span class="book-tag-pill">${bookTag}${isCurrent ? ' • Open' : ''}</span>
           <div class="book-name">${book.title || 'Untitled Book'}</div>
-          <div class="book-meta">${chCount} ch • ${totalWords} words${choiceCount > 0 ? ` • ${choiceCount} choices` : ''}</div>
+          <div class="book-meta">${chCount} ch • ${totalWords} words${choiceCount > 0 ? ` • ${choiceCount} decision points` : ''}</div>
         </div>
         <button class="book-edit-btn" onclick="event.stopPropagation(); openBookModal(${idx})">Edit</button>
       `;
@@ -1642,9 +2387,9 @@
         color: selectedBookColor,
         updatedAt: Date.now(),
         chIdx: 0,
-        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [], choices: [] }],
+        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] }],
         loreGroups: [],
-        playState: { vars: {}, history: [] }
+        playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} }
       });
       lib.bookIdx = lib.books.length - 1;
       persist();
@@ -1684,9 +2429,9 @@
         color: BOOK_COLORS[0],
         updatedAt: Date.now(),
         chIdx: 0,
-        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [], choices: [] }],
+        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] }],
         loreGroups: [],
-        playState: { vars: {}, history: [] }
+        playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} }
       };
       lib.bookIdx = 0;
     } else {
@@ -2102,6 +2847,8 @@
     const nextIdx = book.chIdx + delta;
     if (nextIdx < 0 || nextIdx >= book.chapters.length) return;
     book.chIdx = nextIdx;
+    book.playState.activeLabel = '';
+    book.playState.inlineChoicesMade = {};
     resetDeleteButtons();
     persist();
     render();
@@ -2115,9 +2862,9 @@
     updateChapterNavUI();
     renderIncomingBranches();
     renderOutlineChapterEvents();
-    renderChoices();
     renderWriteScreen();
 
+    const book = curBook();
     const ch = curCh();
     const barText = document.getElementById('bar-beat-text');
     const barBtns = document.getElementById('bar-btns');
@@ -2129,7 +2876,18 @@
       document.getElementById('thin-beat-bar').classList.remove('expanded');
     } else {
       const b = ch.beats[ch.activeBeat] || ch.beats[0];
-      barText.textContent = `Beat ${ch.activeBeat + 1}: ${b.text || '(empty beat)'}`;
+      if (b.kind === 'label') {
+        barText.textContent = `🏷️ Label ${ch.activeBeat + 1}: ${b.labelName || '(anchor)'}`;
+      } else if (b.kind === 'goto') {
+        const dest = b.gotoType === 'chapter' && b.targetChIdx >= 0
+          ? `${chapterLabel(book, b.targetChIdx)}${b.targetLabel ? ' #' + b.targetLabel : ''}`
+          : `🏷️ ${b.targetLabel || '?'}`;
+        barText.textContent = `↪ Jump ${ch.activeBeat + 1} → ${dest}`;
+      } else if (b.kind === 'choice') {
+        barText.textContent = `🔀 Choice ${ch.activeBeat + 1}: ${b.text || 'Decision'} (${(b.options || []).length} options)`;
+      } else {
+        barText.textContent = `Beat ${ch.activeBeat + 1}: ${b.text || '(empty beat)'}`;
+      }
       barText.style.color = 'var(--text)';
       barBtns.style.display = 'flex';
     }
@@ -2149,7 +2907,184 @@
     document.getElementById('ch-title').value = ch.title;
     const list = document.getElementById('beat-list');
     list.innerHTML = '';
+
+    const localLabels = getLabelsInChapter(ch);
+    const allVars = Object.keys(getAllBookVariables(book));
+    const dl = document.getElementById('known-vars-list');
+    if (dl) {
+      dl.innerHTML = allVars.map(v => `<option value="${v.replace(/"/g, '&quot;')}">`).join('');
+    }
+
     ch.beats.forEach((beat, i) => {
+      const moveBtns = `
+        <button class="order-btn" ${i === 0 ? 'disabled' : ''} onclick="moveTimelineBeat(${i}, -1)">↑</button>
+        <button class="order-btn" ${i === ch.beats.length - 1 ? 'disabled' : ''} onclick="moveTimelineBeat(${i}, 1)">↓</button>
+      `;
+
+      if (beat.kind === 'label') {
+        const card = document.createElement('div');
+        card.className = 'label-beat-card';
+        card.innerHTML = `
+          <div class="label-beat-top">
+            <span class="label-badge">🏷️ LABEL</span>
+            <input type="text" class="label-name-input" id="label-in-${i}"
+              value="${(beat.labelName || '').replace(/"/g, '&quot;')}"
+              placeholder="label_name (e.g. merge_point)..."
+              onfocus="setActiveBeat(${i})" onchange="editLabelBeat(${i}, this.value)">
+            <div class="row-actions-inline">
+              ${moveBtns}
+              <button class="icon-btn" onclick="delBeat(${i})">✕</button>
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+        return;
+      }
+
+      if (beat.kind === 'goto') {
+        const card = document.createElement('div');
+        card.className = 'goto-beat-card';
+        let targetSelectorHtml = '';
+        if (beat.gotoType === 'chapter') {
+          const targetCh = book.chapters[beat.targetChIdx];
+          const targetChLabels = targetCh ? getLabelsInChapter(targetCh) : [];
+          targetSelectorHtml = `
+            <select class="goto-select" onchange="updateGotoBeatField(${i}, 'targetChIdx', Number(this.value))">
+              ${book.chapters.map((tc, tIdx) => `<option value="${tIdx}" ${beat.targetChIdx === tIdx ? 'selected' : ''}>${tc.title || 'Ch ' + (tIdx + 1)}</option>`).join('')}
+            </select>
+            ${targetChLabels.length > 0 ? `
+              <select class="goto-select" style="max-width:125px;" onchange="updateGotoBeatField(${i}, 'targetLabel', this.value)">
+                <option value="" ${!beat.targetLabel ? 'selected' : ''}>(Start of Ch)</option>
+                ${targetChLabels.map(lbl => `<option value="${lbl}" ${slugifyLabel(beat.targetLabel) === lbl ? 'selected' : ''}>🏷️ ${lbl}</option>`).join('')}
+              </select>
+            ` : ''}
+          `;
+        } else {
+          targetSelectorHtml = `
+            <select class="goto-select" onchange="updateGotoBeatField(${i}, 'targetLabel', this.value)">
+              ${localLabels.length === 0
+                ? `<option value="">(Add a 🏷️ Label below first)</option>`
+                : localLabels.map(lbl => `<option value="${lbl}" ${slugifyLabel(beat.targetLabel) === lbl ? 'selected' : ''}>🏷️ ${lbl}</option>`).join('')
+              }
+            </select>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="goto-beat-top">
+            <span class="goto-badge">↪ JUMP</span>
+            <select class="goto-select" style="max-width:135px;" onchange="updateGotoBeatField(${i}, 'gotoType', this.value)">
+              <option value="label" ${beat.gotoType !== 'chapter' ? 'selected' : ''}>To 🏷️ Label</option>
+              <option value="chapter" ${beat.gotoType === 'chapter' ? 'selected' : ''}>To Chapter</option>
+            </select>
+            ${targetSelectorHtml}
+            <div class="row-actions-inline" style="margin-left:auto;">
+              ${moveBtns}
+              <button class="icon-btn" onclick="delBeat(${i})">✕</button>
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+        return;
+      }
+
+      if (beat.kind === 'choice') {
+        const card = document.createElement('div');
+        card.className = 'choice-beat-card';
+
+        const optionsHtml = (beat.options || []).map((opt, oIdx) => {
+          const letter = String.fromCharCode(65 + oIdx);
+          let routeDetailHtml = '';
+          if (opt.routeType === 'label') {
+            routeDetailHtml = `
+              <select class="option-route-select" onchange="updateChoiceOptionField(${i}, ${oIdx}, 'targetLabel', this.value)">
+                ${localLabels.length === 0
+                  ? `<option value="">(Add a 🏷️ Label below first)</option>`
+                  : localLabels.map(lbl => `<option value="${lbl}" ${slugifyLabel(opt.targetLabel) === lbl ? 'selected' : ''}>🏷️ ${lbl}</option>`).join('')
+                }
+              </select>
+            `;
+          } else if (opt.routeType === 'chapter') {
+            const targetCh = book.chapters[opt.targetChIdx];
+            const targetChLabels = targetCh ? getLabelsInChapter(targetCh) : [];
+            routeDetailHtml = `
+              <select class="option-route-select" onchange="updateChoiceOptionField(${i}, ${oIdx}, 'targetChIdx', Number(this.value))">
+                ${book.chapters.map((tc, tIdx) => `<option value="${tIdx}" ${opt.targetChIdx === tIdx ? 'selected' : ''}>${tc.title || 'Ch ' + (tIdx + 1)}</option>`).join('')}
+              </select>
+              ${targetChLabels.length > 0 ? `
+                <select class="option-route-select" style="max-width:125px;" onchange="updateChoiceOptionField(${i}, ${oIdx}, 'targetLabel', this.value)">
+                  <option value="" ${!opt.targetLabel ? 'selected' : ''}>(Start of Ch)</option>
+                  ${targetChLabels.map(lbl => `<option value="${lbl}" ${slugifyLabel(opt.targetLabel) === lbl ? 'selected' : ''}>🏷️ ${lbl}</option>`).join('')}
+                </select>
+              ` : ''}
+            `;
+          }
+
+          const effectsHtml = (opt.effects || []).map((eff, eIdx) => `
+            <div class="effect-row">
+              <input type="text" class="effect-var-input" list="known-vars-list"
+                value="${(eff.varName || '').replace(/"/g, '&quot;')}"
+                placeholder="Stat/Flag (e.g. Vance Trust, Ruthless)"
+                onchange="updateOptionEffect(${i}, ${oIdx}, ${eIdx}, 'varName', this.value)">
+              <select class="effect-op-select" onchange="updateOptionEffect(${i}, ${oIdx}, ${eIdx}, 'op', this.value)">
+                <option value="+" ${eff.op === '+' ? 'selected' : ''}>+</option>
+                <option value="-" ${eff.op === '-' ? 'selected' : ''}>-</option>
+                <option value="=" ${eff.op === '=' ? 'selected' : ''}>=</option>
+              </select>
+              <input type="number" class="effect-val-input" value="${eff.val ?? 1}"
+                oninput="updateOptionEffect(${i}, ${oIdx}, ${eIdx}, 'val', this.value)">
+              <button class="icon-btn" style="padding:2px 4px;" onclick="deleteOptionEffect(${i}, ${oIdx}, ${eIdx})">✕</button>
+            </div>
+          `).join('');
+
+          return `
+            <div class="option-box">
+              <div class="option-top">
+                <span class="option-letter">Opt ${letter}</span>
+                <input type="text" class="option-label-input"
+                  value="${(opt.label || '').replace(/"/g, '&quot;')}"
+                  placeholder="Player choice text..."
+                  oninput="updateChoiceOptionField(${i}, ${oIdx}, 'label', this.value)">
+                <button class="icon-btn" onclick="deleteChoiceOption(${i}, ${oIdx})">✕</button>
+              </div>
+              <div class="option-route-row">
+                <select class="option-route-select" onchange="updateChoiceOptionField(${i}, ${oIdx}, 'routeType', this.value)">
+                  <option value="continue" ${opt.routeType === 'continue' ? 'selected' : ''}>↳ Continue straight (Foldback)</option>
+                  <option value="label" ${opt.routeType === 'label' ? 'selected' : ''}>↳ Jump to 🏷️ Label (Same Ch)</option>
+                  <option value="chapter" ${opt.routeType === 'chapter' ? 'selected' : ''}>↳ Jump to Chapter</option>
+                </select>
+                ${routeDetailHtml}
+                <button class="mini-pill" style="font-size:11px; padding:3px 7px;" onclick="addOptionEffect(${i}, ${oIdx})">+ Stat</button>
+              </div>
+              <textarea class="option-reaction-input" rows="1"
+                placeholder="Immediate reaction / dialogue note for Opt ${letter} (optional)..."
+                oninput="updateChoiceOptionField(${i}, ${oIdx}, 'reaction', this.value); autoResize(this)">${opt.reaction || ''}</textarea>
+              ${effectsHtml}
+            </div>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="choice-beat-header">
+            <span class="label-badge" style="color:var(--branch-text); border-color:var(--branch-border);">🔀 CHOICE</span>
+            <input type="text" class="choice-beat-title"
+              value="${(beat.text || '').replace(/"/g, '&quot;')}"
+              placeholder="Decision prompt / context..."
+              onfocus="setActiveBeat(${i})" oninput="editBeat(${i}, this)">
+            <div class="row-actions-inline">
+              ${moveBtns}
+              <button class="icon-btn" onclick="delBeat(${i})">✕</button>
+            </div>
+          </div>
+          ${optionsHtml}
+          <button class="mini-pill" style="width:100%; text-align:center; padding:6px;" onclick="addChoiceOption(${i})">+ Add Option</button>
+        `;
+        list.appendChild(card);
+        card.querySelectorAll('.option-reaction-input').forEach(autoResize);
+        return;
+      }
+
+      // Default: Story Beat
       const row = document.createElement('div');
       row.className = 'beat-row' + (i === ch.activeBeat ? ' active' : '') + (beat.done ? ' done' : '');
       row.innerHTML = `
@@ -2157,8 +3092,13 @@
         <textarea class="beat-textarea" rows="1" id="beat-in-${i}" placeholder="Beat ${i+1} (write a sentence or a whole paragraph)..."
           onfocus="setActiveBeat(${i})" oninput="editBeat(${i}, this)">${beat.text}</textarea>
         <div class="beat-actions">
-          <button class="icon-btn" onclick="goWriteBeat(${i})">✍️ Go</button>
-          <button class="icon-btn" onclick="delBeat(${i})">✕</button>
+          <div class="row-actions-inline">
+            ${moveBtns}
+          </div>
+          <div class="row-actions-inline">
+            <button class="icon-btn" onclick="goWriteBeat(${i})">✍️ Go</button>
+            <button class="icon-btn" onclick="delBeat(${i})">✕</button>
+          </div>
         </div>
       `;
       list.appendChild(row);
@@ -2172,7 +3112,7 @@
 
   function addChapter() {
     const book = curBook();
-    book.chapters.push({ title: "Chapter " + (book.chapters.length + 1), activeBeat: 0, note: "", text: "", beats: [], choices: [] });
+    book.chapters.push({ title: "Chapter " + (book.chapters.length + 1), activeBeat: 0, note: "", text: "", beats: [] });
     book.chIdx = book.chapters.length - 1;
     resetDeleteButtons();
     persist(); render();
@@ -2200,7 +3140,7 @@
 
     resetDeleteButtons();
     if (book.chapters.length <= 1) {
-      book.chapters[0] = { title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [], choices: [] };
+      book.chapters[0] = { title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] };
       book.chIdx = 0;
       persist();
       render();
@@ -2221,20 +3161,6 @@
     updateChapterNavUI();
   }
 
-  function addBeat() {
-    const ch = curCh();
-    ch.beats.push({ text: "", done: false });
-    ch.activeBeat = ch.beats.length - 1;
-    persist();
-    render();
-    const newInput = document.getElementById('beat-in-' + ch.activeBeat);
-    if (newInput) newInput.focus();
-  }
-  function editBeat(i, el) {
-    curCh().beats[i].text = el.value;
-    autoResize(el);
-    persist();
-  }
   function setActiveBeat(i) { curCh().activeBeat = i; persist(); }
   function goWriteBeat(i) { curCh().activeBeat = i; persist(); switchTab('write'); }
   function toggleDone(i) { curCh().beats[i].done = !curCh().beats[i].done; persist(); render(); }
@@ -2249,7 +3175,7 @@
     const ch = curCh();
     if (ch.beats.length === 0) {
       switchTab('outline');
-      addBeat();
+      addBeat('story');
     } else {
       document.getElementById('thin-beat-bar').classList.toggle('expanded');
     }
@@ -2438,9 +3364,6 @@
     const varSummary = Object.keys(activeVars).length > 0
       ? Object.entries(activeVars).map(([k, v]) => `${k}=${v}`).join(', ')
       : "";
-    const choicesSummary = (ch.choices && ch.choices.length > 0)
-      ? ch.choices.map(c => c.label).filter(Boolean).join(' | ')
-      : "";
 
     const avoidNote = previousAiAngles.length
       ? `\nGive a COMPLETELY DIFFERENT direction from:\n- ${previousAiAngles.slice(-2).join('\n- ')}`
@@ -2457,7 +3380,6 @@
     const userPrompt = [
       loreSummary ? `Story Bible / Lore:\n${loreSummary}\n` : "",
       varSummary ? `Current Relationship/Personality Stats: ${varSummary}` : "",
-      choicesSummary ? `Upcoming Chapter Choices: ${choicesSummary}` : "",
       `Current Chapter: ${chapterLabel(book, book.chIdx)}`,
       `Active Beat: ${activeBeat}`,
       `Next Beat: ${nextBeat}`,
@@ -2608,7 +3530,7 @@
     const chunks = /\n\s*\n/.test(raw) ? raw.split(/\n\s*\n/) : raw.split(/\r?\n/);
     const lines = chunks.map(l => l.replace(/^(\[.\]\s*)?(Beat\s*\d+:\s*|[-*•]\s*)/i, '').trim()).filter(Boolean);
     const ch = curCh();
-    lines.forEach(line => ch.beats.push({ text: line, done: false }));
+    lines.forEach(line => ch.beats.push({ kind: 'story', text: line, done: false }));
     box.value = '';
     persist();
     showToast(`Added ${lines.length} beat${lines.length === 1 ? '' : 's'}!`);
@@ -2671,7 +3593,7 @@
             chIdx: p.chIdx || 0,
             chapters: p.chapters,
             loreGroups: [],
-            playState: { vars: {}, history: [] }
+            playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} }
           };
           normalizeBookData(b);
           lib.books.push(b);
