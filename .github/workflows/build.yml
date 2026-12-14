@@ -1,4 +1,4 @@
-name: Build Clean APK
+name: Build Signed APK
 
 on:
   push:
@@ -23,11 +23,24 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Generate Consistent Signing Key
+        run: |
+          keytool -genkeypair -v \
+            -keystore release.keystore \
+            -alias storyhelper \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass storyhelperpass \
+            -keypass storyhelperpass \
+            -dname "CN=StoryHelper, OU=Writing, O=Personal, L=Local, S=State, C=US" \
+            -startdate "2025/01/01 00:00:00"
+
+      - name: Build Signed Release APK
+        run: gradle assembleRelease --no-daemon
 
       - name: Upload Clean APK
         uses: actions/upload-artifact@v4
         with:
-          name: StoryHelper-Clean-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: StoryHelper-Signed-APK
+          path: app/build/outputs/apk/release/app-release.apk
