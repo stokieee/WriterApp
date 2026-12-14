@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Story Helper</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --card: #ffffff;
+    --bar-bg: #f3f2ee;
+    --text: #222222;
+    --muted: #7a7a7a;
+    --accent: #2563eb;
+    --accent-soft: #f4f8ff;
+    --accent-border: #cfe0fc;
+    --accent-text: #1e40af;
+    --note-bg: #fef9c3;
+    --note-text: #713f12;
+    --danger-bg: #fffafa;
+    --danger-border: #fecaca;
+    --border: #eae8e3;
+    --branch-bg: #f5f3ff;
+    --branch-border: #ddd6fe;
+    --branch-text: #5b21b6;
+    --label-bg: #ecfdf5;
+    --label-border: #a7f3d0;
+    --label-text: #065f46;
+    --goto-bg: #fff7ed;
+    --goto-border: #fed7aa;
+    --goto-text: #9a3412;
+  }
+
+  body.dark {
+    --bg: #141416;
+    --card: #1e1e22;
+    --bar-bg: #19191d;
+    --text: #ececef;
+    --muted: #9898a0;
+    --accent: #3b82f6;
+    --accent-soft: #1b2434;
+    --accent-border: #2a3b58;
+    --accent-text: #93c5fd;
+    --note-bg: #2e2611;
+    --note-text: #fde68a;
+    --danger-bg: #261717;
+    --danger-border: #5c2323;
+    --border: #2c2c32;
+    --branch-bg: #211b33;
+    --branch-border: #3b2d63;
+    --branch-text: #c4b5fd;
+    --label-bg: #122922;
+    --label-border: #1e4d3f;
+    --label-text: #6ee7b7;
+    --goto-bg: #2b1a10;
+    --goto-border: #5c341d;
+    --goto-text: #fdba74;
+  }
+
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  /* Minimal Top Bar */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; background: var(--card); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; gap: 6px;
+  }
+  .tabs { display: flex; gap: 10px; align-items: center; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tab-btn {
+    border: none; background: none; padding: 6px 2px; font-size: 13px;
+    font-weight: 600; color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  .ch-badge-top {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    background: var(--bg); padding: 4px 8px; border-radius: 12px;
+    border: 1px solid var(--border); max-width: 95px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
+  }
+
+  /* Screens */
+  .screen { display: none; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px; }
+  .screen.active { display: block; }
+
+  /* BOOKSHELF HOME SCREEN */
+  .shelf-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; gap: 8px;
+  }
+  .shelf-title { font-size: 22px; font-weight: 800; margin: 0; }
+  .new-book-btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .filter-strip {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  .filter-pill {
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    padding: 5px 12px; border-radius: 16px; font-size: 12px; font-weight: 600;
+    white-space: nowrap; cursor: pointer;
+  }
+  .filter-pill.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+
+  .book-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 14px 14px 16px; margin-bottom: 12px;
+    border-left: 6px solid var(--accent); cursor: pointer;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  }
+  .book-card.current-book { box-shadow: 0 0 0 1px var(--accent); }
+  .book-info { flex: 1; min-width: 0; }
+  .book-tag-pill {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 6px; background: var(--bar-bg);
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .book-name {
+    font-size: 17px; font-weight: 700; color: var(--text); margin: 0 0 4px;
+    word-wrap: break-word;
+  }
+  .book-meta { font-size: 12px; color: var(--muted); }
+  .book-edit-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; flex-shrink: 0;
+  }
+
+  .color-row { display: flex; gap: 10px; margin: 8px 0 14px; }
+  .color-swatch {
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .color-swatch.selected { border-color: var(--text); transform: scale(1.1); }
+
+  /* GROUPED & COLLAPSIBLE STORY BIBLE / LORE SCREEN */
+  .lore-search {
+    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; background: var(--card); color: var(--text);
+    margin-bottom: 10px;
+  }
+  .lore-search:focus { outline: none; border-color: var(--accent); }
+
+  .lore-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+
+  .lore-group {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .lore-group-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 12px; background: var(--bar-bg); cursor: pointer;
+    user-select: none;
+  }
+  .lore-caret {
+    font-size: 12px; color: var(--muted); width: 16px; text-align: center;
+    flex-shrink: 0;
+  }
+  .lore-group-title-input {
+    flex: 1; min-width: 0; border: none; background: transparent;
+    font-size: 15.5px; font-weight: 800; color: var(--text); padding: 2px 4px;
+  }
+  .lore-group-title-input:focus { outline: none; border-bottom: 1px solid var(--accent); }
+  .lore-group-count {
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+    background: var(--card); padding: 2px 8px; border-radius: 10px;
+    border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .order-btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 6px; padding: 3px 7px; font-size: 12px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .order-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .lore-group-body {
+    padding: 10px 12px 12px; border-top: 1px solid var(--border);
+  }
+  .lore-group.collapsed .lore-group-body { display: none; }
+
+  .lore-item-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 11px; margin-bottom: 10px;
+  }
+  .lore-item-top {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+  }
+  .lore-item-card.item-collapsed .lore-item-top { margin-bottom: 0; }
+  .lore-item-card.item-collapsed .lore-item-body { display: none; }
+  .item-toggle-btn {
+    border: none; background: none; color: var(--muted); font-size: 12px;
+    padding: 2px 4px; cursor: pointer; flex-shrink: 0;
+  }
+  .lore-type-select {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 7px; padding: 3px 6px; font-size: 11.5px; font-weight: 700;
+    flex-shrink: 0; max-width: 112px;
+  }
+  .lore-name-input {
+    flex: 1; min-width: 0; border: none; background: transparent;
+    font-size: 15px; font-weight: 700; color: var(--text); padding: 2px 4px;
+  }
+  .lore-name-input:focus { outline: none; border-bottom: 1px solid var(--accent); }
+  .lore-details-textarea {
+    width: 100%; border: 1px solid transparent; border-radius: 8px;
+    background: var(--card); font-size: 14.5px;
+    line-height: 1.55; color: var(--text); padding: 8px 10px; resize: vertical;
+    overflow-y: auto; min-height: 76px; max-height: 320px; word-wrap: break-word;
+  }
+  .lore-details-textarea:focus { outline: none; border-color: var(--accent); }
+
+  .lore-item-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border);
+    gap: 6px; flex-wrap: wrap;
+  }
+  .footer-meta-group { display: flex; align-items: center; gap: 5px; }
+  .add-sub-btn {
+    width: 100%; padding: 9px; border: 1px dashed var(--border); background: none;
+    border-radius: 8px; color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; margin-top: 2px;
+  }
+
+  .lore-modal-textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--bg); color: var(--text); font-size: 15.5px;
+    line-height: 1.65; padding: 12px; min-height: 220px; max-height: 52dvh;
+    resize: vertical; overflow-y: auto;
+  }
+  .lore-modal-textarea:focus { outline: none; border-color: var(--accent); }
+
+  /* TWINE ROUND-TRIP HUB */
+  .twine-pipeline-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin-bottom: 14px;
+  }
+  .twine-step-badge {
+    display: inline-block; font-size: 11px; font-weight: 800;
+    color: var(--branch-text); background: var(--branch-bg);
+    border: 1px solid var(--branch-border); border-radius: 6px;
+    padding: 2px 8px; margin-bottom: 6px;
+  }
+  .twine-card-title { font-size: 16px; font-weight: 800; margin: 0 0 6px; color: var(--text); }
+  .twine-flow-banner {
+    background: var(--branch-bg); border: 1px solid var(--branch-border);
+    color: var(--branch-text); border-radius: 12px; padding: 10px 12px;
+    font-size: 12.5px; font-weight: 700; margin-bottom: 14px; line-height: 1.45;
+  }
+
+  /* NON-LINEAR MINDMAP OVERVIEW SCREEN */
+  .map-top-controls {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .map-badges-row {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .map-flag-pill {
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+  }
+  .map-flag-pill.hub { background: var(--branch-bg); border-color: var(--branch-border); color: var(--branch-text); }
+  .map-flag-pill.merge { background: var(--label-bg); border-color: var(--label-border); color: var(--label-text); }
+  .map-flag-pill.loop { background: var(--goto-bg); border-color: var(--goto-border); color: var(--goto-text); }
+  .map-flag-pill.dead { background: var(--danger-bg); border-color: var(--danger-border); color: #ef4444; }
+
+  .mindmap-stage {
+    position: relative; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px 10px; overflow-x: auto;
+  }
+  .mindmap-grid {
+    position: relative; display: grid; grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 14px; align-items: center; min-width: 320px; z-index: 2;
+  }
+  .mindmap-col {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .mindmap-col-title {
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    color: var(--muted); text-align: center; margin-bottom: 2px;
+  }
+  .map-node-card {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 9px 10px; font-size: 12.5px; cursor: pointer; text-align: left;
+    color: var(--text); transition: transform 0.12s, border-color 0.12s;
+  }
+  .map-node-card:active { transform: scale(0.98); }
+  .map-node-card.center-node {
+    background: var(--accent-soft); border-color: var(--accent); border-width: 2px;
+    padding: 12px; cursor: default;
+  }
+  .map-node-card.edge-choice { border-color: var(--branch-border); background: var(--branch-bg); }
+  .map-node-card.edge-jump { border-color: var(--goto-border); background: var(--goto-bg); }
+  .map-node-title { font-weight: 800; font-size: 13px; display: block; word-break: break-word; }
+  .map-node-sub {
+    font-size: 10.5px; color: var(--muted); display: block; margin-top: 3px;
+    line-height: 1.35;
+  }
+  .map-svg-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+  }
+
+  /* Chapter & Passage Pagination Bar (50 per page) */
+  .ch-nav-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px; background: var(--card);
+    padding: 8px; border-radius: 12px; border: 1px solid var(--border);
+  }
+  .nav-step-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .nav-step-btn:disabled { opacity: 0.35; cursor: default; }
+  .nav-counter { font-size: 12.5px; font-weight: 700; color: var(--muted); text-align: center; flex: 1; }
+  .passage-page-strip {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; margin-bottom: 10px; padding: 6px 10px;
+    background: var(--bar-bg); border-radius: 10px; border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .passage-jump-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+  .passage-search-in {
+    flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-size: 13px; background: var(--card); color: var(--text);
+  }
+  .passage-results-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 12px; max-height: 190px; overflow-y: auto; display: none;
+  }
+  .passage-results-box.open { display: block; }
+  .passage-hit-row {
+    padding: 8px 11px; border-bottom: 1px solid var(--border); font-size: 13px;
+    cursor: pointer; display: flex; justify-content: space-between; gap: 8px;
+  }
+  .passage-hit-row:last-child { border-bottom: none; }
+
+  /* Clean Outline Screen */
+  .outline-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .clean-input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 19px; font-weight: 700; color: var(--text); padding: 4px 0; }
+  .clean-input:focus { outline: none; }
+
+  /* TIMELINE BEAT CARDS */
+  .beat-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 10px;
+  }
+  .beat-row.active { border-color: var(--accent); background: var(--accent-soft); }
+  .beat-dot {
+    width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted);
+    background: none; flex-shrink: 0; cursor: pointer; padding: 0; margin-top: 3px;
+  }
+  .beat-row.done .beat-dot { background: #16a34a; border-color: #16a34a; }
+  .beat-row.active .beat-dot { border-color: var(--accent); }
+
+  .beat-textarea {
+    flex: 1; width: 100%; border: none; background: transparent; font-size: 15px;
+    line-height: 1.5; color: var(--text); padding: 0; resize: vertical;
+    overflow-y: auto; min-height: 28px; max-height: 260px; word-wrap: break-word;
+  }
+  .beat-textarea:focus { outline: none; }
+  .beat-row.done .beat-textarea { text-decoration: line-through; color: var(--muted); }
+
+  .label-beat-card { background: var(--label-bg); border: 1.5px dashed var(--label-border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .label-beat-top { display: flex; align-items: center; gap: 8px; }
+  .label-badge { font-size: 11px; font-weight: 800; color: var(--label-text); background: var(--card); border: 1px solid var(--label-border); padding: 3px 7px; border-radius: 6px; flex-shrink: 0; }
+  .label-name-input { flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--label-border); background: transparent; font-size: 14.5px; font-weight: 800; color: var(--label-text); padding: 2px 4px; }
+  .label-name-input:focus { outline: none; border-bottom-color: var(--accent); }
+
+  .goto-beat-card { background: var(--goto-bg); border: 1.5px solid var(--goto-border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .goto-beat-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .goto-badge { font-size: 11px; font-weight: 800; color: var(--goto-text); background: var(--card); border: 1px solid var(--goto-border); padding: 3px 7px; border-radius: 6px; flex-shrink: 0; }
+  .goto-select { flex: 1; min-width: 125px; border: 1px solid var(--goto-border); background: var(--card); color: var(--text); border-radius: 7px; padding: 4px 7px; font-size: 12px; font-weight: 700; }
+
+  .choice-beat-card { background: var(--branch-bg); border: 1.5px solid var(--branch-border); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  .choice-beat-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .choice-beat-title { flex: 1; min-width: 0; border: none; border-bottom: 1px dashed var(--branch-border); background: transparent; font-size: 13.5px; font-weight: 700; color: var(--branch-text); padding: 2px 4px; }
+  .choice-beat-title:focus { outline: none; }
+
+  .option-box { background: var(--card); border: 1px solid var(--branch-border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .option-top { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .option-letter { font-size: 11px; font-weight: 800; color: var(--branch-text); background: var(--branch-bg); padding: 2px 7px; border-radius: 5px; flex-shrink: 0; }
+  .option-label-input { flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--border); background: transparent; font-size: 14.5px; font-weight: 700; color: var(--text); padding: 2px 4px; }
+  .option-label-input:focus { outline: none; border-bottom-color: var(--accent); }
+  .option-route-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .option-route-select { flex: 1; min-width: 150px; border: 1px solid var(--branch-border); background: var(--bg); color: var(--text); border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 600; }
+  .option-reaction-input { width: 100%; border: none; background: var(--bg); border-radius: 7px; padding: 6px 8px; font-size: 12.5px; color: var(--text); resize: vertical; overflow-y: auto; min-height: 36px; margin-top: 4px; }
+  .option-reaction-input:focus { outline: 1px solid var(--branch-border); }
+
+  .effect-row { display: flex; align-items: center; gap: 5px; margin-top: 6px; }
+  .effect-var-input { flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 6px; padding: 4px 7px; font-size: 12px; }
+  .effect-op-select { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 6px; padding: 4px 5px; font-size: 12px; font-weight: 700; }
+  .effect-val-input { width: 48px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 6px; padding: 4px 6px; font-size: 12px; text-align: center; }
+
+  .beat-actions { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+  .row-actions-inline { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .icon-btn { border: none; background: none; color: var(--muted); font-size: 13px; padding: 4px 6px; cursor: pointer; text-align: right; }
+
+  .add-timeline-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+  .add-beat-btn { padding: 11px 8px; border: 1px dashed var(--border); background: none; border-radius: 10px; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+  .add-beat-btn.choice-add { border-color: var(--branch-border); color: var(--branch-text); background: var(--branch-bg); }
+  .add-beat-btn.label-add { border-color: var(--label-border); color: var(--label-text); background: var(--label-bg); }
+  .add-beat-btn.goto-add { border-color: var(--goto-border); color: var(--goto-text); background: var(--goto-bg); }
+
+  /* Clean Write Screen */
+  #screen-write { display: none; flex-direction: column; padding: 0; overflow: hidden; }
+  #screen-write.active { display: flex; }
+
+  .thin-beat-bar { display: flex; align-items: flex-start; justify-content: space-between; padding: 8px 14px; background: var(--bar-bg); border-bottom: 1px solid var(--border); font-size: 12.5px; line-height: 1.4; color: var(--text); gap: 8px; flex-shrink: 0; cursor: pointer; max-height: 36dvh; overflow-y: auto; }
+  .thin-beat-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; font-weight: 500; }
+  .thin-beat-bar.expanded .thin-beat-text { white-space: pre-wrap; overflow: visible; text-overflow: clip; }
+  .bar-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .mini-pill { border: 1px solid var(--border); background: var(--card); border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 600; color: var(--text); cursor: pointer; flex-shrink: 0; }
+  .mini-pill:disabled { opacity: 0.35; }
+  .mini-pill.active-mode { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .note-strip { display: none; padding: 7px 14px; background: var(--note-bg); font-size: 12.5px; color: var(--note-text); justify-content: space-between; align-items: center; flex-shrink: 0; }
+  .note-strip.show { display: flex; }
+
+  .editor { flex: 1; width: 100%; border: none; padding: 18px 16px; font-size: 17.5px; line-height: 1.7; resize: none; background: var(--bg); color: var(--text); }
+  .editor:focus { outline: none; }
+
+  /* LIVE PLAYTEST READER VIEW */
+  .playtest-view { display: none; flex: 1; flex-direction: column; overflow-y: auto; padding: 16px 18px 28px; background: var(--bg); }
+  .playtest-view.active { display: flex; }
+  .playtest-stats-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 9px 12px; background: var(--branch-bg); border: 1px solid var(--branch-border); border-radius: 10px; margin-bottom: 14px; }
+  .stat-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border: 1px solid var(--branch-border); border-radius: 8px; padding: 3px 8px; font-size: 12px; font-weight: 700; color: var(--text); }
+  .playtest-prose { font-size: 17.5px; line-height: 1.75; color: var(--text); white-space: pre-wrap; margin-bottom: 18px; }
+  .playtest-choices { display: flex; flex-direction: column; gap: 9px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
+  .playtest-choice-btn { width: 100%; text-align: left; padding: 13px 14px; background: var(--card); border: 1.5px solid var(--branch-border); border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; }
+
+  .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--bg); border-top: 1px solid var(--border); gap: 4px; flex-shrink: 0; overflow-x: auto; }
+  .bottom-ch-nav { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .bottom-right-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .word-count { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .nudge-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 6px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); white-space: nowrap; }
+  .nudge-btn.play-active { background: var(--branch-text); color: #fff; border-color: var(--branch-text); }
+
+  /* Save / Copy / Paste / AI Key Screen */
+  .section-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 18px 0 8px; display: block; }
+  .section-label:first-child { margin-top: 0; }
+  .sheet-actions { display: flex; flex-direction: column; gap: 8px; }
+  .row-2 { display: flex; gap: 8px; }
+  .full-btn { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; text-align: left; }
+  .full-btn.center { text-align: center; }
+  .full-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); text-align: center; }
+  .full-btn.twine { background: var(--branch-bg); color: var(--branch-text); border-color: var(--branch-border); text-align: center; }
+  .full-btn.danger { color: #ef4444; border-color: var(--danger-border); background: var(--danger-bg); text-align: center; }
+  .full-btn.danger.confirming { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+  .paste-box, .key-input { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font-size: 14px; background: var(--card); color: var(--text); }
+  .paste-box { resize: vertical; }
+  .paste-box:focus, .key-input:focus { outline: none; border-color: var(--accent); }
+  .hint-text { font-size: 12px; color: var(--muted); margin: 4px 0 0; line-height: 1.4; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100; border: 1px solid rgba(255,255,255,0.12); }
+  .toast.show { opacity: 1; }
+
+  .backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50; align-items: flex-end; }
+  .backdrop.open { display: flex; }
+  .sheet { background: var(--card); width: 100%; border-radius: 18px 18px 0 0; padding: 20px; max-height: 88dvh; overflow-y: auto; animation: up 0.18s ease-out; }
+  @keyframes up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .context-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent); letter-spacing: 0.4px; margin-bottom: 4px; display: block; }
+  .analysis-card { background: var(--bg); padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; margin: 10px 0; color: var(--text); border-left: 3px solid var(--accent); white-space: pre-line; }
+  .continuation-card { background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .continuation-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent-text); display: block; margin-bottom: 6px; }
+  .continuation-text { font-size: 15px; line-height: 1.55; color: var(--text); margin: 0 0 10px; white-space: pre-line; }
+  .dump-area { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 15px; margin-top: 8px; display: none; background: var(--bg); color: var(--text); }
+  .dump-area.show { display: block; }
+
+  .peek-lore-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
+  .peek-lore-head { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .peek-lore-body { font-size: 13px; color: var(--muted); white-space: pre-wrap; line-height: 1.45; }
+</style>
+</head>
+<body>
+
+  <!-- Minimal Top Bar -->
+  <div class="topbar">
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-shelf" onclick="switchTab('shelf')">📚 Books</button>
+      <button class="tab-btn" id="tab-write" onclick="switchTab('write')">Write</button>
+      <button class="tab-btn" id="tab-outline" onclick="switchTab('outline')">Outline</button>
+      <button class="tab-btn" id="tab-lore" onclick="switchTab('lore')">📖 Lore</button>
+      <button class="tab-btn" id="tab-twine" onclick="switchTab('twine')">🕷️ Twine</button>
+      <button class="tab-btn" id="tab-map" onclick="switchTab('map')">🗺️ Map</button>
+      <button class="tab-btn" id="tab-backup" onclick="switchTab('backup')">Save</button>
+    </div>
+    <span class="ch-badge-top" id="top-ch-label">Book 1</span>
+  </div>
+
+  <!-- SCREEN 0: BOOKSHELF HOME SCREEN -->
+  <div class="screen active" id="screen-shelf">
+    <div class="shelf-header">
+      <h1 class="shelf-title">Bookshelf</h1>
+      <button class="new-book-btn" onclick="openBookModal(-1)">+ New Book</button>
+    </div>
+
+    <div class="filter-strip" id="shelf-filters"></div>
+    <div id="books-list"></div>
+  </div>
+
+  <!-- SCREEN 1: CALM WRITING PAGE + LIVE PLAYTEST READER -->
+  <div class="screen" id="screen-write">
+    <div class="thin-beat-bar" id="thin-beat-bar" onclick="handleBarClick()">
+      <span class="thin-beat-text" id="bar-beat-text">No beats yet — tap to add one</span>
+      <div class="bar-btns" id="bar-btns" style="display:none;">
+        <button class="mini-pill" id="raw-macro-toggle-btn" onclick="event.stopPropagation(); toggleRawMacroMode()">Code: Off</button>
+        <button class="mini-pill" onclick="event.stopPropagation(); nextBeat()">Next →</button>
+      </div>
+    </div>
+
+    <div class="note-strip" id="note-strip">
+      <span id="note-text"></span>
+      <button class="icon-btn" onclick="clearNote()">✕</button>
+    </div>
+
+    <textarea class="editor" id="editor" placeholder="Just write..." oninput="saveText()"></textarea>
+
+    <div class="playtest-view" id="playtest-view">
+      <div class="playtest-stats-bar" id="playtest-stats-bar"></div>
+      <div class="playtest-prose" id="playtest-prose"></div>
+      <div class="playtest-choices" id="playtest-choices"></div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="bottom-ch-nav">
+        <button class="mini-pill" id="write-prev-ch" onclick="stepChapter(-1)">←</button>
+        <button class="mini-pill" id="write-next-ch" onclick="stepChapter(1)">→</button>
+        <span class="word-count" id="word-count">0w</span>
+      </div>
+      <div class="bottom-right-btns">
+        <button class="nudge-btn" id="insert-choice-btn" onclick="insertChoiceTemplate()">🔀 +Choice</button>
+        <button class="nudge-btn" id="insert-label-btn" onclick="insertLabelTemplate()">🏷️ +Label</button>
+        <button class="nudge-btn" id="insert-goto-btn" onclick="insertGotoTemplate()">↪ +Jump</button>
+        <button class="nudge-btn" id="insert-if-btn" onclick="openConditionModal()">+If</button>
+        <button class="nudge-btn" id="playtest-toggle-btn" onclick="togglePlaytest()">▶ Play</button>
+        <button class="nudge-btn" onclick="openLorePeek()">📖</button>
+        <button class="nudge-btn" onclick="openHelper()">💡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: PAGINATED PASSAGE / CHAPTER TIMELINE OUTLINE (50 PER PAGE) -->
+  <div class="screen" id="screen-outline">
+    <div class="ch-nav-bar">
+      <button class="nav-step-btn" id="out-prev-ch" onclick="stepChapter(-1)">← Prev</button>
+      <span class="nav-counter" id="out-ch-counter">Passage 1 of 1</span>
+      <button class="nav-step-btn" id="out-next-ch" onclick="stepChapter(1)">Next →</button>
+    </div>
+
+    <div class="passage-page-strip" id="passage-page-strip">
+      <button class="mini-pill" id="page-prev-btn" onclick="stepPassagePage(-1)">« 50 Prev</button>
+      <span id="passage-page-label" style="font-weight:700; color:var(--muted);">Page 1 / 1</span>
+      <button class="mini-pill" id="page-next-btn" onclick="stepPassagePage(1)">50 Next »</button>
+    </div>
+
+    <div class="passage-jump-bar">
+      <input type="text" class="passage-search-in" id="passage-search-input" placeholder="Search passages by title..." oninput="renderPassageSearch()">
+      <button class="mini-pill" onclick="togglePassageSearch()">Find</button>
+    </div>
+    <div class="passage-results-box" id="passage-results-box"></div>
+
+    <div class="outline-title-row">
+      <input type="text" class="clean-input" id="ch-title" placeholder="Passage / Chapter Title..." oninput="renameChapter(this.value)">
+      <button class="nudge-btn" onclick="openLorePeek()">📖 Lore</button>
+    </div>
+
+    <div id="beat-list"></div>
+
+    <div class="add-timeline-bar">
+      <button class="add-beat-btn" onclick="addBeat('story')">+ Beat</button>
+      <button class="add-beat-btn choice-add" onclick="addBeat('choice')">+ 🔀 Choice</button>
+      <button class="add-beat-btn label-add" onclick="addBeat('label')">+ 🏷️ Label</button>
+      <button class="add-beat-btn goto-add" onclick="addBeat('goto')">+ ↪ Jump</button>
+    </div>
+
+    <button class="full-btn center" style="margin-top:14px; border-color:var(--accent-border); color:var(--accent-text); background:var(--accent-soft);" onclick="sendOutlineToWrite()">📋 Send Structure to Write Page</button>
+
+    <div class="row-2" style="margin-top:14px;">
+      <button class="full-btn center" onclick="addChapter()">+ New Passage</button>
+      <button class="full-btn danger" id="del-ch-outline-btn" onclick="handleDeleteChapter('del-ch-outline-btn')">Delete Passage</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: GROUPED & COLLAPSIBLE STORY BIBLE / LORE + STATS/FLAGS -->
+  <div class="screen" id="screen-lore">
+    <div class="shelf-header" style="margin-bottom:10px;">
+      <h2 style="font-size:19px; font-weight:800; margin:0;" id="lore-book-heading">Story Bible</h2>
+      <div style="display:flex; gap:6px;">
+        <button class="mini-pill" style="background:var(--branch-bg); color:var(--branch-text); border-color:var(--branch-border);" onclick="addQuickStatEntry()">+ 📊 Stat/Flag</button>
+        <button class="new-book-btn" onclick="addLoreGroup()">+ Group</button>
+      </div>
+    </div>
+
+    <input type="text" class="lore-search" id="lore-search-input" placeholder="Search families, towns, characters, stats, flags..." oninput="renderLoreTab()">
+
+    <div class="lore-toolbar">
+      <span class="hint-text" style="margin:0;">Tap group or card arrow to furl / unfurl</span>
+      <button class="mini-pill" id="toggle-all-lore-btn" onclick="toggleAllLoreGroups()">Furl All</button>
+    </div>
+
+    <div id="lore-list"></div>
+  </div>
+
+  <!-- SCREEN 4: TWINE SUGARCUBE ROUND-TRIP STUDIO -->
+  <div class="screen" id="screen-twine">
+    <div class="twine-flow-banner">
+      🕷️ SugarCube Round-Trip Pipeline:<br>
+      Twine HTML → .twee (Tweego) → Book → Edit → .twee → Twine HTML
+    </div>
+
+    <div class="twine-pipeline-card">
+      <span class="twine-step-badge">STEP 1 & 2 • IMPORT TO BOOK</span>
+      <h3 class="twine-card-title">Load Twine HTML or .twee File into Story Helper</h3>
+      <p class="hint-text" style="margin-bottom:10px;">Scans passages for stats/flags into Lore, cleans raw SugarCube macros in the Writer by default, and paginates large projects (50 per page).</p>
+      <div class="row-2">
+        <button class="full-btn twine" onclick="document.getElementById('twine-html-in').click()">🌐 Import Twine (.html)</button>
+        <button class="full-btn twine" onclick="document.getElementById('twee-file-in').click()">📄 Import Tweego (.twee)</button>
+      </div>
+      <input type="file" id="twine-html-in" accept=".html,.htm" style="display:none" onchange="importTwineHtmlFile(event)">
+      <input type="file" id="twee-file-in" accept=".twee,.txt" style="display:none" onchange="importTweeFile(event)">
+      <p class="hint-text" id="twine-import-status" style="margin-top:8px;">Ready to import a SugarCube HTML export or .twee source file.</p>
+    </div>
+
+    <div class="twine-pipeline-card">
+      <span class="twine-step-badge">STEP 3 • EXPORT BACK TO .TWEE (TWEEGO)</span>
+      <h3 class="twine-card-title">Save or Copy Updated .twee Source</h3>
+      <p class="hint-text" style="margin-bottom:10px;">Preserves untouched passages verbatim while compiling edited chapters, choices, labels, jumps, and 📊 Stat / Flag entries to SugarCube 2.</p>
+      <div class="row-2">
+        <button class="full-btn primary" onclick="exportSugarCubeTwee()">💾 Save (.twee) to Folder</button>
+        <button class="full-btn center" onclick="copySugarCubeTwee()">📋 Copy (.twee)</button>
+      </div>
+    </div>
+
+    <div class="twine-pipeline-card">
+      <span class="twine-step-badge">STEP 4 • EXPORT BACK TO TWINE HTML</span>
+      <h3 class="twine-card-title">Generate Playable SugarCube Twine (.html)</h3>
+      <p class="hint-text" style="margin-bottom:10px;">Builds a SugarCube HTML bundle with all updated passages and stats saved directly into your Story Helper book folder.</p>
+      <div class="row-2">
+        <button class="full-btn primary" onclick="exportPlayableTwineHtml()">🌐 Save Twine (.html)</button>
+        <button class="full-btn center" onclick="copyPlayableTwineHtml()">📋 Copy (.html)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 5: NON-LINEAR MINDMAP & BRANCH OVERVIEW -->
+  <div class="screen" id="screen-map">
+    <div class="map-top-controls">
+      <button class="mini-pill" id="map-prev-btn" onclick="stepMapFocus(-1)">← Prev Passage</button>
+      <strong style="font-size:14px;" id="map-focus-counter">Passage 1 of 1</strong>
+      <button class="mini-pill" id="map-next-btn" onclick="stepMapFocus(1)">Next Passage →</button>
+    </div>
+
+    <div class="map-badges-row" id="map-badges-row"></div>
+
+    <div class="mindmap-stage" id="mindmap-stage">
+      <svg class="mindmap-svg-layer" id="mindmap-svg"></svg>
+      <div class="mindmap-grid" id="mindmap-grid"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 6: APPEARANCE / AI KEY / COPY / PASTE / BACKUP -->
+  <div class="screen" id="screen-backup">
+    <span class="section-label">Folder Storage (Story Helper/)</span>
+    <div class="sheet-actions">
+      <button class="full-btn primary" onclick="syncAllToFolders(false)">📁 Sync Active Book to "Story Helper" Folder</button>
+      <p class="hint-text" id="folder-sync-status">Saves into /storage/emulated/0/Story Helper/ without blocking while you type.</p>
+    </div>
+
+    <span class="section-label">Appearance</span>
+    <div class="sheet-actions">
+      <button class="full-btn center" id="theme-toggle-btn" onclick="toggleDarkMode()">🌙 Switch to Dark Mode</button>
+    </div>
+
+    <span class="section-label">Free AI Connection ($0 Free Tier)</span>
+    <div class="sheet-actions">
+      <input type="text" class="key-input" id="api-key-input" placeholder="Paste Groq (gsk_...) or OpenRouter (sk-or-...) key" oninput="saveApiKey(this.value)">
+      <button class="full-btn center" id="test-key-btn" onclick="testAiConnection()">⚡ Test AI Connection</button>
+      <p class="hint-text" id="ai-status-text">Paste a Groq (gsk_...) or OpenRouter (sk-or-...) key, then tap Test AI Connection.</p>
+    </div>
+
+    <span class="section-label">Copy Current Passage / Book to Clipboard</span>
+    <div class="sheet-actions">
+      <div class="row-2">
+        <button class="full-btn center" onclick="copyStory()">📋 Copy Story</button>
+        <button class="full-btn center" onclick="copyOutline()">📋 Copy Outline</button>
+      </div>
+      <button class="full-btn center" onclick="copyLore()">📋 Copy Story Bible / Lore</button>
+    </div>
+
+    <span class="section-label">Paste to Import (Into Current Passage)</span>
+    <div class="sheet-actions">
+      <textarea class="paste-box" id="paste-import-box" rows="3" placeholder="Paste beats (separate multi-line beats with a blank line) or story text here..."></textarea>
+      <div class="row-2">
+        <button class="full-btn center" onclick="importPastedBeats()">+ Add as Beats</button>
+        <button class="full-btn center" onclick="importPastedStory()">+ Add to Story</button>
+      </div>
+    </div>
+
+    <span class="section-label">Save Files to Folder / Load Backup</span>
+    <div class="sheet-actions">
+      <div class="row-2">
+        <button class="full-btn center" onclick="exportTxt()">📥 Book (.txt)</button>
+        <button class="full-btn center" onclick="exportOutlineTxt()">📥 Outline (.txt)</button>
+      </div>
+      <div class="row-2">
+        <button class="full-btn center" onclick="exportJson()">💾 Full Library Backup</button>
+        <button class="full-btn center" onclick="document.getElementById('file-in').click()">📂 Load Backup</button>
+      </div>
+      <input type="file" id="file-in" accept=".json" style="display:none" onchange="importJson(event)">
+      <button class="full-btn danger" id="del-ch-save-btn" style="margin-top:16px;" onclick="handleDeleteChapter('del-ch-save-btn')">Delete Current Passage</button>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div class="toast" id="toast"></div>
+
+  <!-- EXPANDED LORE CARD EDITOR MODAL -->
+  <div class="backdrop" id="lore-expand-backdrop" onclick="closeLoreExpandModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+        <strong style="font-size:16px;" id="lore-expand-title">Edit Lore Entry</strong>
+        <button class="mini-pill" onclick="closeLoreExpandModal()">✓ Done</button>
+      </div>
+      <textarea class="lore-modal-textarea" id="lore-expand-textarea" placeholder="Write multi-paragraph character biography, place history, or stat notes..." oninput="syncExpandedLoreText(this.value)"></textarea>
+    </div>
+  </div>
+
+  <!-- INSERT CONDITIONAL [IF / ELSE] DIALOGUE MODAL -->
+  <div class="backdrop" id="cond-backdrop" onclick="closeConditionModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:16px;">🔀 Insert Conditional Scene / Dialogue</strong>
+        <button class="mini-pill" onclick="closeConditionModal()">✕</button>
+      </div>
+      <span class="section-label">Stat / Relationship / Flag Name</span>
+      <input type="text" class="key-input" id="cond-var-input" list="known-vars-list" placeholder="e.g. trust, ruthless, has_key">
+      <datalist id="known-vars-list"></datalist>
+      <div class="row-2" style="margin-top:10px;">
+        <div style="flex:1;">
+          <span class="section-label" style="margin-top:0;">Condition</span>
+          <select class="key-input" id="cond-op-select">
+            <option value=">=">&gt;= (At least)</option>
+            <option value="==">== (Equals)</option>
+            <option value="<=">&lt;= (At most)</option>
+            <option value=">">&gt; (Greater than)</option>
+            <option value="<">&lt; (Less than)</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <span class="section-label" style="margin-top:0;">Value</span>
+          <input type="number" class="key-input" id="cond-val-input" value="1">
+        </div>
+      </div>
+      <span class="section-label">If True (Scene / Dialogue Variant A)</span>
+      <textarea class="paste-box" id="cond-true-text" rows="2" placeholder="What happens or what they say when condition is met..."></textarea>
+      <span class="section-label">Else (Fallback Scene / Variant B — Optional)</span>
+      <textarea class="paste-box" id="cond-false-text" rows="2" placeholder="What happens otherwise..."></textarea>
+      <button class="full-btn primary" style="margin-top:12px;" onclick="insertConditionBlock()">+ Insert Into Story</button>
+    </div>
+  </div>
+
+  <!-- BOOK CREATE / EDIT MODAL -->
+  <div class="backdrop" id="book-backdrop" onclick="closeBookModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong style="font-size:16px;" id="book-modal-title">New Book</strong>
+        <button class="mini-pill" onclick="closeBookModal()">✕ Close</button>
+      </div>
+      <span class="section-label">Book / Project Title</span>
+      <input type="text" class="key-input" id="book-title-input" placeholder="e.g. The Midnight Ferry...">
+      <span class="section-label">Shelf Tag / Category</span>
+      <input type="text" class="key-input" id="book-tag-input" placeholder="e.g. Draft, Twine, Fantasy...">
+      <span class="section-label">Spine Color</span>
+      <div class="color-row" id="book-color-picker"></div>
+      <div class="sheet-actions">
+        <button class="full-btn primary" onclick="saveBookDetails()">Save Book</button>
+        <button class="full-btn danger" id="del-book-btn" style="display:none;" onclick="handleDeleteBook()">Delete Entire Book</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK LORE PEEK SHEET -->
+  <div class="backdrop" id="lore-peek-backdrop" onclick="closeLorePeek(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:16px;">📖 Story Bible Quick-Peek</strong>
+        <div style="display:flex; gap:6px;">
+          <button class="mini-pill" onclick="closeLorePeek(); switchTab('lore');">+ Edit Lore</button>
+          <button class="mini-pill" onclick="closeLorePeek()">✕</button>
+        </div>
+      </div>
+      <input type="text" class="lore-search" id="peek-lore-search" placeholder="Filter by group, name, place, stat..." oninput="renderLorePeekList()">
+      <div id="peek-lore-list"></div>
+    </div>
+  </div>
+
+  <!-- SMART POP-UP HELPER -->
+  <div class="backdrop" id="backdrop" onclick="closeHelper(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="context-tag" id="helper-tag">STORY ANALYSIS</span>
+        <button class="mini-pill" id="refresh-tip-btn" onclick="refreshHelper()">↻ Try another angle</button>
+      </div>
+      <div class="analysis-card" id="prompt-text"></div>
+      <div class="continuation-card" id="starter-box">
+        <span class="continuation-label">Suggested Next Lines (Fits Your Scene)</span>
+        <p class="continuation-text" id="starter-text"></p>
+        <button class="full-btn primary" id="insert-btn" style="padding:10px;" onclick="insertStarter()">+ Insert Into My Story</button>
+      </div>
+      <div class="sheet-actions">
+        <button class="full-btn" onclick="insertSkip()">⏭️ Skip this part for now</button>
+        <button class="full-btn" onclick="toggleDumpBox()">🗣️ Talk it out in messy words</button>
+      </div>
+      <textarea class="dump-area" id="dump-box" rows="2" placeholder="Say or type what happens simply..."></textarea>
+      <button class="full-btn primary" id="dump-save-btn" style="display:none; margin-top:8px;" onclick="saveDump()">Pin Note</button>
+    </div>
+  </div>
+
+<script>
+  const BOOK_COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0d9488'];
+  const LORE_TYPES = ['Character', 'Place', 'Event', 'Stat', 'Note'];
+  const LORE_ICONS = {
+    'Character': '👤 Character',
+    'Place': '📍 Place',
+    'Event': '⚡ Event',
+    'Stat': '📊 Stat / Flag',
+    'Variable': '📊 Stat / Flag',
+    'Note': '📝 Note'
+  };
+  const PAGE_SIZE = 50;
+
+  function slugifyLabel(str) {
+    return (str || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+  }
+
+  function slugifySugarVar(str) {
+    const clean = (str || '').trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+    return '$' + (clean || 'stat');
+  }
+
+  function decodeHtmlEntities(str) {
+    const txt = document.createElement('textarea');
+    txt.innerHTML = str || '';
+    return txt.value;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function cleanSugarCubeMacrosForWriter(raw) {
+    let s = String(raw || '');
+    s = s.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, '');
+    s = s.replace(/\[\[([^\]|]+?)(?:->|\|)([^\]]+?)\]\]/g, '$1');
+    s = s.replace(/\[\[([^\]]+?)\]\]/g, '$1');
+    s = s.replace(/<<[^>]+?>>/g, '');
+    return s.replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  // =========================================================
+  // PER-BOOK STORAGE ENGINE
+  // =========================================================
+  let activeBookCache = null;
+  let activeBookIdCache = null;
+
+  function getBookStorageKey(id) { return `storyBook_${id}`; }
+
+  function normalizeBookData(book) {
+    if (!book || typeof book !== 'object') return;
+    if (!Array.isArray(book.loreGroups)) {
+      const oldFlat = Array.isArray(book.lore) ? book.lore : [];
+      book.loreGroups = oldFlat.length > 0
+        ? [{ id: Date.now(), title: "General Notes", collapsed: false, items: oldFlat }]
+        : [];
+      delete book.lore;
+    }
+    book.loreGroups.forEach(g => {
+      if (!Array.isArray(g.items)) g.items = [];
+      g.items.forEach(item => {
+        if (item.type === 'Variable') item.type = 'Stat';
+        if (!Array.isArray(item.shifts)) item.shifts = [];
+        if (typeof item.chapterIdx !== 'number') item.chapterIdx = -1;
+        if (typeof item.collapsed !== 'boolean') item.collapsed = false;
+      });
+    });
+
+    if (!Array.isArray(book.chapters)) book.chapters = [];
+    book.chapters.forEach(ch => {
+      if (typeof ch.rawPassage !== 'string') ch.rawPassage = ch.text || '';
+      if (typeof ch.dirty !== 'boolean') ch.dirty = false;
+      if (!Array.isArray(ch.beats)) ch.beats = [];
+    });
+
+    if (typeof book.chIdx !== 'number') book.chIdx = 0;
+    if (!book.playState || typeof book.playState !== 'object') {
+      book.playState = { vars: {}, activeLabel: '', inlineChoicesMade: {} };
+    }
+    if (!book.playState.vars) book.playState.vars = {};
+  }
+
+  function loadShelfIndex() {
+    const idxData = JSON.parse(localStorage.getItem('storyLib_index_v1') || 'null');
+    if (idxData && Array.isArray(idxData.books) && idxData.books.length > 0) return idxData;
+
+    const defaultId = Date.now();
+    const defaultBook = {
+      id: defaultId,
+      title: "My First Book",
+      tag: "Draft",
+      color: BOOK_COLORS[0],
+      updatedAt: Date.now(),
+      chIdx: 0,
+      chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", rawPassage: "", dirty: true, beats: [] }],
+      loreGroups: [],
+      playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} }
+    };
+    try { localStorage.setItem(getBookStorageKey(defaultId), JSON.stringify(defaultBook)); } catch {}
+    const freshIdx = {
+      bookIdx: 0,
+      books: [{ id: defaultId, title: defaultBook.title, tag: defaultBook.tag, color: defaultBook.color, updatedAt: defaultBook.updatedAt, chCount: 1, wordCount: 0 }]
+    };
+    try { localStorage.setItem('storyLib_index_v1', JSON.stringify(freshIdx)); } catch {}
+    return freshIdx;
+  }
+
+  let shelfIdx = loadShelfIndex();
+  let activeShelfFilter = "All";
+  let editingBookIdx = -1;
+  let selectedBookColor = BOOK_COLORS[0];
+  let isPlaytestMode = false;
+  let showRawMacrosInWriter = false;
+  let expandedLoreTarget = null;
+
+  let apiKey = localStorage.getItem('storyHelper_freeKey') || "";
+  let isDark = localStorage.getItem('storyHelper_darkMode') === 'true';
+  let currentContinuation = "";
+  let deleteConfirmTimer = null;
+  let deleteBookConfirmTimer = null;
+  let diskSaveTimer = null;
+
+  function loadFullBookByMeta(meta) {
+    if (!meta) return null;
+    if (activeBookCache && activeBookIdCache === meta.id) return activeBookCache;
+    let loaded = null;
+    try { loaded = JSON.parse(localStorage.getItem(getBookStorageKey(meta.id)) || 'null'); } catch {}
+    if (!loaded) {
+      loaded = {
+        id: meta.id, title: meta.title, tag: meta.tag || 'Draft', color: meta.color || BOOK_COLORS[0],
+        updatedAt: meta.updatedAt || Date.now(), chIdx: 0,
+        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", rawPassage: "", dirty: true, beats: [] }],
+        loreGroups: [], playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} }
+      };
+    }
+    normalizeBookData(loaded);
+    activeBookCache = loaded;
+    activeBookIdCache = meta.id;
+    return loaded;
+  }
+
+  function curMeta() {
+    if (shelfIdx.bookIdx < 0 || shelfIdx.bookIdx >= shelfIdx.books.length) shelfIdx.bookIdx = 0;
+    return shelfIdx.books[shelfIdx.bookIdx];
+  }
+  function curBook() { return loadFullBookByMeta(curMeta()); }
+  function curCh() {
+    const b = curBook();
+    if (b.chIdx < 0 || b.chIdx >= b.chapters.length) b.chIdx = 0;
+    return b.chapters[b.chIdx];
+  }
+
+  function flushBookToStorage() {
+    const book = curBook();
+    const meta = curMeta();
+    if (!book || !meta) return;
+    book.updatedAt = Date.now();
+    meta.title = book.title;
+    meta.tag = book.tag;
+    meta.color = book.color;
+    meta.updatedAt = book.updatedAt;
+    meta.chCount = book.chapters.length;
+    meta.wordCount = book.chapters.reduce((sum, c) => {
+      const t = (c.text || '').trim();
+      return sum + (t ? t.split(/\s+/).length : 0);
+    }, 0);
+    try {
+      localStorage.setItem(getBookStorageKey(book.id), JSON.stringify(book));
+      localStorage.setItem('storyLib_index_v1', JSON.stringify(shelfIdx));
+    } catch { showToast('Storage quota full — export backup'); }
+  }
+
+  function persist() {
+    clearTimeout(diskSaveTimer);
+    diskSaveTimer = setTimeout(flushBookToStorage, 2500);
+  }
+
+  function safeFolderName(str) { return (str || 'Untitled_Book').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'Untitled_Book'; }
+  function chapterLabel(book, idx) {
+    if (idx < 0 || idx >= book.chapters.length) return "";
+    return book.chapters[idx].title || `Ch ${idx + 1}`;
+  }
+
+  function getLabelsInChapter(ch) {
+    const set = new Set();
+    (ch.beats || []).forEach(b => {
+      if (b.kind === 'label' && b.labelName) { const slug = slugifyLabel(b.labelName); if (slug) set.add(slug); }
+    });
+    const textMatches = (ch.text || '').matchAll(/\[LABEL:\s*([^\]]+)\]/gi);
+    for (const m of textMatches) { const slug = slugifyLabel(m[1]); if (slug) set.add(slug); }
+    return [...set];
+  }
+
+  // =========================================================
+  // NON-LINEARITY GRAPH EXTRACTOR & MINDMAP RENDERER
+  // =========================================================
+  function findPassageIndexByName(book, rawName) {
+    const clean = (rawName || '').trim().toLowerCase();
+    if (!clean) return -1;
+    const basePart = clean.split('__')[0].split('#')[0].trim();
+    let idx = book.chapters.findIndex(c => (c.title || '').trim().toLowerCase() === clean);
+    if (idx >= 0) return idx;
+    idx = book.chapters.findIndex(c => (c.title || '').trim().toLowerCase() === basePart);
+    return idx;
+  }
+
+  function extractOutgoingEdgesForPassage(book, chIdx) {
+    const ch = book.chapters[chIdx];
+    if (!ch) return [];
+    const edges = [];
+
+    // 1. Timeline choice & jump beats
+    (ch.beats || []).forEach((b, bIdx) => {
+      if (b.kind === 'choice') {
+        (b.options || []).forEach((opt, oIdx) => {
+          const eff = (opt.effects || []).filter(e => e.varName).map(e => `${e.varName}${e.op}${e.val}`).join(', ');
+          if (opt.routeType === 'label' && opt.targetLabel) {
+            edges.push({
+              kind: 'choice',
+              label: opt.label || `Choice ${oIdx + 1}`,
+              targetName: `${ch.title || 'Ch ' + (chIdx + 1)}__${slugifyLabel(opt.targetLabel)}`,
+              targetIdx: chIdx,
+              meta: [eff, `label:${opt.targetLabel}`].filter(Boolean).join(' • ')
+            });
+          } else {
+            edges.push({
+              kind: 'choice',
+              label: opt.label || `Choice ${oIdx + 1}`,
+              targetName: 'Continue straight',
+              targetIdx: -1,
+              meta: [eff, 'foldback'].filter(Boolean).join(' • ')
+            });
+          }
+        });
+      } else if (b.kind === 'goto') {
+        edges.push({
+          kind: 'jump',
+          label: `Jump → ${b.targetLabel || 'label'}`,
+          targetName: `${ch.title || 'Ch ' + (chIdx + 1)}__${slugifyLabel(b.targetLabel)}`,
+          targetIdx: chIdx,
+          meta: 'direct jump'
+        });
+      }
+    });
+
+    // 2. Scan rawPassage / text for SugarCube [[links]], <<link "t" "target">>, <<goto "target">>, and [GOTO: ...]
+    const sourceText = ch.rawPassage || ch.text || '';
+    const linkMatches = [...sourceText.matchAll(/\[\[([^\]|]+?)(?:->|\|)([^\]]+?)\]\]/g)];
+    linkMatches.forEach(m => {
+      const targetTitle = m[2].trim();
+      const tIdx = findPassageIndexByName(book, targetTitle);
+      edges.push({
+        kind: 'link',
+        label: m[1].trim(),
+        targetName: targetTitle,
+        targetIdx: tIdx,
+        meta: tIdx >= 0 ? `→ #${tIdx + 1}` : 'external/label'
+      });
+    });
+
+    const plainLinks = [...sourceText.matchAll(/\[\[([^\]]+?)\]\]/g)];
+    plainLinks.forEach(m => {
+      const inner = m[1].trim();
+      if (inner.includes('->') || inner.includes('|')) return;
+      const tIdx = findPassageIndexByName(book, inner);
+      edges.push({
+        kind: 'link',
+        label: inner,
+        targetName: inner,
+        targetIdx: tIdx,
+        meta: tIdx >= 0 ? `→ #${tIdx + 1}` : 'passage'
+      });
+    });
+
+    const gotoMatches = [...sourceText.matchAll(/<<(?:goto|link\s+"[^"]*"\s+)\s*"([^"]+)"/gi)];
+    gotoMatches.forEach(m => {
+      const targetTitle = m[1].trim();
+      const tIdx = findPassageIndexByName(book, targetTitle);
+      edges.push({
+        kind: 'jump',
+        label: `→ ${targetTitle}`,
+        targetName: targetTitle,
+        targetIdx: tIdx,
+        meta: 'macro route'
+      });
+    });
+
+    const bracketGotos = [...sourceText.matchAll(/\[GOTO:\s*([^\]]+)\]/gi)];
+    bracketGotos.forEach(m => {
+      const lbl = m[1].trim();
+      edges.push({
+        kind: 'jump',
+        label: `Jump → ${lbl}`,
+        targetName: `${ch.title || 'Ch ' + (chIdx + 1)}__${slugifyLabel(lbl)}`,
+        targetIdx: chIdx,
+        meta: 'label jump'
+      });
+    });
+
+    return edges;
+  }
+
+  function findIncomingSourcesForPassage(book, targetIdx) {
+    const targetCh = book.chapters[targetIdx];
+    if (!targetCh) return [];
+    const targetTitleLower = (targetCh.title || '').trim().toLowerCase();
+    const incoming = [];
+
+    // Sample up to 400 passages for fast non-blocking inspection on huge 10k projects
+    const scanLimit = Math.min(book.chapters.length, 400);
+    for (let i = 0; i < scanLimit; i++) {
+      if (i === targetIdx) continue;
+      const srcCh = book.chapters[i];
+      const srcEdges = extractOutgoingEdgesForPassage(book, i);
+      const hits = srcEdges.filter(e =>
+        e.targetIdx === targetIdx ||
+        (e.targetName || '').trim().toLowerCase() === targetTitleLower
+      );
+      if (hits.length > 0) {
+        incoming.push({
+          srcIdx: i,
+          srcTitle: srcCh.title || `Passage ${i + 1}`,
+          via: hits[0].label
+        });
+      }
+      if (incoming.length >= 12) break;
+    }
+    return incoming;
+  }
+
+  function renderMapTab() {
+    const book = curBook();
+    const total = book.chapters.length;
+    const idx = book.chIdx;
+    const ch = curCh();
+
+    document.getElementById('map-focus-counter').textContent = `Passage ${idx + 1} of ${total}`;
+    document.getElementById('map-prev-btn').disabled = idx <= 0;
+    document.getElementById('map-next-btn').disabled = idx >= total - 1;
+
+    const outgoing = extractOutgoingEdgesForPassage(book, idx);
+    const incoming = findIncomingSourcesForPassage(book, idx);
+
+    const isHub = outgoing.length >= 2;
+    const isMerge = incoming.length >= 2;
+    const hasLoop = outgoing.some(e => e.targetIdx >= 0 && e.targetIdx <= idx);
+    const isDeadEnd = outgoing.length === 0;
+
+    const badges = [];
+    if (isHub) badges.push(`<span class="map-flag-pill hub">🔀 Branch Hub (${outgoing.length} exits)</span>`);
+    if (isMerge) badges.push(`<span class="map-flag-pill merge">🧲 Merge Point (${incoming.length} paths)</span>`);
+    if (hasLoop) badges.push(`<span class="map-flag-pill loop">🔁 Loop / Back-Jump</span>`);
+    if (isDeadEnd) badges.push(`<span class="map-flag-pill dead">🛑 Dead End</span>`);
+    if (badges.length === 0) badges.push(`<span class="map-flag-pill">➡️ Linear / Single Exit</span>`);
+    document.getElementById('map-badges-row').innerHTML = badges.join('');
+
+    const grid = document.getElementById('mindmap-grid');
+    const inColHtml = incoming.length === 0
+      ? `<div class="map-node-card"><span class="map-node-sub">Entry / No incoming links</span></div>`
+      : incoming.map(inc => `
+          <div class="map-node-card" id="map-in-${inc.srcIdx}" onclick="focusPassageFromMap(${inc.srcIdx})">
+            <span class="map-node-title">${escapeHtml(inc.srcTitle)}</span>
+            <span class="map-node-sub">via "${escapeHtml(inc.via)}"</span>
+          </div>
+        `).join('');
+
+    const words = ((ch.text || '').trim() ? (ch.text || '').trim().split(/\s+/).length : 0);
+    const centerHtml = `
+      <div class="map-node-card center-node" id="map-center-node">
+        <span class="map-node-title">${escapeHtml(ch.title || `Passage ${idx + 1}`)}</span>
+        <span class="map-node-sub">${words} words • ${incoming.length} in • ${outgoing.length} out</span>
+        <div class="row-2" style="margin-top:8px;">
+          <button class="mini-pill" style="flex:1;" onclick="switchTab('write')">✍️ Write</button>
+          <button class="mini-pill" style="flex:1;" onclick="switchTab('outline')">Outline</button>
+        </div>
+      </div>
+    `;
+
+    const outColHtml = outgoing.length === 0
+      ? `<div class="map-node-card"><span class="map-node-sub">No outgoing choices or links</span></div>`
+      : outgoing.slice(0, 12).map((ed, eIdx) => {
+          const cls = ed.kind === 'choice' ? 'edge-choice' : (ed.kind === 'jump' ? 'edge-jump' : '');
+          const clickAttr = ed.targetIdx >= 0 ? `onclick="focusPassageFromMap(${ed.targetIdx})"` : '';
+          return `
+            <div class="map-node-card ${cls}" id="map-out-${eIdx}" ${clickAttr}>
+              <span class="map-node-title">${escapeHtml(ed.label)}</span>
+              <span class="map-node-sub">→ ${escapeHtml(ed.targetName)}${ed.meta ? ` (${escapeHtml(ed.meta)})` : ''}</span>
+            </div>
+          `;
+        }).join('');
+
+    grid.innerHTML = `
+      <div class="mindmap-col"><div class="mindmap-col-title">Incoming (${incoming.length})</div>${inColHtml}</div>
+      <div class="mindmap-col"><div class="mindmap-col-title">Focused Node</div>${centerHtml}</div>
+      <div class="mindmap-col"><div class="mindmap-col-title">Outgoing (${outgoing.length})</div>${outColHtml}</div>
+    `;
+
+    drawMindmapCurves(incoming.length, Math.min(outgoing.length, 12));
+  }
+
+  function drawMindmapCurves(inCount, outCount) {
+    const stage = document.getElementById('mindmap-stage');
+    const svg = document.getElementById('mindmap-svg');
+    const centerEl = document.getElementById('map-center-node');
+    if (!stage || !svg || !centerEl) return;
+
+    requestAnimationFrame(() => {
+      const sRect = stage.getBoundingClientRect();
+      const cRect = centerEl.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${stage.scrollWidth} ${stage.scrollHeight}`);
+      let paths = '';
+
+      for (let i = 0; i < inCount; i++) {
+        const el = document.querySelectorAll('.mindmap-col')[0]?.querySelectorAll('.map-node-card')[i];
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        const x1 = r.right - sRect.left;
+        const y1 = r.top + r.height / 2 - sRect.top;
+        const x2 = cRect.left - sRect.left;
+        const y2 = cRect.top + cRect.height / 2 - sRect.top;
+        const cx = (x1 + x2) / 2;
+        paths += `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="#94a3b8" stroke-width="2" stroke-opacity="0.65"/>`;
+      }
+
+      for (let o = 0; o < outCount; o++) {
+        const el = document.querySelectorAll('.mindmap-col')[2]?.querySelectorAll('.map-node-card')[o];
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        const x1 = cRect.right - sRect.left;
+        const y1 = cRect.top + cRect.height / 2 - sRect.top;
+        const x2 = r.left - sRect.left;
+        const y2 = r.top + r.height / 2 - sRect.top;
+        const cx = (x1 + x2) / 2;
+        paths += `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="#7c3aed" stroke-width="2" stroke-opacity="0.75"/>`;
+      }
+
+      svg.innerHTML = paths;
+    });
+  }
+
+  function focusPassageFromMap(targetIdx) {
+    const book = curBook();
+    if (targetIdx < 0 || targetIdx >= book.chapters.length) return;
+    book.chIdx = targetIdx;
+    persist();
+    updateTopBadge();
+    renderMapTab();
+  }
+
+  function stepMapFocus(delta) {
+    const book = curBook();
+    const next = book.chIdx + delta;
+    if (next < 0 || next >= book.chapters.length) return;
+    book.chIdx = next;
+    persist();
+    updateTopBadge();
+    renderMapTab();
+  }
+
+  // =========================================================
+  // TWINE PARSER, VARIABLE SCANNER & ROUND-TRIP
+  // =========================================================
+  function parseTweeToPassages(tweeText) {
+    const normalized = String(tweeText || '').replace(/\r\n/g, '\n');
+    const lines = normalized.split('\n');
+    const passages = [];
+    let current = null;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const headerMatch = line.match(/^::\s*(.+?)\s*$/);
+      if (headerMatch) {
+        if (current) { current.body = current.bodyLines.join('\n').trim(); passages.push(current); }
+        let rawTitle = headerMatch[1].trim();
+        let tags = [];
+        const tagBracketMatch = rawTitle.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);
+        if (tagBracketMatch) {
+          rawTitle = tagBracketMatch[1].trim();
+          tags = tagBracketMatch[2].trim().split(/\s+/).filter(Boolean);
+        }
+        current = { title: rawTitle, tags, bodyLines: [], body: '' };
+      } else if (current) {
+        current.bodyLines.push(line);
+      }
+    }
+    if (current) { current.body = current.bodyLines.join('\n').trim(); passages.push(current); }
+    return passages;
+  }
+
+  function convertTwineHtmlToTwee(htmlText) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlText, 'text/html');
+    const storyDataEl = doc.querySelector('tw-storydata');
+    if (!storyDataEl) return null;
+
+    const storyName = storyDataEl.getAttribute('name') || 'Imported Twine Game';
+    const ifid = storyDataEl.getAttribute('ifid') || 'D674C58C-DEFA-4F70-B7A2-27742230C0FC';
+    const format = storyDataEl.getAttribute('format') || 'SugarCube';
+    const formatVersion = storyDataEl.getAttribute('format-version') || '2.36.1';
+    const startNodeId = storyDataEl.getAttribute('startnode') || '';
+
+    const passageEls = [...doc.querySelectorAll('tw-storydata > tw-passagedata')];
+    let startPassageName = 'Start';
+
+    const outPassages = [
+      `:: StoryTitle\n${storyName}`,
+      `:: StoryData\n${JSON.stringify({ ifid, format, "format-version": formatVersion }, null, 2)}`
+    ];
+
+    passageEls.forEach(el => {
+      const pid = el.getAttribute('pid') || '';
+      const name = (el.getAttribute('name') || 'Untitled Passage').trim();
+      const tagsAttr = (el.getAttribute('tags') || '').trim();
+      if (pid && pid === startNodeId) startPassageName = name;
+      const decodedBody = decodeHtmlEntities(el.innerHTML).trim();
+      const tagSuffix = tagsAttr ? ` [${tagsAttr}]` : '';
+      outPassages.push(`:: ${name}${tagSuffix}\n${decodedBody}`);
+    });
+
+    if (startNodeId) {
+      outPassages[1] = `:: StoryData\n${JSON.stringify({ ifid, format, "format-version": formatVersion, start: startPassageName }, null, 2)}`;
+    }
+    return { storyName, twee: outPassages.join('\n\n') };
+  }
+
+  function scanAllSugarCubeVariables(passages) {
+    const varsMap = new Map();
+    passages.forEach(p => {
+      const body = p.body || '';
+      const setRegex = /<<set\s+\$([a-zA-Z0-9_]+)\s*(to|\+=|-=|\*=|\/=|=)\s*([^>]+?)>>/gi;
+      let m;
+      while ((m = setRegex.exec(body)) !== null) {
+        const vName = m[1];
+        const op = m[2].toLowerCase();
+        const rawVal = m[3].trim();
+        if (!varsMap.has(vName)) {
+          const initVal = (op === 'to' || op === '=') ? rawVal.replace(/;.*$/, '').trim() : '0';
+          varsMap.set(vName, { initialValue: initVal, count: 1 });
+        } else {
+          const entry = varsMap.get(vName);
+          entry.count++;
+          if ((p.title === 'StoryInit' || entry.initialValue === '0') && (op === 'to' || op === '=')) {
+            entry.initialValue = rawVal.replace(/;.*$/, '').trim();
+          }
+        }
+      }
+      const refRegex = /\$([a-zA-Z0-9_]+)/g;
+      while ((m = refRegex.exec(body)) !== null) {
+        if (!varsMap.has(m[1])) varsMap.set(m[1], { initialValue: '0', count: 1 });
+      }
+    });
+    return varsMap;
+  }
+
+  function importTweeSourceIntoNewBook(tweeText, fallbackTitle = 'Imported Twine Game') {
+    const parsed = parseTweeToPassages(tweeText);
+    if (!parsed || parsed.length === 0) return null;
+
+    let bookTitle = fallbackTitle;
+    const storyPassages = [];
+    parsed.forEach(p => {
+      if (p.title === 'StoryTitle') { if (p.body.trim()) bookTitle = p.body.trim(); return; }
+      if (p.title === 'StoryData') return;
+      storyPassages.push(p);
+    });
+    if (storyPassages.length === 0) return null;
+
+    const scannedVars = scanAllSugarCubeVariables(storyPassages);
+    const loreGroups = [];
+    const numericPlayVars = {};
+
+    if (scannedVars.size > 0) {
+      const statItems = [];
+      scannedVars.forEach((info, vName) => {
+        const numMatch = String(info.initialValue).match(/^-?\d+$/);
+        if (numMatch) numericPlayVars[vName] = Number(numMatch[0]);
+        statItems.push({
+          type: 'Stat', name: vName,
+          details: `Initial: ${info.initialValue} (used in ${info.count} passage${info.count === 1 ? '' : 's'})`,
+          chapterIdx: -1, collapsed: true, shifts: []
+        });
+      });
+      for (let i = 0; i < statItems.length; i += 100) {
+        const partNum = Math.floor(i / 100) + 1;
+        loreGroups.push({
+          id: Date.now() + partNum,
+          title: statItems.length > 100 ? `Stats & Flags (${partNum})` : "Stats & Flags",
+          collapsed: partNum > 1,
+          items: statItems.slice(i, i + 100)
+        });
+      }
+    }
+
+    const chapters = storyPassages.map(p => ({
+      title: p.title,
+      activeBeat: 0,
+      note: p.tags && p.tags.length > 0 ? `Tags: ${p.tags.join(', ')}` : '',
+      text: cleanSugarCubeMacrosForWriter(p.body),
+      rawPassage: p.body,
+      dirty: false,
+      beats: []
+    }));
+
+    const newId = Date.now();
+    const newBook = {
+      id: newId, title: bookTitle, tag: "Twine", color: BOOK_COLORS[shelfIdx.books.length % BOOK_COLORS.length],
+      updatedAt: Date.now(), chIdx: 0, chapters, loreGroups,
+      playState: { vars: numericPlayVars, activeLabel: '', inlineChoicesMade: {} }
+    };
+    normalizeBookData(newBook);
+
+    const totalWords = chapters.reduce((sum, c) => sum + ((c.text || '').trim() ? (c.text || '').trim().split(/\s+/).length : 0), 0);
+    try { localStorage.setItem(getBookStorageKey(newId), JSON.stringify(newBook)); }
+    catch { alert("Project exceeds browser storage quota."); return null; }
+
+    shelfIdx.books.push({ id: newId, title: bookTitle, tag: "Twine", color: newBook.color, updatedAt: newBook.updatedAt, chCount: chapters.length, wordCount: totalWords });
+    shelfIdx.bookIdx = shelfIdx.books.length - 1;
+    activeBookCache = newBook;
+    activeBookIdCache = newId;
+    try { localStorage.setItem('storyLib_index_v1', JSON.stringify(shelfIdx)); } catch {}
+    renderActiveTabOnly();
+    return newBook;
+  }
+
+  function importTwineHtmlFile(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const converted = convertTwineHtmlToTwee(ev.target.result);
+      if (!converted) { alert("Could not find a Twine story (<tw-storydata>) in this HTML file."); return; }
+      const book = importTweeSourceIntoNewBook(converted.twee, converted.storyName);
+      if (book) {
+        const st = document.getElementById('twine-import-status');
+        if (st) st.textContent = `✅ Imported "${book.title}" (${book.chapters.length} passages).`;
+        showToast(`Imported "${book.title}"`);
+        switchTab('write');
+      }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  }
+
+  function importTweeFile(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const baseName = f.name.replace(/\.(twee|txt)$/i, '');
+      const book = importTweeSourceIntoNewBook(ev.target.result, baseName);
+      if (!book) { alert("No valid :: Passage headers found."); return; }
+      const st = document.getElementById('twine-import-status');
+      if (st) st.textContent = `✅ Imported "${book.title}" (${book.chapters.length} passages).`;
+      showToast(`Imported "${book.title}"`);
+      switchTab('write');
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  }
+
+  function convertConditionalsToSugarCube(rawText) {
+    return rawText.replace(/\[IF\s+(.+?)\s*(>=|<=|==|>|<)\s*(-?\d+)\]([\s\S]*?)\[ENDIF\]/gi, (_, varName, op, targetStr, body) => {
+      const scVar = slugifySugarVar(varName);
+      const scOp = op === '==' ? 'is' : op;
+      const parts = body.split(/\[ELSE\]/i);
+      const ifPart = (parts[0] || '').trim();
+      const elsePart = parts[1] !== undefined ? parts[1].trim() : null;
+      return elsePart !== null
+        ? `<<if ${scVar} ${scOp} ${targetStr}>>\n${ifPart}\n<<else>>\n${elsePart}\n<</if>>`
+        : `<<if ${scVar} ${scOp} ${targetStr}>>\n${ifPart}\n<</if>>`;
+    });
+  }
+
+  function resolvePassageNameForChapter(book, chIdx, labelSlug) {
+    const chTitle = (book.chapters[chIdx]?.title || `Chapter ${chIdx + 1}`).trim();
+    const cleanLbl = slugifyLabel(labelSlug);
+    return cleanLbl ? `${chTitle}__${cleanLbl}` : chTitle;
+  }
+
+  function compileSegmentToSugarCube(segmentText, book, chIdx, passagePrefix) {
+    let text = segmentText.replace(/\[Beat:\s*[^\]]+\]/gi, '').trim();
+    text = convertConditionalsToSugarCube(text);
+    text = text.replace(/\[GOTO:\s*([^\]]+)\]/gi, (_, lbl) => `<<goto "${resolvePassageNameForChapter(book, chIdx, lbl)}">>`);
+
+    const choiceRegex = /\[CHOICE\]([\s\S]*?)\[ENDCHOICE\]/i;
+    let choiceIdx = 0;
+    while (choiceRegex.test(text)) {
+      const m = text.match(choiceRegex);
+      const before = text.slice(0, m.index).trim();
+      const after = text.slice(m.index + m[0].length).trim();
+      const options = parseInlineChoiceBlock(m[1]);
+      const spanId = `${passagePrefix}_c${++choiceIdx}`;
+      const afterId = `${spanId}_after`;
+      const hasAnyFoldback = options.some(o => !o.gotoLabel);
+
+      const linkLines = options.map(opt => {
+        const safeLabel = (opt.label || 'Continue').replace(/"/g, '\\"');
+        const setMacros = (opt.effects || []).map(e => `<<set ${slugifySugarVar(e.varName)} ${e.op === '+' ? '+=' : (e.op === '-' ? '-=' : '=')} ${e.val}>>`).join('');
+        if (opt.gotoLabel) {
+          return `<<link "${safeLabel}" "${resolvePassageNameForChapter(book, chIdx, opt.gotoLabel)}">>${setMacros}<</link>>`;
+        }
+        const reactionBody = (opt.reactionLines || []).join('\n');
+        let inner = `${setMacros}\n  <<replace "#${spanId}">>${reactionBody ? '\n    ' + reactionBody + '\n  ' : ''}<</replace>>`;
+        if (after) inner += `\n  <<replace "#${afterId}">>\n    ${after}\n  <</replace>>`;
+        return `<<link "${safeLabel}">>${inner}\n<</link>>`;
+      }).join('\n');
+
+      const choiceBlock = `<span id="${spanId}">\n${linkLines}\n</span>` + (hasAnyFoldback && after ? `\n<span id="${afterId}"></span>` : (after ? `\n\n${after}` : ''));
+      text = [before, choiceBlock].filter(Boolean).join('\n\n');
+      break;
+    }
+    return text.trim();
+  }
+
+  function buildSugarCubeTweeForBook(book) {
+    normalizeBookData(book);
+    const startPassage = (book.chapters[0]?.title || 'Chapter 1').trim();
+    const storyData = JSON.stringify({ ifid: "D674C58C-DEFA-4F70-B7A2-27742230C0FC", format: "SugarCube", "format-version": "2.36.1", start: startPassage }, null, 2);
+    const passages = [`:: StoryTitle\n${book.title || 'Untitled Story'}`, `:: StoryData\n${storyData}`];
+
+    const vars = getAllBookVariables(book);
+    const varKeys = Object.keys(vars);
+    if (varKeys.length > 0) {
+      passages.push(`:: StoryInit\n` + varKeys.slice(0, 200).map(k => `<<set ${slugifySugarVar(k)} to ${Number(vars[k]) || 0}>>`).join('\n'));
+    }
+
+    book.chapters.forEach((ch, chIdx) => {
+      const chTitle = (ch.title || `Chapter ${chIdx + 1}`).trim();
+      if (!ch.dirty && typeof ch.rawPassage === 'string') {
+        passages.push(`:: ${chTitle}\n${ch.rawPassage}`);
+        return;
+      }
+      passages.push(`:: ${chTitle}\n${compileSegmentToSugarCube(ch.text || '', book, chIdx, `ch${chIdx + 1}`)}`);
+    });
+    return passages.join('\n\n');
+  }
+
+  function buildPlayableTwineHtmlForBook(book) {
+    const parsed = parseTweeToPassages(buildSugarCubeTweeForBook(book));
+    const storyTitle = escapeHtml(book.title || 'Untitled Story');
+    const startName = (book.chapters[0]?.title || 'Chapter 1').trim();
+    let startPid = '1';
+    const passageNodes = parsed
+      .filter(p => p.title !== 'StoryTitle' && p.title !== 'StoryData')
+      .map((p, idx) => {
+        const pid = String(idx + 1);
+        if (p.title === startName) startPid = pid;
+        return `<tw-passagedata pid="${pid}" name="${escapeHtml(p.title)}">${escapeHtml(p.body)}</tw-passagedata>`;
+      });
+    return `<!DOCTYPE html>\n<html><head><meta charset="UTF-8"><title>${storyTitle}</title></head><body>\n<tw-storydata name="${storyTitle}" startnode="${startPid}" creator="Story Helper" creator-version="28" ifid="D674C58C-DEFA-4F70-B7A2-27742230C0FC" format="SugarCube" format-version="2.36.1" options="">\n${passageNodes.join('\n')}\n</tw-storydata>\n</body></html>`;
+  }
+
+  function exportSugarCubeTwee() { flushBookToStorage(); const b = curBook(); const f = safeFolderName(b.title); download(`${f}.twee`, buildSugarCubeTweeForBook(b), 'text/plain', f); }
+  function copySugarCubeTwee() { copyToClipboard(buildSugarCubeTweeForBook(curBook()), 'Twine SugarCube (.twee)'); }
+  function exportPlayableTwineHtml() { flushBookToStorage(); const b = curBook(); const f = safeFolderName(b.title); download(`${f}_Twine.html`, buildPlayableTwineHtmlForBook(b), 'text/html', f); }
+  function copyPlayableTwineHtml() { copyToClipboard(buildPlayableTwineHtmlForBook(curBook()), 'Twine HTML'); }
+
+  function syncAllToFolders(silent = false) {
+    flushBookToStorage();
+    const book = curBook();
+    const folder = safeFolderName(book.title);
+    if (!window.AndroidStorage || !window.AndroidStorage.saveFile) {
+      if (!silent) download(`${folder}_Backup.json`, JSON.stringify(book), 'application/json');
+      return;
+    }
+    const res = window.AndroidStorage.saveFile(folder, `${folder}_Backup.json`, JSON.stringify(book), !silent ? false : true);
+    window.AndroidStorage.saveFile(folder, `${folder}.twee`, buildSugarCubeTweeForBook(book), true);
+    const statusEl = document.getElementById('folder-sync-status');
+    if (statusEl) {
+      statusEl.textContent = String(res).startsWith("ERROR:")
+        ? "⚠️ Enable 'Allow access to manage all files' for Story Helper in Android Settings."
+        : `✅ Synced "${book.title}" → /storage/emulated/0/Story Helper/${folder}/`;
+    }
+  }
+
+  function buildStoryTextForBook(book) { return `# ${book.title}\n\n` + book.chapters.map((c, i) => `=== ${c.title || 'Passage '+(i+1)} ===\n\n${c.text}`).join('\n\n\n'); }
+  function buildOutlineTextForBook(book) { return `# ${book.title} — Outline\n\n` + book.chapters.map((c, i) => `=== ${c.title || 'Passage '+(i+1)} ===\n` + ((c.beats || []).map((b, idx) => `${b.kind === 'label' ? `[LABEL: ${b.labelName}]` : `Beat ${idx+1}: ${b.text || ''}`}`).join('\n') || '(No beats)')).join('\n\n'); }
+  function buildLoreTextForBook(book) { normalizeBookData(book); return `# ${book.title} — Story Bible\n\n` + book.loreGroups.map(g => `=== ${g.title || 'Group'} ===\n` + (g.items || []).map(l => `[${l.type}] ${l.name || ''}\n${l.details || ''}`).join('\n\n')).join('\n\n\n'); }
+
+  function applyTheme() { document.body.classList.toggle('dark', isDark); const btn = document.getElementById('theme-toggle-btn'); if (btn) btn.textContent = isDark ? '☀️ Switch to Light Mode' : '🌙 Switch to Dark Mode'; }
+  function toggleDarkMode() { isDark = !isDark; localStorage.setItem('storyHelper_darkMode', isDark); applyTheme(); }
+  function autoResize(el) { if (!el) return; requestAnimationFrame(() => { el.style.height = 'auto'; if (el.scrollHeight > 0) el.style.height = (el.scrollHeight + 4) + 'px'; }); }
+  function saveApiKey(val) { apiKey = val.trim(); localStorage.setItem('storyHelper_freeKey', apiKey); updateKeyStatus(); }
+  function updateKeyStatus() { const s = document.getElementById('ai-status-text'); if (s) s.textContent = apiKey ? "API key saved. Tap Test AI Connection." : "Paste a Groq (gsk_...) or OpenRouter (sk-or-...) key."; }
+  function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); }
+
+  let sx = 0, sy = 0;
+  document.addEventListener('touchstart', e => { sx = e.changedTouches[0].screenX; sy = e.changedTouches[0].screenY; }, {passive:true});
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - sx;
+    const dy = e.changedTouches[0].screenY - sy;
+    if (Math.abs(dx) > 95 && Math.abs(dy) < 50) {
+      const tabs = ['shelf', 'write', 'outline', 'lore', 'twine', 'map', 'backup'];
+      const cur = getActiveTabName();
+      const i = tabs.indexOf(cur);
+      if (dx < 0 && i < tabs.length - 1) switchTab(tabs[i + 1]);
+      if (dx > 0 && i > 0) switchTab(tabs[i - 1]);
+    }
+  }, {passive:true});
+
+  function getActiveTabName() { const activeBtn = document.querySelector('.tab-btn.active'); return activeBtn ? activeBtn.id.replace('tab-', '') : 'shelf'; }
+
+  function switchTab(name) {
+    flushBookToStorage();
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const tabEl = document.getElementById('tab-' + name);
+    const screenEl = document.getElementById('screen-' + name);
+    if (tabEl) tabEl.classList.add('active');
+    if (screenEl) { screenEl.classList.add('active'); if (tabEl && tabEl.scrollIntoView) tabEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }
+    resetDeleteButtons();
+    renderActiveTabOnly();
+  }
+
+  function stepPassagePage(deltaPages) {
+    const book = curBook();
+    const totalPages = Math.max(1, Math.ceil(book.chapters.length / PAGE_SIZE));
+    const curPage = Math.floor(book.chIdx / PAGE_SIZE);
+    book.chIdx = Math.max(0, Math.min(totalPages - 1, curPage + deltaPages)) * PAGE_SIZE;
+    persist();
+    renderOutlineTab();
+  }
+
+  function togglePassageSearch() { const box = document.getElementById('passage-results-box'); box.classList.toggle('open'); if (box.classList.contains('open')) renderPassageSearch(); }
+  function renderPassageSearch() {
+    const book = curBook();
+    const q = (document.getElementById('passage-search-input').value || '').toLowerCase().trim();
+    const box = document.getElementById('passage-results-box');
+    if (!q) { box.innerHTML = `<div class="passage-hit-row"><span style="color:var(--muted);">Type a passage title to search (${book.chapters.length} total)...</span></div>`; return; }
+    const matches = [];
+    for (let i = 0; i < book.chapters.length && matches.length < 30; i++) {
+      const title = book.chapters[i].title || `Passage ${i + 1}`;
+      if (title.toLowerCase().includes(q)) matches.push({ idx: i, title });
+    }
+    box.innerHTML = matches.length === 0
+      ? `<div class="passage-hit-row"><span style="color:var(--muted);">No matches.</span></div>`
+      : matches.map(m => `<div class="passage-hit-row" onclick="selectSearchedPassage(${m.idx})"><strong>${escapeHtml(m.title)}</strong><span>#${m.idx + 1}</span></div>`).join('');
+  }
+  function selectSearchedPassage(idx) { curBook().chIdx = idx; document.getElementById('passage-results-box').classList.remove('open'); persist(); renderOutlineTab(); }
+
+  function toggleRawMacroMode() {
+    showRawMacrosInWriter = !showRawMacrosInWriter;
+    const ch = curCh();
+    if (!ch.dirty && typeof ch.rawPassage === 'string') {
+      ch.text = showRawMacrosInWriter ? ch.rawPassage : cleanSugarCubeMacrosForWriter(ch.rawPassage);
+    }
+    renderWriteTab();
+  }
+
+  function getAllBookVariables(book) {
+    const vars = {};
+    (book.loreGroups || []).forEach(g => {
+      (g.items || []).forEach(item => {
+        if ((item.type === 'Stat' || item.type === 'Variable') && item.name) {
+          const m = (item.details || '').match(/Initial:\s*(-?\d+)|(-?\d+)/);
+          vars[item.name.trim()] = Number(m ? (m[1] || m[2]) : '0');
+        }
+      });
+    });
+    Object.assign(vars, book.playState.vars || {});
+    return vars;
+  }
+
+  function ensureVariableInLore(book, varName) {
+    const clean = (varName || '').trim();
+    if (!clean) return;
+    let exists = false;
+    (book.loreGroups || []).forEach(g => { (g.items || []).forEach(item => { if ((item.name || '').trim().toLowerCase() === clean.toLowerCase()) exists = true; }); });
+    if (!exists) {
+      let varGroup = book.loreGroups.find(g => (g.title || '').toLowerCase().includes('stat') || (g.title || '').toLowerCase().includes('flag'));
+      if (!varGroup) { varGroup = { id: Date.now(), title: "Stats & Flags", collapsed: false, items: [] }; book.loreGroups.push(varGroup); }
+      varGroup.items.push({ type: 'Stat', name: clean, details: 'Initial: 0', chapterIdx: -1, collapsed: true, shifts: [] });
+    }
+  }
+
+  function addQuickStatEntry() {
+    const book = curBook();
+    let statGroup = book.loreGroups.find(g => (g.title || '').toLowerCase().includes('stat') || (g.title || '').toLowerCase().includes('flag'));
+    if (!statGroup) { statGroup = { id: Date.now(), title: "Stats & Flags", collapsed: false, items: [] }; book.loreGroups.push(statGroup); }
+    statGroup.collapsed = false;
+    statGroup.items.push({ type: 'Stat', name: '', details: 'Initial: 0', chapterIdx: -1, collapsed: false, shifts: [] });
+    persist();
+    renderLoreTab();
+  }
+
+  function addBeat(kind = 'story') {
+    const ch = curCh();
+    ch.dirty = true;
+    const existingLabels = getLabelsInChapter(ch);
+    if (kind === 'label') ch.beats.push({ kind: 'label', labelName: `scene_${ch.beats.length + 1}`, text: '', done: false });
+    else if (kind === 'goto') ch.beats.push({ kind: 'goto', gotoType: 'label', targetLabel: existingLabels[existingLabels.length - 1] || '', targetChIdx: -1, text: '', done: false });
+    else if (kind === 'choice') ch.beats.push({ kind: 'choice', text: 'Decision Point', done: false, options: [{ label: '', routeType: 'continue', targetLabel: '', targetChIdx: -1, reaction: '', effects: [] }, { label: '', routeType: 'continue', targetLabel: '', targetChIdx: -1, reaction: '', effects: [] }] });
+    else ch.beats.push({ kind: 'story', text: "", done: false });
+    ch.activeBeat = ch.beats.length - 1;
+    persist();
+    renderOutlineTab();
+  }
+
+  function moveTimelineBeat(idx, delta) { const ch = curCh(); ch.dirty = true; const target = idx + delta; if (target < 0 || target >= ch.beats.length) return; const [moved] = ch.beats.splice(idx, 1); ch.beats.splice(target, 0, moved); persist(); renderOutlineTab(); }
+  function editBeat(i, el) { curCh().dirty = true; curCh().beats[i].text = el.value; autoResize(el); persist(); }
+  function editLabelBeat(i, val) { curCh().dirty = true; curCh().beats[i].labelName = val; persist(); renderOutlineTab(); }
+  function updateGotoBeatField(i, field, val) { curCh().dirty = true; curCh().beats[i][field] = val; persist(); renderOutlineTab(); }
+  function addChoiceOption(bIdx) { curCh().dirty = true; curCh().beats[bIdx].options.push({ label: '', routeType: 'continue', targetLabel: '', targetChIdx: -1, reaction: '', effects: [] }); persist(); renderOutlineTab(); }
+  function deleteChoiceOption(bIdx, oIdx) { curCh().dirty = true; curCh().beats[bIdx].options.splice(oIdx, 1); persist(); renderOutlineTab(); }
+  function updateChoiceOptionField(bIdx, oIdx, field, val) { curCh().dirty = true; curCh().beats[bIdx].options[oIdx][field] = val; persist(); if (field === 'routeType') renderOutlineTab(); }
+  function addOptionEffect(bIdx, oIdx) { curCh().dirty = true; curCh().beats[bIdx].options[oIdx].effects.push({ varName: '', op: '+', val: 1 }); persist(); renderOutlineTab(); }
+  function updateOptionEffect(bIdx, oIdx, eIdx, field, val) { curCh().dirty = true; const eff = curCh().beats[bIdx].options[oIdx].effects[eIdx]; eff[field] = field === 'val' ? Number(val) : val; if (field === 'varName' && val.trim()) ensureVariableInLore(curBook(), val.trim()); persist(); }
+  function deleteOptionEffect(bIdx, oIdx, eIdx) { curCh().dirty = true; curCh().beats[bIdx].options[oIdx].effects.splice(eIdx, 1); persist(); renderOutlineTab(); }
+
+  function sendOutlineToWrite() {
+    const book = curBook();
+    const ch = curCh();
+    if (!ch.beats || ch.beats.length === 0) { showToast('Add beats first!'); return; }
+    const blocks = ch.beats.map((b, idx) => {
+      if (b.kind === 'label') return `[LABEL: ${slugifyLabel(b.labelName) || `label_${idx + 1}`}]`;
+      if (b.kind === 'goto') return `[GOTO: ${slugifyLabel(b.targetLabel) || 'merge_point'}]`;
+      if (b.kind === 'choice') {
+        const optLines = (b.options || []).map((opt, oIdx) => {
+          const effStr = (opt.effects || []).filter(e => e.varName).map(e => `${e.varName} ${e.op}${e.val}`).join(', ');
+          const gotoTag = opt.routeType === 'label' && opt.targetLabel ? ` -> [GOTO: ${slugifyLabel(opt.targetLabel)}]` : '';
+          return `* ${opt.label || `Option ${oIdx+1}`}${effStr ? ` (${effStr})` : ''}${gotoTag}${opt.reaction ? `\n  ${opt.reaction.trim()}` : ''}`;
+        }).join('\n');
+        return `[CHOICE]\n${optLines}\n[ENDCHOICE]`;
+      }
+      return b.text ? `[Beat: ${b.text}]` : '';
+    }).filter(Boolean);
+    ch.text = ch.text && ch.text.trim().length > 0 ? (ch.text.trim() + '\n\n' + blocks.join('\n\n')) : blocks.join('\n\n');
+    ch.dirty = true;
+    persist();
+    switchTab('write');
+  }
+
+  function updateTopBadge() {
+    const meta = curMeta();
+    const book = curBook();
+    const ch = curCh();
+    document.getElementById('top-ch-label').textContent = `${meta.title} • ${ch ? (ch.title || `P${book.chIdx + 1}`) : ''}`;
+  }
+
+  function renderShelfTab() {
+    const filtersEl = document.getElementById('shelf-filters');
+    const tags = ['All', ...new Set(shelfIdx.books.map(b => (b.tag || 'Uncategorized').trim()).filter(Boolean))];
+    if (!tags.includes(activeShelfFilter)) activeShelfFilter = 'All';
+    filtersEl.innerHTML = tags.map(t => `<button class="filter-pill ${t === activeShelfFilter ? 'active' : ''}" onclick="setShelfFilter('${t.replace(/'/g, "\\'")}')">${escapeHtml(t)}</button>`).join('');
+    const listEl = document.getElementById('books-list');
+    listEl.innerHTML = '';
+    shelfIdx.books.forEach((meta, idx) => {
+      if (activeShelfFilter !== 'All' && (meta.tag || 'Uncategorized').trim() !== activeShelfFilter) return;
+      const card = document.createElement('div');
+      card.className = 'book-card' + (idx === shelfIdx.bookIdx ? ' current-book' : '');
+      card.style.borderLeftColor = meta.color || BOOK_COLORS[0];
+      card.onclick = () => openBook(idx);
+      card.innerHTML = `<div class="book-info"><span class="book-tag-pill">${escapeHtml(meta.tag || 'Draft')}</span><div class="book-name">${escapeHtml(meta.title)}</div><div class="book-meta">${meta.chCount || 1} passages • ${(meta.wordCount || 0).toLocaleString()} words</div></div><button class="book-edit-btn" onclick="event.stopPropagation(); openBookModal(${idx})">Edit</button>`;
+      listEl.appendChild(card);
+    });
+  }
+
+  function renderWriteTab() {
+    const book = curBook();
+    const ch = curCh();
+    document.getElementById('write-prev-ch').disabled = book.chIdx <= 0;
+    document.getElementById('write-next-ch').disabled = book.chIdx >= book.chapters.length - 1;
+    const rawBtn = document.getElementById('raw-macro-toggle-btn');
+    if (rawBtn) { rawBtn.textContent = showRawMacrosInWriter ? 'Code: On' : 'Code: Off'; rawBtn.classList.toggle('active-mode', showRawMacrosInWriter); }
+    const barText = document.getElementById('bar-beat-text');
+    const barBtns = document.getElementById('bar-btns');
+    barBtns.style.display = 'flex';
+    barText.textContent = ch.beats && ch.beats.length > 0 ? `Beat ${ch.activeBeat + 1}: ${ch.beats[ch.activeBeat]?.text || ch.beats[ch.activeBeat]?.labelName || '(beat)'}` : `${ch.title || 'Passage'} — tap to add beat`;
+    document.getElementById('note-strip').classList.toggle('show', !!ch.note);
+    if (ch.note) document.getElementById('note-text').textContent = ch.note;
+    const ed = document.getElementById('editor');
+    const pt = document.getElementById('playtest-view');
+    if (isPlaytestMode) { ed.style.display = 'none'; pt.classList.add('active'); document.getElementById('playtest-toggle-btn').textContent = '✍️ Edit'; renderPlaytestView(); }
+    else { ed.style.display = 'block'; pt.classList.remove('active'); document.getElementById('playtest-toggle-btn').textContent = '▶ Play'; if (ed.value !== ch.text) ed.value = ch.text; }
+    updateWords();
+  }
+
+  function renderOutlineTab() {
+    const book = curBook();
+    const ch = curCh();
+    const total = book.chapters.length;
+    const idx = book.chIdx;
+    document.getElementById('out-ch-counter').textContent = `Passage ${idx + 1} of ${total}`;
+    document.getElementById('out-prev-ch').disabled = idx <= 0;
+    document.getElementById('out-next-ch').disabled = idx >= total - 1;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const curPage = Math.floor(idx / PAGE_SIZE);
+    document.getElementById('passage-page-label').textContent = `Page ${curPage + 1} / ${totalPages} (50/page)`;
+    document.getElementById('page-prev-btn').disabled = curPage <= 0;
+    document.getElementById('page-next-btn').disabled = curPage >= totalPages - 1;
+    document.getElementById('ch-title').value = ch.title;
+
+    const list = document.getElementById('beat-list');
+    list.innerHTML = '';
+    const localLabels = getLabelsInChapter(ch);
+    ch.beats.forEach((beat, i) => {
+      const moveBtns = `<button class="order-btn" ${i === 0 ? 'disabled' : ''} onclick="moveTimelineBeat(${i}, -1)">↑</button><button class="order-btn" ${i === ch.beats.length - 1 ? 'disabled' : ''} onclick="moveTimelineBeat(${i}, 1)">↓</button>`;
+      if (beat.kind === 'label') {
+        list.innerHTML += `<div class="label-beat-card"><div class="label-beat-top"><span class="label-badge">🏷️ LABEL</span><input type="text" class="label-name-input" value="${escapeHtml(beat.labelName || '')}" onchange="editLabelBeat(${i}, this.value)"><div class="row-actions-inline">${moveBtns}<button class="icon-btn" onclick="delBeat(${i})">✕</button></div></div></div>`;
+        return;
+      }
+      if (beat.kind === 'goto') {
+        list.innerHTML += `<div class="goto-beat-card"><div class="goto-beat-top"><span class="goto-badge">↪ JUMP</span><select class="goto-select" onchange="updateGotoBeatField(${i}, 'targetLabel', this.value)">${localLabels.map(lbl => `<option value="${lbl}" ${slugifyLabel(beat.targetLabel) === lbl ? 'selected' : ''}>🏷️ ${lbl}</option>`).join('')}</select><div class="row-actions-inline">${moveBtns}<button class="icon-btn" onclick="delBeat(${i})">✕</button></div></div></div>`;
+        return;
+      }
+      if (beat.kind === 'choice') {
+        const opts = (beat.options || []).map((opt, oIdx) => `<div class="option-box"><div class="option-top"><span class="option-letter">Opt ${String.fromCharCode(65 + oIdx)}</span><input type="text" class="option-label-input" value="${escapeHtml(opt.label || '')}" oninput="updateChoiceOptionField(${i}, ${oIdx}, 'label', this.value)"><button class="icon-btn" onclick="deleteChoiceOption(${i}, ${oIdx})">✕</button></div><div class="option-route-row"><select class="option-route-select" onchange="updateChoiceOptionField(${i}, ${oIdx}, 'routeType', this.value)"><option value="continue" ${opt.routeType === 'continue' ? 'selected' : ''}>↳ Continue straight</option><option value="label" ${opt.routeType === 'label' ? 'selected' : ''}>↳ Jump to 🏷️ Label</option></select>${opt.routeType === 'label' ? `<select class="option-route-select" onchange="updateChoiceOptionField(${i}, ${oIdx}, 'targetLabel', this.value)">${localLabels.map(lbl => `<option value="${lbl}" ${slugifyLabel(opt.targetLabel) === lbl ? 'selected' : ''}>🏷️ ${lbl}</option>`).join('')}</select>` : ''}<button class="mini-pill" onclick="addOptionEffect(${i}, ${oIdx})">+ Stat</button></div><textarea class="option-reaction-input" rows="1" placeholder="Immediate reaction..." oninput="updateChoiceOptionField(${i}, ${oIdx}, 'reaction', this.value)">${escapeHtml(opt.reaction || '')}</textarea>${(opt.effects || []).map((eff, eIdx) => `<div class="effect-row"><input type="text" class="effect-var-input" value="${escapeHtml(eff.varName || '')}" onchange="updateOptionEffect(${i}, ${oIdx}, ${eIdx}, 'varName', this.value)"><select class="effect-op-select" onchange="updateOptionEffect(${i}, ${oIdx}, ${eIdx}, 'op', this.value)"><option value="+" ${eff.op === '+' ? 'selected' : ''}>+</option><option value="-" ${eff.op === '-' ? 'selected' : ''}>-</option><option value="=" ${eff.op === '=' ? 'selected' : ''}>=</option></select><input type="number" class="effect-val-input" value="${eff.val ?? 1}" oninput="updateOptionEffect(${i}, ${oIdx}, ${eIdx}, 'val', this.value)"><button class="icon-btn" onclick="deleteOptionEffect(${i}, ${oIdx}, ${eIdx})">✕</button></div>`).join('')}</div>`).join('');
+        list.innerHTML += `<div class="choice-beat-card"><div class="choice-beat-header"><span class="label-badge" style="color:var(--branch-text);border-color:var(--branch-border);">🔀 CHOICE</span><input type="text" class="choice-beat-title" value="${escapeHtml(beat.text || '')}" oninput="editBeat(${i}, this)"><div class="row-actions-inline">${moveBtns}<button class="icon-btn" onclick="delBeat(${i})">✕</button></div></div>${opts}<button class="mini-pill" style="width:100%;text-align:center;" onclick="addChoiceOption(${i})">+ Add Option</button></div>`;
+        return;
+      }
+      list.innerHTML += `<div class="beat-row ${i === ch.activeBeat ? 'active' : ''} ${beat.done ? 'done' : ''}"><button class="beat-dot" onclick="toggleDone(${i})"></button><textarea class="beat-textarea" rows="1" oninput="editBeat(${i}, this)">${escapeHtml(beat.text || '')}</textarea><div class="beat-actions"><div class="row-actions-inline">${moveBtns}</div><div class="row-actions-inline"><button class="icon-btn" onclick="goWriteBeat(${i})">✍️ Go</button><button class="icon-btn" onclick="delBeat(${i})">✕</button></div></div></div>`;
+    });
+  }
+
+  function renderLoreTab() {
+    const book = curBook();
+    document.getElementById('lore-book-heading').textContent = `${book.title} • Lore`;
+    const query = (document.getElementById('lore-search-input').value || '').toLowerCase().trim();
+    const listEl = document.getElementById('lore-list');
+    listEl.innerHTML = '';
+    book.loreGroups.forEach((group, gIdx) => {
+      const groupTitleMatch = (group.title || '').toLowerCase().includes(query);
+      const visibleItems = (group.items || []).map((item, iIdx) => ({ item, iIdx })).filter(({ item }) => !query || groupTitleMatch || (item.name || '').toLowerCase().includes(query) || (item.details || '').toLowerCase().includes(query)).slice(0, query ? 80 : 120);
+      if (query && !groupTitleMatch && visibleItems.length === 0) return;
+      const isCollapsed = query ? false : !!group.collapsed;
+      const groupEl = document.createElement('div');
+      groupEl.className = 'lore-group' + (isCollapsed ? ' collapsed' : '');
+      groupEl.innerHTML = `<div class="lore-group-header" onclick="toggleLoreGroup(${gIdx})"><span class="lore-caret">${isCollapsed ? '▶' : '▼'}</span><input type="text" class="lore-group-title-input" value="${escapeHtml(group.title || '')}" onclick="event.stopPropagation()" oninput="renameLoreGroup(${gIdx}, this.value)"><span class="lore-group-count">${(group.items || []).length}</span><button class="icon-btn" onclick="event.stopPropagation(); deleteLoreGroup(${gIdx})">✕</button></div>`;
+      const body = document.createElement('div');
+      body.className = 'lore-group-body';
+      visibleItems.forEach(({ item, iIdx }) => {
+        const itemCollapsed = query ? false : !!item.collapsed;
+        const card = document.createElement('div');
+        card.className = 'lore-item-card' + (itemCollapsed ? ' item-collapsed' : '');
+        card.innerHTML = `<div class="lore-item-top"><button class="item-toggle-btn" onclick="toggleLoreItemCollapse(${gIdx}, ${iIdx})">${itemCollapsed ? '▸' : '▾'}</button><select class="lore-type-select" onchange="updateLoreItemType(${gIdx}, ${iIdx}, this.value)">${LORE_TYPES.map(t => `<option value="${t}" ${item.type === t ? 'selected' : ''}>${LORE_ICONS[t]}</option>`).join('')}</select><input type="text" class="lore-name-input" value="${escapeHtml(item.name || '')}" oninput="updateLoreItemName(${gIdx}, ${iIdx}, this.value)"><button class="icon-btn" onclick="deleteLoreItem(${gIdx}, ${iIdx})">✕</button></div><div class="lore-item-body"><textarea class="lore-details-textarea" rows="3" oninput="updateLoreItemDetails(${gIdx}, ${iIdx}, this)">${escapeHtml(item.details || '')}</textarea><div class="lore-item-footer"><span class="hint-text">${escapeHtml(item.type)}</span><button class="mini-pill" onclick="openLoreExpandModal(${gIdx}, ${iIdx})">⤢ Expand</button></div></div>`;
+        body.appendChild(card);
+        if (!itemCollapsed) autoResize(card.querySelector('textarea'));
+      });
+      const addBtn = document.createElement('button');
+      addBtn.className = 'add-sub-btn';
+      addBtn.textContent = `+ Add to ${group.title || 'Group'}`;
+      addBtn.onclick = () => addLoreItem(gIdx);
+      body.appendChild(addBtn);
+      groupEl.appendChild(body);
+      listEl.appendChild(groupEl);
+    });
+  }
+
+  function renderBackupTab() { applyTheme(); document.getElementById('api-key-input').value = apiKey; updateKeyStatus(); }
+
+  function renderActiveTabOnly() {
+    updateTopBadge();
+    const active = getActiveTabName();
+    if (active === 'shelf') renderShelfTab();
+    else if (active === 'write') renderWriteTab();
+    else if (active === 'outline') renderOutlineTab();
+    else if (active === 'lore') renderLoreTab();
+    else if (active === 'map') renderMapTab();
+    else if (active === 'backup') renderBackupTab();
+  }
+
+  function setShelfFilter(tag) { activeShelfFilter = tag; renderShelfTab(); }
+  function openBook(idx) { flushBookToStorage(); shelfIdx.bookIdx = idx; activeBookCache = null; activeBookIdCache = null; try { localStorage.setItem('storyLib_index_v1', JSON.stringify(shelfIdx)); } catch {} switchTab('write'); }
+  function openBookModal(idx) {
+    editingBookIdx = idx;
+    const delBtn = document.getElementById('del-book-btn');
+    delBtn.classList.remove('confirming');
+    if (idx === -1) { document.getElementById('book-modal-title').textContent = 'New Book'; document.getElementById('book-title-input').value = ''; document.getElementById('book-tag-input').value = 'Draft'; selectedBookColor = BOOK_COLORS[shelfIdx.books.length % BOOK_COLORS.length]; delBtn.style.display = 'none'; }
+    else { const m = shelfIdx.books[idx]; document.getElementById('book-modal-title').textContent = 'Edit Book'; document.getElementById('book-title-input').value = m.title; document.getElementById('book-tag-input').value = m.tag || ''; selectedBookColor = m.color || BOOK_COLORS[0]; delBtn.style.display = 'block'; }
+    renderColorPicker();
+    document.getElementById('book-backdrop').classList.add('open');
+  }
+  function closeBookModal(e) { if (!e || e.target.id === 'book-backdrop') document.getElementById('book-backdrop').classList.remove('open'); }
+  function renderColorPicker() { document.getElementById('book-color-picker').innerHTML = BOOK_COLORS.map(c => `<div class="color-swatch ${c === selectedBookColor ? 'selected' : ''}" style="background:${c}" onclick="selectBookColor('${c}')"></div>`).join(''); }
+  function selectBookColor(c) { selectedBookColor = c; renderColorPicker(); }
+  function saveBookDetails() {
+    const title = document.getElementById('book-title-input').value.trim() || `Book ${shelfIdx.books.length + 1}`;
+    const tag = document.getElementById('book-tag-input').value.trim() || 'Draft';
+    if (editingBookIdx === -1) {
+      const id = Date.now();
+      const newBook = { id, title, tag, color: selectedBookColor, updatedAt: Date.now(), chIdx: 0, chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", rawPassage: "", dirty: true, beats: [] }], loreGroups: [], playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} } };
+      shelfIdx.books.push({ id, title, tag, color: selectedBookColor, updatedAt: newBook.updatedAt, chCount: 1, wordCount: 0 });
+      shelfIdx.bookIdx = shelfIdx.books.length - 1;
+      activeBookCache = newBook; activeBookIdCache = id;
+      flushBookToStorage(); closeBookModal(); switchTab('outline');
+    } else {
+      const b = loadFullBookByMeta(shelfIdx.books[editingBookIdx]);
+      b.title = title; b.tag = tag; b.color = selectedBookColor;
+      activeBookCache = b; activeBookIdCache = b.id;
+      flushBookToStorage(); closeBookModal(); renderActiveTabOnly();
+    }
+  }
+  function handleDeleteBook() {
+    const btn = document.getElementById('del-book-btn');
+    if (!btn.classList.contains('confirming')) { btn.classList.add('confirming'); btn.textContent = 'Tap again to permanently delete'; clearTimeout(deleteBookConfirmTimer); deleteBookConfirmTimer = setTimeout(() => { btn.classList.remove('confirming'); btn.textContent = 'Delete Entire Book'; }, 3500); return; }
+    const targetMeta = shelfIdx.books[editingBookIdx];
+    try { localStorage.removeItem(getBookStorageKey(targetMeta.id)); } catch {}
+    if (shelfIdx.books.length <= 1) {
+      const freshId = Date.now();
+      const freshBook = { id: freshId, title: "My First Book", tag: "Draft", color: BOOK_COLORS[0], updatedAt: Date.now(), chIdx: 0, chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", rawPassage: "", dirty: true, beats: [] }], loreGroups: [], playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} } };
+      shelfIdx.books = [{ id: freshId, title: freshBook.title, tag: freshBook.tag, color: freshBook.color, updatedAt: freshBook.updatedAt, chCount: 1, wordCount: 0 }];
+      shelfIdx.bookIdx = 0; activeBookCache = freshBook; activeBookIdCache = freshId; flushBookToStorage();
+    } else {
+      shelfIdx.books.splice(editingBookIdx, 1); shelfIdx.bookIdx = Math.max(0, Math.min(shelfIdx.bookIdx, shelfIdx.books.length - 1));
+      activeBookCache = null; activeBookIdCache = null; try { localStorage.setItem('storyLib_index_v1', JSON.stringify(shelfIdx)); } catch {}
+    }
+    closeBookModal(); renderActiveTabOnly();
+  }
+
+  function toggleLoreItemCollapse(gIdx, iIdx) { curBook().loreGroups[gIdx].items[iIdx].collapsed = !curBook().loreGroups[gIdx].items[iIdx].collapsed; persist(); renderLoreTab(); }
+  function openLoreExpandModal(gIdx, iIdx) { expandedLoreTarget = { gIdx, iIdx }; const item = curBook().loreGroups[gIdx].items[iIdx]; document.getElementById('lore-expand-title').textContent = item.name || 'Entry'; document.getElementById('lore-expand-textarea').value = item.details || ''; document.getElementById('lore-expand-backdrop').classList.add('open'); }
+  function syncExpandedLoreText(val) { if (!expandedLoreTarget) return; curBook().loreGroups[expandedLoreTarget.gIdx].items[expandedLoreTarget.iIdx].details = val; persist(); }
+  function closeLoreExpandModal(e) { if (!e || e.target.id === 'lore-expand-backdrop') { document.getElementById('lore-expand-backdrop').classList.remove('open'); expandedLoreTarget = null; renderLoreTab(); } }
+  function addLoreGroup() { curBook().loreGroups.push({ id: Date.now(), title: "", collapsed: false, items: [] }); persist(); renderLoreTab(); }
+  function renameLoreGroup(gIdx, val) { curBook().loreGroups[gIdx].title = val; persist(); }
+  function toggleLoreGroup(gIdx) { curBook().loreGroups[gIdx].collapsed = !curBook().loreGroups[gIdx].collapsed; persist(); renderLoreTab(); }
+  function toggleAllLoreGroups() { const anyOpen = curBook().loreGroups.some(g => !g.collapsed); curBook().loreGroups.forEach(g => g.collapsed = anyOpen); persist(); renderLoreTab(); }
+  function deleteLoreGroup(gIdx) { curBook().loreGroups.splice(gIdx, 1); persist(); renderLoreTab(); }
+  function addLoreItem(gIdx) { curBook().loreGroups[gIdx].collapsed = false; curBook().loreGroups[gIdx].items.push({ type: 'Character', name: '', details: '', chapterIdx: -1, collapsed: false, shifts: [] }); persist(); renderLoreTab(); }
+  function updateLoreItemType(gIdx, iIdx, val) { curBook().loreGroups[gIdx].items[iIdx].type = val; persist(); renderLoreTab(); }
+  function updateLoreItemName(gIdx, iIdx, val) { curBook().loreGroups[gIdx].items[iIdx].name = val; persist(); }
+  function updateLoreItemDetails(gIdx, iIdx, el) { curBook().loreGroups[gIdx].items[iIdx].details = el.value; autoResize(el); persist(); }
+  function deleteLoreItem(gIdx, iIdx) { curBook().loreGroups[gIdx].items.splice(iIdx, 1); persist(); renderLoreTab(); }
+
+  function stepChapter(delta) { const book = curBook(); const next = book.chIdx + delta; if (next < 0 || next >= book.chapters.length) return; book.chIdx = next; persist(); renderActiveTabOnly(); }
+  function addChapter() { const book = curBook(); book.chapters.push({ title: `Passage ${book.chapters.length + 1}`, activeBeat: 0, note: "", text: "", rawPassage: "", dirty: true, beats: [] }); book.chIdx = book.chapters.length - 1; persist(); renderOutlineTab(); }
+  function resetDeleteButtons() { clearTimeout(deleteConfirmTimer); const b1 = document.getElementById('del-ch-outline-btn'); const b2 = document.getElementById('del-ch-save-btn'); if (b1) { b1.classList.remove('confirming'); b1.textContent = 'Delete Passage'; } if (b2) { b2.classList.remove('confirming'); b2.textContent = 'Delete Current Passage'; } }
+  function handleDeleteChapter(btnId) {
+    const book = curBook(); const btn = document.getElementById(btnId);
+    if (!btn.classList.contains('confirming')) { btn.classList.add('confirming'); btn.textContent = 'Tap again to delete'; clearTimeout(deleteConfirmTimer); deleteConfirmTimer = setTimeout(resetDeleteButtons, 3500); return; }
+    resetDeleteButtons();
+    if (book.chapters.length <= 1) { book.chapters[0] = { title: "Chapter 1", activeBeat: 0, note: "", text: "", rawPassage: "", dirty: true, beats: [] }; book.chIdx = 0; }
+    else { book.chapters.splice(book.chIdx, 1); book.chIdx = Math.max(0, book.chIdx - 1); }
+    persist(); renderActiveTabOnly();
+  }
+  function renameChapter(val) { curCh().title = val; curCh().dirty = true; persist(); updateTopBadge(); }
+  function toggleDone(i) { curCh().beats[i].done = !curCh().beats[i].done; persist(); renderOutlineTab(); }
+  function delBeat(i) { const ch = curCh(); ch.dirty = true; ch.beats.splice(i, 1); if (ch.activeBeat >= ch.beats.length) ch.activeBeat = Math.max(0, ch.beats.length - 1); persist(); renderOutlineTab(); }
+  function goWriteBeat(i) { curCh().activeBeat = i; persist(); switchTab('write'); }
+  function handleBarClick() { const ch = curCh(); if (!ch.beats || ch.beats.length === 0) { switchTab('outline'); addBeat('story'); } else document.getElementById('thin-beat-bar').classList.toggle('expanded'); }
+  function nextBeat() { const ch = curCh(); if (ch.beats && ch.beats.length > 1) { ch.activeBeat = (ch.activeBeat + 1) % ch.beats.length; persist(); renderWriteTab(); } }
+  function saveText() { curCh().text = document.getElementById('editor').value; curCh().dirty = true; persist(); updateWords(); }
+  function updateWords() { const t = document.getElementById('editor').value.trim(); document.getElementById('word-count').textContent = (t ? t.split(/\s+/).length : 0) + 'w'; }
+
+  function openConditionModal() { document.getElementById('cond-backdrop').classList.add('open'); }
+  function closeConditionModal(e) { if (!e || e.target.id === 'cond-backdrop') document.getElementById('cond-backdrop').classList.remove('open'); }
+  function insertConditionBlock() {
+    const vName = document.getElementById('cond-var-input').value.trim() || 'trust';
+    const op = document.getElementById('cond-op-select').value;
+    const val = document.getElementById('cond-val-input').value || '1';
+    const trueTxt = document.getElementById('cond-true-text').value.trim() || 'True line...';
+    const falseTxt = document.getElementById('cond-false-text').value.trim();
+    ensureVariableInLore(curBook(), vName);
+    const block = falseTxt ? `\n\n[IF ${vName} ${op} ${val}]\n${trueTxt}\n[ELSE]\n${falseTxt}\n[ENDIF]\n\n` : `\n\n[IF ${vName} ${op} ${val}]\n${trueTxt}\n[ENDIF]\n\n`;
+    const ed = document.getElementById('editor');
+    ed.value += block; curCh().text = ed.value; curCh().dirty = true; persist(); updateWords(); closeConditionModal();
+  }
+  function insertChoiceTemplate() { const ed = document.getElementById('editor'); ed.value += `\n\n[CHOICE]\n* Option A (trust +1)\n  Reaction...\n* Option B\n  Reaction...\n[ENDCHOICE]\n\n`; curCh().text = ed.value; curCh().dirty = true; persist(); updateWords(); }
+  function insertLabelTemplate() { const ed = document.getElementById('editor'); ed.value += `\n\n[LABEL: scene_anchor]\n`; curCh().text = ed.value; curCh().dirty = true; persist(); updateWords(); }
+  function insertGotoTemplate() { const ed = document.getElementById('editor'); ed.value += `\n[GOTO: merge_point]\n`; curCh().text = ed.value; curCh().dirty = true; persist(); updateWords(); }
+
+  function parseInlineChoiceBlock(blockText) {
+    const lines = blockText.split(/\r?\n/); const options = []; let currentOpt = null;
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('* ')) {
+        if (currentOpt) options.push(currentOpt);
+        let rest = trimmed.slice(2).trim(); let gotoLabel = '';
+        const lblGotoMatch = rest.match(/->\s*\[GOTO:\s*([^\]]+)\]/i);
+        if (lblGotoMatch) { gotoLabel = slugifyLabel(lblGotoMatch[1]); rest = rest.replace(lblGotoMatch[0], '').trim(); }
+        const effects = [];
+        const effMatch = rest.match(/\(([^)]+)\)\s*$/);
+        if (effMatch) { effMatch[1].split(',').forEach(part => { const m = part.trim().match(/^(.+?)\s*(\+|-|=)\s*(-?\d+)$/); if (m) effects.push({ varName: m[1].trim(), op: m[2], val: Number(m[3]) }); }); rest = rest.replace(effMatch[0], '').trim(); }
+        currentOpt = { label: rest, effects, gotoLabel, reactionLines: [] };
+      } else if (currentOpt && trimmed.length > 0) currentOpt.reactionLines.push(trimmed);
+    });
+    if (currentOpt) options.push(currentOpt);
+    return options;
+  }
+
+  function togglePlaytest() { isPlaytestMode = !isPlaytestMode; renderWriteTab(); }
+  function renderPlaytestView() {
+    const book = curBook(); const ch = curCh(); const vars = getAllBookVariables(book); const keys = Object.keys(vars).slice(0, 12);
+    document.getElementById('playtest-stats-bar').innerHTML = keys.map(k => `<span class="stat-chip">${escapeHtml(k)}: <strong>${vars[k]}</strong></span>`).join('');
+    document.getElementById('playtest-prose').textContent = (ch.text || '').replace(/\[CHOICE\][\s\S]*?\[ENDCHOICE\]/gi, '').trim() || '(Empty)';
+    document.getElementById('playtest-choices').innerHTML = book.chIdx + 1 < book.chapters.length ? `<button class="playtest-choice-btn" onclick="stepChapter(1)">Continue → ${escapeHtml(chapterLabel(book, book.chIdx + 1))}</button>` : '';
+  }
+
+  function openLorePeek() { renderLorePeekList(); document.getElementById('lore-peek-backdrop').classList.add('open'); }
+  function closeLorePeek(e) { if (!e || e.target.id === 'lore-peek-backdrop') document.getElementById('lore-peek-backdrop').classList.remove('open'); }
+  function renderLorePeekList() {
+    const book = curBook(); const q = (document.getElementById('peek-lore-search').value || '').toLowerCase().trim();
+    const c = document.getElementById('peek-lore-list'); c.innerHTML = ''; let shown = 0;
+    book.loreGroups.forEach(g => (g.items || []).forEach(item => {
+      if (shown >= 30 || (q && !(item.name || '').toLowerCase().includes(q))) return; shown++;
+      c.innerHTML += `<div class="peek-lore-item"><div class="peek-lore-head">${escapeHtml(item.name || '')}</div><div class="peek-lore-body">${escapeHtml(item.details || '')}</div></div>`;
+    }));
+  }
+
+  async function callAiProvider(messages, maxTokens = 240) {
+    if (!apiKey) throw new Error("No API key saved.");
+    const isGroq = apiKey.startsWith('gsk_');
+    const res = await fetch(isGroq ? "https://api.groq.com/openai/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+      body: JSON.stringify({ model: isGroq ? "llama-3.3-70b-versatile" : "openrouter/free", messages, temperature: 0.85, max_tokens: maxTokens })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json?.error?.message || `HTTP ${res.status}`);
+    return { text: json.choices[0].message.content.trim(), provider: isGroq ? "GROQ" : "OPENROUTER" };
+  }
+  async function testAiConnection() { const s = document.getElementById('ai-status-text'); try { const r = await callAiProvider([{ role: "user", content: "Reply ONLY: READY" }], 10); s.textContent = `✅ Connected to ${r.provider}!`; } catch (e) { s.textContent = `❌ ${e.message}`; } }
+  async function openHelper() {
+    document.getElementById('backdrop').classList.add('open');
+    const draft = (curCh().text || '').trim().slice(-1200);
+    if (!apiKey) { document.getElementById('helper-tag').textContent = "OFFLINE"; document.getElementById('prompt-text').textContent = "Add a free key in Save for AI ideas."; currentContinuation = "The scene shifted."; document.getElementById('starter-text').textContent = currentContinuation; document.getElementById('starter-box').style.display = 'block'; return; }
+    const r = await callAiProvider([{ role: "system", content: "Reply with ANALYSIS: <1 sentence> then NEXT_LINES: <2 story sentences>." }, { role: "user", content: draft || "Blank" }]);
+    const p = r.text.split(/NEXT_LINES\s*:/i);
+    document.getElementById('helper-tag').textContent = r.provider;
+    document.getElementById('prompt-text').textContent = (p[0] || '').replace(/ANALYSIS\s*:/i, '').trim();
+    currentContinuation = (p[1] || r.text).trim();
+    document.getElementById('starter-text').textContent = currentContinuation;
+    document.getElementById('starter-box').style.display = 'block';
+  }
+  function refreshHelper() { openHelper(); }
+  function closeHelper(e) { if (!e || e.target.id === 'backdrop') document.getElementById('backdrop').classList.remove('open'); }
+  function insertStarter() { const ed = document.getElementById('editor'); ed.value += (ed.value && !/\s$/.test(ed.value) ? ' ' : '') + currentContinuation; curCh().text = ed.value; curCh().dirty = true; persist(); renderWriteTab(); closeHelper(); }
+  function insertSkip() { const ed = document.getElementById('editor'); ed.value += `\n\n[Write later]\n\n`; curCh().text = ed.value; curCh().dirty = true; persist(); renderWriteTab(); closeHelper(); }
+  function toggleDumpBox() { const box = document.getElementById('dump-box'); box.classList.toggle('show'); document.getElementById('dump-save-btn').style.display = box.classList.contains('show') ? 'block' : 'none'; box.value = curCh().note || ''; }
+  function saveDump() { curCh().note = document.getElementById('dump-box').value; persist(); renderWriteTab(); closeHelper(); }
+  function clearNote() { curCh().note = ""; persist(); renderWriteTab(); }
+
+  function copyToClipboard(text, label) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(label + ' copied!')); }
+  function copyStory() { copyToClipboard(buildStoryTextForBook(curBook()), 'Story'); }
+  function copyOutline() { copyToClipboard(buildOutlineTextForBook(curBook()), 'Outline'); }
+  function copyLore() { copyToClipboard(buildLoreTextForBook(curBook()), 'Lore'); }
+  function importPastedBeats() { const b = document.getElementById('paste-import-box'); if (!b.value.trim()) return; curCh().dirty = true; b.value.trim().split(/\r?\n/).filter(Boolean).forEach(l => curCh().beats.push({ kind: 'story', text: l.trim(), done: false })); b.value = ''; persist(); switchTab('outline'); }
+  function importPastedStory() { const b = document.getElementById('paste-import-box'); if (!b.value.trim()) return; curCh().text = curCh().text ? `${curCh().text}\n\n${b.value.trim()}` : b.value.trim(); curCh().dirty = true; b.value = ''; persist(); switchTab('write'); }
+
+  function download(name, content, type, subFolder = "") {
+    if (window.AndroidStorage && window.AndroidStorage.saveFile) { window.AndroidStorage.saveFile(subFolder, name, content, false); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], {type})); a.download = name; a.click();
+  }
+  function exportTxt() { flushBookToStorage(); const f = safeFolderName(curBook().title); download(`${f}_Story.txt`, buildStoryTextForBook(curBook()), 'text/plain', f); }
+  function exportOutlineTxt() { flushBookToStorage(); const f = safeFolderName(curBook().title); download(`${f}_Outline.txt`, buildOutlineTextForBook(curBook()), 'text/plain', f); }
+  function exportJson() { syncAllToFolders(false); }
+  function importJson(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const p = JSON.parse(ev.target.result);
+        if (p && Array.isArray(p.chapters)) {
+          const id = Date.now();
+          const b = Object.assign({ id, title: "Imported Book", tag: "Draft", color: BOOK_COLORS[0], updatedAt: Date.now(), chIdx: 0, loreGroups: [], playState: { vars: {}, activeLabel: '', inlineChoicesMade: {} } }, p, { id });
+          normalizeBookData(b);
+          localStorage.setItem(getBookStorageKey(id), JSON.stringify(b));
+          shelfIdx.books.push({ id, title: b.title, tag: b.tag, color: b.color, updatedAt: b.updatedAt, chCount: b.chapters.length, wordCount: 0 });
+          shelfIdx.bookIdx = shelfIdx.books.length - 1;
+          activeBookCache = b; activeBookIdCache = id;
+          localStorage.setItem('storyLib_index_v1', JSON.stringify(shelfIdx));
+          switchTab('shelf');
+        }
+      } catch { alert("Invalid JSON file."); }
+    };
+    r.readAsText(f); e.target.value = '';
+  }
+
+  renderActiveTabOnly();
+</script>
+</body>
+</html>
