@@ -27,6 +27,7 @@ android {
         release {
             signingConfig signingConfigs.release
             minifyEnabled false
+            cruncherEnabled = false
         }
     }
 }
