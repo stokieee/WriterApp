@@ -26,8 +26,22 @@ jobs:
       - name: Normalize App Icon to True PNG
         run: |
           if [ -f app/src/main/res/drawable/ic_launcher.png ]; then
-            ffmpeg -y -i app/src/main/res/drawable/ic_launcher.png -pix_fmt rgba app/src/main/res/drawable/ic_launcher_fixed.png
-            mv app/src/main/res/drawable/ic_launcher_fixed.png app/src/main/res/drawable/ic_launcher.png
+            cat << 'EOF' > FixIcon.java
+          import javax.imageio.ImageIO;
+          import java.awt.image.BufferedImage;
+          import java.io.File;
+          public class FixIcon {
+              public static void main(String[] args) throws Exception {
+                  File f = new File("app/src/main/res/drawable/ic_launcher.png");
+                  BufferedImage img = ImageIO.read(f);
+                  if (img != null) {
+                      ImageIO.write(img, "png", f);
+                  }
+              }
+          }
+          EOF
+            java FixIcon.java
+            rm FixIcon.java
           fi
 
       - name: Generate Consistent Signing Key
