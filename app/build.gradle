@@ -10,12 +10,22 @@ android {
         applicationId "com.mybookshelf.storyhelper"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("../release.keystore")
+            storePassword "storyhelperpass"
+            keyAlias "storyhelper"
+            keyPassword "storyhelperpass"
+        }
     }
 
     buildTypes {
-        debug {
+        release {
+            signingConfig signingConfigs.release
             minifyEnabled false
         }
     }
