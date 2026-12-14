@@ -74,12 +74,13 @@
   /* BOOKSHELF HOME SCREEN */
   .shelf-header {
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: 14px; gap: 8px;
   }
   .shelf-title { font-size: 22px; font-weight: 800; margin: 0; }
   .new-book-btn {
     background: var(--accent); color: #fff; border: none; border-radius: 10px;
     padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
   }
 
   .filter-strip {
@@ -126,7 +127,7 @@
   }
   .color-swatch.selected { border-color: var(--text); transform: scale(1.1); }
 
-  /* STORY BIBLE / LORE SCREEN */
+  /* GROUPED & COLLAPSIBLE STORY BIBLE / LORE SCREEN */
   .lore-search {
     width: 100%; border: 1px solid var(--border); border-radius: 10px;
     padding: 10px 12px; font-size: 14px; background: var(--card); color: var(--text);
@@ -134,29 +135,109 @@
   }
   .lore-search:focus { outline: none; border-color: var(--accent); }
 
-  .lore-card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 12px; margin-bottom: 10px;
+  .lore-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 12px;
   }
-  .lore-top {
-    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+
+  .lore-group {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .lore-group-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 12px; background: var(--bar-bg); cursor: pointer;
+    user-select: none;
+  }
+  .lore-caret {
+    font-size: 12px; color: var(--muted); width: 16px; text-align: center;
+    flex-shrink: 0;
+  }
+  .lore-group-title-input {
+    flex: 1; min-width: 0; border: none; background: transparent;
+    font-size: 15.5px; font-weight: 800; color: var(--text); padding: 2px 4px;
+  }
+  .lore-group-title-input:focus { outline: none; border-bottom: 1px solid var(--accent); }
+  .lore-group-count {
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+    background: var(--card); padding: 2px 8px; border-radius: 10px;
+    border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .order-btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 6px; padding: 3px 7px; font-size: 12px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .order-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .lore-group-body {
+    padding: 10px 12px 12px; border-top: 1px solid var(--border);
+  }
+  .lore-group.collapsed .lore-group-body { display: none; }
+
+  .lore-item-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 11px; margin-bottom: 10px;
+  }
+  .lore-item-top {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
   }
   .lore-type-select {
-    border: 1px solid var(--border); background: var(--bar-bg); color: var(--text);
-    border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700;
-    flex-shrink: 0;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 7px; padding: 3px 6px; font-size: 11.5px; font-weight: 700;
+    flex-shrink: 0; max-width: 105px;
   }
   .lore-name-input {
     flex: 1; min-width: 0; border: none; background: transparent;
-    font-size: 16px; font-weight: 700; color: var(--text); padding: 2px 4px;
+    font-size: 15px; font-weight: 700; color: var(--text); padding: 2px 4px;
   }
   .lore-name-input:focus { outline: none; border-bottom: 1px solid var(--accent); }
   .lore-details-textarea {
-    width: 100%; border: none; background: transparent; font-size: 14.5px;
+    width: 100%; border: none; background: transparent; font-size: 14px;
     line-height: 1.5; color: var(--text); padding: 2px 0; resize: none;
-    overflow: hidden; min-height: 24px; word-wrap: break-word;
+    overflow: hidden; min-height: 22px; word-wrap: break-word;
   }
   .lore-details-textarea:focus { outline: none; }
+
+  /* Progression / Shift Timeline inside Lore Cards */
+  .shifts-box {
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+  }
+  .shift-row {
+    display: flex; align-items: flex-start; gap: 6px;
+    margin-bottom: 6px; font-size: 12.5px;
+  }
+  .shift-ch-select {
+    border: 1px solid var(--accent-border); background: var(--accent-soft);
+    color: var(--accent-text); border-radius: 6px; padding: 3px 5px;
+    font-size: 11px; font-weight: 700; flex-shrink: 0; max-width: 95px;
+  }
+  .shift-text-input {
+    flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--border);
+    background: transparent; color: var(--text); font-size: 12.5px;
+    padding: 2px 4px;
+  }
+  .shift-text-input:focus { outline: none; border-bottom-color: var(--accent); }
+
+  .lore-item-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border);
+    gap: 6px; flex-wrap: wrap;
+  }
+  .footer-meta-group {
+    display: flex; align-items: center; gap: 5px;
+  }
+  .move-group-select {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 6px; padding: 3px 6px; font-size: 11.5px; font-weight: 600;
+    max-width: 135px;
+  }
+
+  .add-sub-btn {
+    width: 100%; padding: 9px; border: 1px dashed var(--border); background: none;
+    border-radius: 8px; color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; margin-top: 2px;
+  }
 
   /* Chapter Navigator Bar (Outline Tab) */
   .ch-nav-bar {
@@ -177,13 +258,24 @@
   /* Clean Outline Screen */
   .outline-title-row {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; margin-bottom: 14px;
+    gap: 10px; margin-bottom: 10px;
   }
   .clean-input {
     flex: 1; min-width: 0; border: none; background: transparent; font-size: 20px;
     font-weight: 700; color: var(--text); padding: 4px 0;
   }
   .clean-input:focus { outline: none; }
+
+  .ch-events-strip {
+    background: var(--accent-soft); border: 1px solid var(--accent-border);
+    border-radius: 10px; padding: 9px 12px; margin-bottom: 14px;
+    font-size: 12.5px; color: var(--text);
+  }
+  .ch-events-title {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    color: var(--accent-text); display: block; margin-bottom: 4px;
+  }
+  .ch-event-line { margin: 3px 0; line-height: 1.4; }
 
   .beat-row {
     display: flex; align-items: flex-start; gap: 10px;
@@ -345,15 +437,32 @@
   }
   .dump-area.show { display: block; }
 
-  .peek-lore-item {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px 12px; margin-bottom: 8px;
+  /* Quick-Peek Collapsible Groups */
+  .peek-group {
+    border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px;
+    overflow: hidden; background: var(--bg);
   }
+  .peek-group-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 12px; background: var(--bar-bg); font-size: 13.5px;
+    font-weight: 800; color: var(--text); cursor: pointer;
+  }
+  .peek-group-body { padding: 8px 10px; }
+  .peek-group.collapsed .peek-group-body { display: none; }
+  .peek-lore-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; margin-bottom: 6px;
+  }
+  .peek-lore-item:last-child { margin-bottom: 0; }
   .peek-lore-head {
-    font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px;
+    font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px;
   }
   .peek-lore-body {
-    font-size: 13.5px; color: var(--muted); white-space: pre-wrap; line-height: 1.45;
+    font-size: 13px; color: var(--muted); white-space: pre-wrap; line-height: 1.45;
+  }
+  .peek-shift-list {
+    margin-top: 5px; padding-top: 4px; border-top: 1px dashed var(--border);
+    font-size: 12px; color: var(--accent-text);
   }
 </style>
 </head>
@@ -425,6 +534,9 @@
       <button class="nudge-btn" onclick="openLorePeek()">📖 Lore</button>
     </div>
 
+    <!-- Linked Lore Events & Character Shifts for this Chapter -->
+    <div class="ch-events-strip" id="ch-events-strip" style="display:none;"></div>
+
     <div id="beat-list"></div>
     <button class="add-beat-btn" onclick="addBeat()">+ Add Beat</button>
 
@@ -434,16 +546,20 @@
     </div>
   </div>
 
-  <!-- SCREEN 3: STORY BIBLE / LORE (CHARACTERS, PLACES, EVENTS, VARIABLES) -->
+  <!-- SCREEN 3: GROUPED & COLLAPSIBLE STORY BIBLE / LORE -->
   <div class="screen" id="screen-lore">
     <div class="shelf-header" style="margin-bottom:10px;">
       <h2 style="font-size:19px; font-weight:800; margin:0;" id="lore-book-heading">Story Bible</h2>
-      <button class="new-book-btn" onclick="addLoreItem()">+ Add Entry</button>
+      <button class="new-book-btn" onclick="addLoreGroup()">+ New Group</button>
     </div>
 
-    <input type="text" class="lore-search" id="lore-search-input" placeholder="Search characters, places, events, rules..." oninput="renderLore()">
+    <input type="text" class="lore-search" id="lore-search-input" placeholder="Search families, towns, characters, events, chapters..." oninput="renderLore()">
 
-    <div class="filter-strip" id="lore-filters"></div>
+    <div class="lore-toolbar">
+      <span class="hint-text" style="margin:0;">Tap group header to furl / unfurl</span>
+      <button class="mini-pill" id="toggle-all-lore-btn" onclick="toggleAllLoreGroups()">Furl All</button>
+    </div>
+
     <div id="lore-list"></div>
   </div>
 
@@ -527,11 +643,11 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <strong style="font-size:16px;">📖 Story Bible Quick-Peek</strong>
         <div style="display:flex; gap:6px;">
-          <button class="mini-pill" onclick="closeLorePeek(); switchTab('lore'); addLoreItem();">+ Add</button>
+          <button class="mini-pill" onclick="closeLorePeek(); switchTab('lore');">+ Edit Lore</button>
           <button class="mini-pill" onclick="closeLorePeek()">✕</button>
         </div>
       </div>
-      <input type="text" class="lore-search" id="peek-lore-search" placeholder="Filter by name, place, event..." oninput="renderLorePeekList()">
+      <input type="text" class="lore-search" id="peek-lore-search" placeholder="Filter by group, name, place, event..." oninput="renderLorePeekList()">
       <div id="peek-lore-list"></div>
     </div>
   </div>
@@ -564,18 +680,36 @@
 
 <script>
   const BOOK_COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0d9488'];
-  const LORE_TYPES = ['Character', 'Place', 'Event', 'Variable'];
+  const LORE_TYPES = ['Character', 'Place', 'Event', 'Variable', 'Note'];
   const LORE_ICONS = {
     'Character': '👤 Character',
     'Place': '📍 Place',
-    'Event': '⚡ Event / Moment',
-    'Variable': '🧩 Variable / Rule'
+    'Event': '⚡ Event',
+    'Variable': '🧩 Variable',
+    'Note': '📝 Note'
   };
+
+  function normalizeBookLore(book) {
+    if (!Array.isArray(book.loreGroups)) {
+      const oldFlat = Array.isArray(book.lore) ? book.lore : [];
+      book.loreGroups = oldFlat.length > 0
+        ? [{ id: Date.now(), title: "General Notes", collapsed: false, items: oldFlat }]
+        : [];
+      delete book.lore;
+    }
+    book.loreGroups.forEach(g => {
+      if (!Array.isArray(g.items)) g.items = [];
+      g.items.forEach(item => {
+        if (!Array.isArray(item.shifts)) item.shifts = [];
+        if (typeof item.chapterIdx !== 'number') item.chapterIdx = -1;
+      });
+    });
+  }
 
   function loadLibrary() {
     const savedLib = JSON.parse(localStorage.getItem('storyLibrary_v1'));
     if (savedLib && Array.isArray(savedLib.books) && savedLib.books.length > 0) {
-      savedLib.books.forEach(b => { if (!Array.isArray(b.lore)) b.lore = []; });
+      savedLib.books.forEach(normalizeBookLore);
       return savedLib;
     }
     const legacyV3 = JSON.parse(localStorage.getItem('cleanStoryApp_v3'));
@@ -590,7 +724,7 @@
           updatedAt: Date.now(),
           chIdx: legacyV3.chIdx || 0,
           chapters: legacyV3.chapters,
-          lore: []
+          loreGroups: []
         }]
       };
     }
@@ -610,14 +744,13 @@
           text: "",
           beats: []
         }],
-        lore: []
+        loreGroups: []
       }]
     };
   }
 
   let lib = loadLibrary();
   let activeShelfFilter = "All";
-  let activeLoreFilter = "All";
   let editingBookIdx = -1;
   let selectedBookColor = BOOK_COLORS[0];
 
@@ -637,12 +770,17 @@
   }
   function curBook() {
     const b = lib.books[lib.bookIdx];
-    if (!Array.isArray(b.lore)) b.lore = [];
+    normalizeBookLore(b);
     return b;
   }
   function curCh() {
     const b = curBook();
     return b.chapters[b.chIdx];
+  }
+
+  function chapterLabel(book, idx) {
+    if (idx < 0 || idx >= book.chapters.length) return "";
+    return book.chapters[idx].title || `Ch ${idx + 1}`;
   }
 
   function applyTheme() {
@@ -733,6 +871,7 @@
     listEl.innerHTML = '';
 
     lib.books.forEach((book, idx) => {
+      normalizeBookLore(book);
       const bookTag = (book.tag || 'Uncategorized').trim();
       if (activeShelfFilter !== 'All' && bookTag !== activeShelfFilter) return;
 
@@ -741,7 +880,7 @@
         return sum + (t ? t.split(/\s+/).length : 0);
       }, 0);
       const chCount = book.chapters.length;
-      const loreCount = (book.lore || []).length;
+      const loreCount = book.loreGroups.reduce((sum, g) => sum + (g.items ? g.items.length : 0), 0);
       const isCurrent = idx === lib.bookIdx;
 
       const card = document.createElement('div');
@@ -752,7 +891,7 @@
         <div class="book-info">
           <span class="book-tag-pill">${bookTag}${isCurrent ? ' • Open' : ''}</span>
           <div class="book-name">${book.title || 'Untitled Book'}</div>
-          <div class="book-meta">${chCount} ch • ${totalWords} words • ${loreCount} lore notes</div>
+          <div class="book-meta">${chCount} ch • ${totalWords} words • ${loreCount} lore items</div>
         </div>
         <button class="book-edit-btn" onclick="event.stopPropagation(); openBookModal(${idx})">Edit</button>
       `;
@@ -829,7 +968,7 @@
         updatedAt: Date.now(),
         chIdx: 0,
         chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] }],
-        lore: []
+        loreGroups: []
       });
       lib.bookIdx = lib.books.length - 1;
       persist();
@@ -870,7 +1009,7 @@
         updatedAt: Date.now(),
         chIdx: 0,
         chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", beats: [] }],
-        lore: []
+        loreGroups: []
       };
       lib.bookIdx = 0;
     } else {
@@ -883,93 +1022,310 @@
     showToast('Book removed');
   }
 
-  // STORY BIBLE / LORE FUNCTIONS
+  // GROUPED, COLLAPSIBLE, REORDERABLE & TIMELINE-TRACKED STORY BIBLE / LORE
   function renderLore() {
     const book = curBook();
     document.getElementById('lore-book-heading').textContent = `${book.title} • Lore`;
-
-    const filterLabels = ['All', 'Character', 'Place', 'Event', 'Variable'];
-    const filtersEl = document.getElementById('lore-filters');
-    filtersEl.innerHTML = filterLabels.map(t => {
-      const label = t === 'All' ? 'All' : LORE_ICONS[t];
-      return `<button class="filter-pill ${t === activeLoreFilter ? 'active' : ''}" onclick="setLoreFilter('${t}')">${label}</button>`;
-    }).join('');
 
     const query = (document.getElementById('lore-search-input').value || '').toLowerCase().trim();
     const listEl = document.getElementById('lore-list');
     listEl.innerHTML = '';
 
-    const filtered = book.lore
-      .map((item, idx) => ({ item, idx }))
-      .filter(({ item }) => {
-        if (activeLoreFilter !== 'All' && item.type !== activeLoreFilter) return false;
-        if (!query) return true;
-        return (item.name || '').toLowerCase().includes(query) ||
-               (item.details || '').toLowerCase().includes(query);
-      });
+    const anyOpen = book.loreGroups.some(g => !g.collapsed);
+    document.getElementById('toggle-all-lore-btn').textContent = anyOpen ? 'Furl All' : 'Unfurl All';
 
-    if (filtered.length === 0) {
-      listEl.innerHTML = `<p class="hint-text" style="text-align:center; padding:24px 10px;">No entries yet. Tap <strong>+ Add Entry</strong> to save characters, places, past events, or story rules.</p>`;
+    if (book.loreGroups.length === 0) {
+      listEl.innerHTML = `<p class="hint-text" style="text-align:center; padding:26px 10px;">No groups yet. Tap <strong>+ New Group</strong> to create a Family, Town, Story Arc, or Rules section.</p>`;
       return;
     }
 
-    filtered.forEach(({ item, idx }) => {
-      const card = document.createElement('div');
-      card.className = 'lore-card';
-      card.innerHTML = `
-        <div class="lore-top">
-          <select class="lore-type-select" onchange="updateLoreType(${idx}, this.value)">
-            ${LORE_TYPES.map(t => `<option value="${t}" ${item.type === t ? 'selected' : ''}>${LORE_ICONS[t]}</option>`).join('')}
-          </select>
-          <input type="text" class="lore-name-input" id="lore-name-${idx}" value="${(item.name || '').replace(/"/g, '&quot;')}"
-            placeholder="Name / Title..." oninput="updateLoreName(${idx}, this.value)">
-          <button class="icon-btn" onclick="deleteLoreItem(${idx})">✕</button>
-        </div>
-        <textarea class="lore-details-textarea" rows="1" placeholder="Details, traits, history, relationships, or rules..."
-          oninput="updateLoreDetails(${idx}, this)">${item.details || ''}</textarea>
+    book.loreGroups.forEach((group, gIdx) => {
+      const groupTitleMatch = (group.title || '').toLowerCase().includes(query);
+      const visibleItems = (group.items || [])
+        .map((item, iIdx) => ({ item, iIdx }))
+        .filter(({ item }) => {
+          if (!query || groupTitleMatch) return true;
+          const shiftText = (item.shifts || []).map(s => s.note || '').join(' ').toLowerCase();
+          const chName = chapterLabel(book, item.chapterIdx).toLowerCase();
+          return (item.name || '').toLowerCase().includes(query) ||
+                 (item.details || '').toLowerCase().includes(query) ||
+                 (item.type || '').toLowerCase().includes(query) ||
+                 shiftText.includes(query) ||
+                 chName.includes(query);
+        });
+
+      if (query && !groupTitleMatch && visibleItems.length === 0) return;
+
+      const isCollapsed = query ? false : !!group.collapsed;
+      const groupEl = document.createElement('div');
+      groupEl.className = 'lore-group' + (isCollapsed ? ' collapsed' : '');
+
+      const header = document.createElement('div');
+      header.className = 'lore-group-header';
+      header.onclick = () => toggleLoreGroup(gIdx);
+      header.innerHTML = `
+        <span class="lore-caret">${isCollapsed ? '▶' : '▼'}</span>
+        <input type="text" class="lore-group-title-input" id="lore-group-title-${gIdx}"
+          value="${(group.title || '').replace(/"/g, '&quot;')}"
+          placeholder="Group name (e.g. Vance Family, Oakhaven, Arc 1)..."
+          onclick="event.stopPropagation()" oninput="renameLoreGroup(${gIdx}, this.value)">
+        <span class="lore-group-count">${(group.items || []).length}</span>
+        <button class="order-btn" ${gIdx === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); moveLoreGroup(${gIdx}, -1)">↑</button>
+        <button class="order-btn" ${gIdx === book.loreGroups.length - 1 ? 'disabled' : ''} onclick="event.stopPropagation(); moveLoreGroup(${gIdx}, 1)">↓</button>
+        <button class="icon-btn" onclick="event.stopPropagation(); deleteLoreGroup(${gIdx})">✕</button>
       `;
-      listEl.appendChild(card);
-      autoResize(card.querySelector('textarea'));
+      groupEl.appendChild(header);
+
+      const body = document.createElement('div');
+      body.className = 'lore-group-body';
+
+      visibleItems.forEach(({ item, iIdx }) => {
+        const card = document.createElement('div');
+        card.className = 'lore-item-card';
+
+        const shiftsHtml = (item.shifts || []).map((sh, sIdx) => `
+          <div class="shift-row">
+            <select class="shift-ch-select" onchange="updateLoreShiftCh(${gIdx}, ${iIdx}, ${sIdx}, Number(this.value))">
+              ${book.chapters.map((c, cIdx) => `<option value="${cIdx}" ${sh.chapterIdx === cIdx ? 'selected' : ''}>${c.title || 'Ch ' + (cIdx + 1)}</option>`).join('')}
+            </select>
+            <input type="text" class="shift-text-input" value="${(sh.note || '').replace(/"/g, '&quot;')}"
+              placeholder="What changed? (e.g. Moved to Vance house)..."
+              oninput="updateLoreShiftNote(${gIdx}, ${iIdx}, ${sIdx}, this.value)">
+            <button class="icon-btn" style="padding:2px 4px;" onclick="deleteLoreShift(${gIdx}, ${iIdx}, ${sIdx})">✕</button>
+          </div>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="lore-item-top">
+            <select class="lore-type-select" onchange="updateLoreItemType(${gIdx}, ${iIdx}, this.value)">
+              ${LORE_TYPES.map(t => `<option value="${t}" ${item.type === t ? 'selected' : ''}>${LORE_ICONS[t]}</option>`).join('')}
+            </select>
+            <input type="text" class="lore-name-input" id="lore-item-name-${gIdx}-${iIdx}"
+              value="${(item.name || '').replace(/"/g, '&quot;')}"
+              placeholder="Name / Title..." oninput="updateLoreItemName(${gIdx}, ${iIdx}, this.value)">
+            <button class="order-btn" ${iIdx === 0 ? 'disabled' : ''} onclick="moveLoreItem(${gIdx}, ${iIdx}, -1)">↑</button>
+            <button class="order-btn" ${iIdx === group.items.length - 1 ? 'disabled' : ''} onclick="moveLoreItem(${gIdx}, ${iIdx}, 1)">↓</button>
+            <button class="icon-btn" onclick="deleteLoreItem(${gIdx}, ${iIdx})">✕</button>
+          </div>
+          <textarea class="lore-details-textarea" rows="1" placeholder="Base details, traits, location, or event summary..."
+            oninput="updateLoreItemDetails(${gIdx}, ${iIdx}, this)">${item.details || ''}</textarea>
+
+          ${(item.shifts && item.shifts.length > 0) ? `<div class="shifts-box">${shiftsHtml}</div>` : ''}
+
+          <div class="lore-item-footer">
+            <div class="footer-meta-group">
+              <span class="hint-text" style="margin:0; font-size:11px;">Ch:</span>
+              <select class="move-group-select" style="max-width:95px;" onchange="updateLoreItemChapter(${gIdx}, ${iIdx}, Number(this.value))">
+                <option value="-1" ${item.chapterIdx === -1 ? 'selected' : ''}>Any / All</option>
+                ${book.chapters.map((c, cIdx) => `<option value="${cIdx}" ${item.chapterIdx === cIdx ? 'selected' : ''}>${c.title || 'Ch ' + (cIdx + 1)}</option>`).join('')}
+              </select>
+              ${book.loreGroups.length > 1 ? `
+                <select class="move-group-select" title="Switch Group" onchange="transferLoreItem(${gIdx}, ${iIdx}, Number(this.value))">
+                  ${book.loreGroups.map((g, targetIdx) => `<option value="${targetIdx}" ${targetIdx === gIdx ? 'selected' : ''}>→ ${g.title || 'Group ' + (targetIdx + 1)}</option>`).join('')}
+                </select>
+              ` : ''}
+            </div>
+            <button class="mini-pill" style="font-size:11px; padding:3px 8px;" onclick="addLoreShift(${gIdx}, ${iIdx})">+ Log Change</button>
+          </div>
+        `;
+        body.appendChild(card);
+        autoResize(card.querySelector('textarea'));
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'add-sub-btn';
+      addBtn.textContent = `+ Add to ${group.title || 'Group'}`;
+      addBtn.onclick = () => addLoreItem(gIdx);
+      body.appendChild(addBtn);
+
+      groupEl.appendChild(body);
+      listEl.appendChild(groupEl);
     });
   }
 
-  function setLoreFilter(type) {
-    activeLoreFilter = type;
-    renderLore();
-  }
-
-  function addLoreItem() {
+  function addLoreGroup() {
     const book = curBook();
-    const defaultType = activeLoreFilter === 'All' ? 'Character' : activeLoreFilter;
-    book.lore.unshift({ type: defaultType, name: '', details: '' });
+    book.loreGroups.push({
+      id: Date.now(),
+      title: "",
+      collapsed: false,
+      items: []
+    });
     persist();
     renderLore();
-    const firstInput = document.getElementById('lore-name-0');
-    if (firstInput) firstInput.focus();
+    const newIdx = book.loreGroups.length - 1;
+    const input = document.getElementById(`lore-group-title-${newIdx}`);
+    if (input) input.focus();
   }
 
-  function updateLoreType(idx, val) {
-    curBook().lore[idx].type = val;
+  function renameLoreGroup(gIdx, val) {
+    curBook().loreGroups[gIdx].title = val;
+    persist();
+  }
+
+  function toggleLoreGroup(gIdx) {
+    const g = curBook().loreGroups[gIdx];
+    g.collapsed = !g.collapsed;
     persist();
     renderLore();
   }
-  function updateLoreName(idx, val) {
-    curBook().lore[idx].name = val;
+
+  function toggleAllLoreGroups() {
+    const book = curBook();
+    const anyOpen = book.loreGroups.some(g => !g.collapsed);
+    book.loreGroups.forEach(g => g.collapsed = anyOpen);
+    persist();
+    renderLore();
+  }
+
+  function moveLoreGroup(gIdx, delta) {
+    const groups = curBook().loreGroups;
+    const target = gIdx + delta;
+    if (target < 0 || target >= groups.length) return;
+    const [moved] = groups.splice(gIdx, 1);
+    groups.splice(target, 0, moved);
+    persist();
+    renderLore();
+  }
+
+  function deleteLoreGroup(gIdx) {
+    const groups = curBook().loreGroups;
+    const g = groups[gIdx];
+    if (g.items && g.items.length > 0 && !confirm(`Delete "${g.title || 'this group'}" and its ${g.items.length} entries?`)) {
+      return;
+    }
+    groups.splice(gIdx, 1);
+    persist();
+    renderLore();
+    showToast('Group deleted');
+  }
+
+  function addLoreItem(gIdx) {
+    const group = curBook().loreGroups[gIdx];
+    group.collapsed = false;
+    group.items.push({ type: 'Character', name: '', details: '', chapterIdx: -1, shifts: [] });
+    persist();
+    renderLore();
+    const iIdx = group.items.length - 1;
+    const input = document.getElementById(`lore-item-name-${gIdx}-${iIdx}`);
+    if (input) input.focus();
+  }
+
+  function updateLoreItemType(gIdx, iIdx, val) {
+    curBook().loreGroups[gIdx].items[iIdx].type = val;
     persist();
   }
-  function updateLoreDetails(idx, el) {
-    curBook().lore[idx].details = el.value;
+  function updateLoreItemName(gIdx, iIdx, val) {
+    curBook().loreGroups[gIdx].items[iIdx].name = val;
+    persist();
+  }
+  function updateLoreItemDetails(gIdx, iIdx, el) {
+    curBook().loreGroups[gIdx].items[iIdx].details = el.value;
     autoResize(el);
     persist();
   }
-  function deleteLoreItem(idx) {
-    curBook().lore.splice(idx, 1);
+  function updateLoreItemChapter(gIdx, iIdx, chIdx) {
+    curBook().loreGroups[gIdx].items[iIdx].chapterIdx = chIdx;
+    persist();
+    renderOutlineChapterEvents();
+  }
+  function moveLoreItem(gIdx, iIdx, delta) {
+    const items = curBook().loreGroups[gIdx].items;
+    const target = iIdx + delta;
+    if (target < 0 || target >= items.length) return;
+    const [moved] = items.splice(iIdx, 1);
+    items.splice(target, 0, moved);
     persist();
     renderLore();
-    showToast('Entry deleted');
   }
 
-  // Quick-Peek Lore Sheet (works on both Write & Outline tabs)
+  // Moving an entry from Group A to Group B automatically records a change log entry!
+  function transferLoreItem(fromG, iIdx, toG) {
+    if (fromG === toG) return;
+    const book = curBook();
+    const groups = book.loreGroups;
+    const fromName = groups[fromG].title || `Group ${fromG + 1}`;
+    const toName = groups[toG].title || `Group ${toG + 1}`;
+    const [moved] = groups[fromG].items.splice(iIdx, 1);
+
+    if (!Array.isArray(moved.shifts)) moved.shifts = [];
+    moved.shifts.push({
+      chapterIdx: book.chIdx,
+      note: `Moved from "${fromName}" → "${toName}"`
+    });
+
+    groups[toG].collapsed = false;
+    groups[toG].items.push(moved);
+    persist();
+    renderLore();
+    renderOutlineChapterEvents();
+    showToast(`Moved to ${toName} (logged in timeline)`);
+  }
+
+  function addLoreShift(gIdx, iIdx) {
+    const book = curBook();
+    const item = book.loreGroups[gIdx].items[iIdx];
+    if (!Array.isArray(item.shifts)) item.shifts = [];
+    item.shifts.push({ chapterIdx: book.chIdx, note: "" });
+    persist();
+    renderLore();
+  }
+  function updateLoreShiftCh(gIdx, iIdx, sIdx, chIdx) {
+    curBook().loreGroups[gIdx].items[iIdx].shifts[sIdx].chapterIdx = chIdx;
+    persist();
+    renderOutlineChapterEvents();
+  }
+  function updateLoreShiftNote(gIdx, iIdx, sIdx, val) {
+    curBook().loreGroups[gIdx].items[iIdx].shifts[sIdx].note = val;
+    persist();
+    renderOutlineChapterEvents();
+  }
+  function deleteLoreShift(gIdx, iIdx, sIdx) {
+    curBook().loreGroups[gIdx].items[iIdx].shifts.splice(sIdx, 1);
+    persist();
+    renderLore();
+    renderOutlineChapterEvents();
+  }
+
+  function deleteLoreItem(gIdx, iIdx) {
+    curBook().loreGroups[gIdx].items.splice(iIdx, 1);
+    persist();
+    renderLore();
+    renderOutlineChapterEvents();
+    showToast('Entry removed');
+  }
+
+  // Showcase linked Lore events & character household/location shifts directly on the Outline screen
+  function renderOutlineChapterEvents() {
+    const book = curBook();
+    const activeChIdx = book.chIdx;
+    const strip = document.getElementById('ch-events-strip');
+    const lines = [];
+
+    (book.loreGroups || []).forEach(g => {
+      (g.items || []).forEach(item => {
+        if (item.chapterIdx === activeChIdx && item.name) {
+          lines.push(`• <strong>[${item.type}] ${item.name}</strong>${item.details ? `: ${item.details}` : ''}`);
+        }
+        (item.shifts || []).forEach(sh => {
+          if (sh.chapterIdx === activeChIdx && sh.note) {
+            lines.push(`• <strong>${item.name || item.type}</strong> — ${sh.note}`);
+          }
+        });
+      });
+    });
+
+    if (lines.length === 0) {
+      strip.style.display = 'none';
+      strip.innerHTML = '';
+    } else {
+      strip.style.display = 'block';
+      strip.innerHTML = `<span class="ch-events-title">⚡ Lore Events & Shifts in This Chapter</span>` +
+        lines.map(l => `<div class="ch-event-line">${l}</div>`).join('');
+    }
+  }
+
+  // Quick-Peek Lore Sheet (Collapsible groups in Write & Outline)
   function openLorePeek() {
     document.getElementById('peek-lore-search').value = '';
     renderLorePeekList();
@@ -980,26 +1336,70 @@
       document.getElementById('lore-peek-backdrop').classList.remove('open');
     }
   }
+  function togglePeekGroup(gIdx) {
+    const g = curBook().loreGroups[gIdx];
+    g.collapsed = !g.collapsed;
+    persist();
+    renderLorePeekList();
+  }
   function renderLorePeekList() {
     const book = curBook();
     const q = (document.getElementById('peek-lore-search').value || '').toLowerCase().trim();
     const container = document.getElementById('peek-lore-list');
+    container.innerHTML = '';
 
-    const matches = book.lore.filter(item =>
-      !q || (item.name || '').toLowerCase().includes(q) || (item.details || '').toLowerCase().includes(q) || (item.type || '').toLowerCase().includes(q)
-    );
-
-    if (matches.length === 0) {
-      container.innerHTML = `<p class="hint-text" style="text-align:center; padding:16px 0;">No lore notes found for this book yet.</p>`;
+    if (book.loreGroups.length === 0) {
+      container.innerHTML = `<p class="hint-text" style="text-align:center; padding:16px 0;">No lore groups yet. Tap <strong>+ Edit Lore</strong> to create families, towns, or story arcs.</p>`;
       return;
     }
 
-    container.innerHTML = matches.map(item => `
-      <div class="peek-lore-item">
-        <div class="peek-lore-head">${LORE_ICONS[item.type] || item.type}: ${item.name || '(Unnamed)'}</div>
-        <div class="peek-lore-body">${item.details || '(No details yet)'}</div>
-      </div>
-    `).join('');
+    let renderedCount = 0;
+    book.loreGroups.forEach((group, gIdx) => {
+      const groupMatch = (group.title || '').toLowerCase().includes(q);
+      const items = (group.items || []).filter(item => {
+        if (!q || groupMatch) return true;
+        const shiftText = (item.shifts || []).map(s => s.note || '').join(' ').toLowerCase();
+        return (item.name || '').toLowerCase().includes(q) ||
+               (item.details || '').toLowerCase().includes(q) ||
+               (item.type || '').toLowerCase().includes(q) ||
+               shiftText.includes(q);
+      });
+      if (q && !groupMatch && items.length === 0) return;
+
+      renderedCount++;
+      const isCollapsed = q ? false : !!group.collapsed;
+      const box = document.createElement('div');
+      box.className = 'peek-group' + (isCollapsed ? ' collapsed' : '');
+      box.innerHTML = `
+        <div class="peek-group-head" onclick="togglePeekGroup(${gIdx})">
+          <span>${isCollapsed ? '▶' : '▼'} ${group.title || 'Untitled Group'}</span>
+          <span style="font-size:11px; color:var(--muted);">${items.length}</span>
+        </div>
+        <div class="peek-group-body">
+          ${items.length === 0
+            ? `<div class="hint-text" style="margin:0;">(No items in this group)</div>`
+            : items.map(item => {
+              const chTag = item.chapterIdx >= 0 ? ` (${chapterLabel(book, item.chapterIdx)})` : '';
+              const shiftsHtml = (item.shifts && item.shifts.length > 0)
+                ? `<div class="peek-shift-list">${item.shifts.map(s => `↳ <strong>${chapterLabel(book, s.chapterIdx)}:</strong> ${s.note}`).join('<br>')}</div>`
+                : '';
+              return `
+                <div class="peek-lore-item">
+                  <div class="peek-lore-head">${LORE_ICONS[item.type] || item.type}: ${item.name || '(Unnamed)'}${chTag}</div>
+                  <div class="peek-lore-body">${item.details || '(No details yet)'}</div>
+                  ${shiftsHtml}
+                </div>
+              `;
+            }).join('')
+          }
+        </div>
+      `;
+      container.appendChild(box);
+    });
+
+    if (renderedCount === 0) {
+      container.innerHTML = `<p class="hint-text" style="text-align:center; padding:16px 0;">No matching notes found.</p>`;
+    }
   }
 
   function updateChapterNavUI() {
@@ -1036,6 +1436,7 @@
     renderBookshelf();
     renderLore();
     updateChapterNavUI();
+    renderOutlineChapterEvents();
 
     const ch = curCh();
     const barText = document.getElementById('bar-beat-text');
@@ -1340,11 +1741,18 @@
     const nextBeat = ch.beats[ch.activeBeat + 1]?.text?.trim() || "None specified";
     const draft = ch.text.trim().slice(-2000);
 
-    const loreSummary = (book.lore || [])
-      .filter(l => l.name || l.details)
-      .slice(0, 15)
-      .map(l => `- [${l.type}] ${l.name}: ${l.details}`)
-      .join('\n');
+    const loreLines = [];
+    (book.loreGroups || []).forEach(g => {
+      (g.items || []).forEach(l => {
+        if (l.name || l.details) {
+          const shiftNote = (l.shifts && l.shifts.length > 0)
+            ? ` | History: ${l.shifts.map(s => `${chapterLabel(book, s.chapterIdx)}: ${s.note}`).join('; ')}`
+            : '';
+          loreLines.push(`- [${g.title || 'Group'} | ${l.type}] ${l.name}: ${l.details}${shiftNote}`);
+        }
+      });
+    });
+    const loreSummary = loreLines.slice(0, 20).join('\n');
 
     const avoidNote = previousAiAngles.length
       ? `\nGive a COMPLETELY DIFFERENT direction from:\n- ${previousAiAngles.slice(-2).join('\n- ')}`
@@ -1353,13 +1761,14 @@
     const systemPrompt = [
       "You are a sharp fiction co-writer. Be concise.",
       "Output ONLY this exact format:",
-      "ANALYSIS: <1-2 short sentences on how to push their exact scene forward, matching POV/tense and respecting their Story Bible/Lore. No summaries.>",
+      "ANALYSIS: <1-2 short sentences on how to push their exact scene forward, matching POV/tense and respecting their Story Bible/Lore & character history. No summaries.>",
       "NEXT_LINES: <2-3 natural story sentences continuing directly from their last word, matching POV/tense/tone.>",
       avoidNote
     ].join("\n");
 
     const userPrompt = [
       loreSummary ? `Story Bible / Lore:\n${loreSummary}\n` : "",
+      `Current Chapter: ${chapterLabel(book, book.chIdx)}`,
       `Active Beat: ${activeBeat}`,
       `Next Beat: ${nextBeat}`,
       draft ? `\nDraft:\n${draft}\n\nGive ANALYSIS and NEXT_LINES.` : `\nBlank page. Give ANALYSIS and NEXT_LINES to start.`
@@ -1497,10 +1906,20 @@
   }
   function buildLoreText() {
     const book = curBook();
-    if (!book.lore || book.lore.length === 0) return `# ${book.title} — Story Bible\n\n(No entries yet)`;
-    return `# ${book.title} — Story Bible\n\n` + book.lore.map(l =>
-      `[${l.type}] ${l.name || '(Unnamed)'}\n${l.details || ''}`
-    ).join('\n\n');
+    if (!book.loreGroups || book.loreGroups.length === 0) return `# ${book.title} — Story Bible\n\n(No entries yet)`;
+    return `# ${book.title} — Story Bible\n\n` + book.loreGroups.map(g => {
+      const header = `=== ${g.title || 'Untitled Group'} ===`;
+      const items = (g.items && g.items.length > 0)
+        ? g.items.map(l => {
+            const chStr = l.chapterIdx >= 0 ? ` (${chapterLabel(book, l.chapterIdx)})` : '';
+            const shiftsStr = (l.shifts && l.shifts.length > 0)
+              ? '\n' + l.shifts.map(s => `  ↳ [${chapterLabel(book, s.chapterIdx)}] ${s.note}`).join('\n')
+              : '';
+            return `[${l.type}] ${l.name || '(Unnamed)'}${chStr}\n${l.details || ''}${shiftsStr}`;
+          }).join('\n\n')
+        : '(Empty group)';
+      return `${header}\n${items}`;
+    }).join('\n\n\n');
   }
 
   function copyToClipboard(text, label) {
@@ -1565,7 +1984,7 @@
       try {
         const p = JSON.parse(ev.target.result);
         if (p && Array.isArray(p.books) && p.books.length > 0) {
-          p.books.forEach(b => { if (!Array.isArray(b.lore)) b.lore = []; });
+          p.books.forEach(normalizeBookLore);
           lib = p;
           persist();
           render();
@@ -1580,7 +1999,7 @@
             updatedAt: Date.now(),
             chIdx: p.chIdx || 0,
             chapters: p.chapters,
-            lore: []
+            loreGroups: []
           });
           lib.bookIdx = lib.books.length - 1;
           persist();
