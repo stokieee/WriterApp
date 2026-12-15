@@ -1,0 +1,2691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Story Helper</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --card: #ffffff;
+    --bar-bg: #f3f2ee;
+    --text: #222222;
+    --muted: #7a7a7a;
+    --accent: #2563eb;
+    --accent-soft: #f4f8ff;
+    --accent-border: #cfe0fc;
+    --accent-text: #1e40af;
+    --note-bg: #fef9c3;
+    --note-text: #713f12;
+    --danger-bg: #fffafa;
+    --danger-border: #fecaca;
+    --border: #eae8e3;
+    --branch-bg: #f5f3ff;
+    --branch-border: #ddd6fe;
+    --branch-text: #5b21b6;
+    --label-bg: #ecfdf5;
+    --label-border: #a7f3d0;
+    --label-text: #065f46;
+    --goto-bg: #fff7ed;
+    --goto-border: #fed7aa;
+    --goto-text: #9a3412;
+  }
+
+  body.dark {
+    --bg: #141416;
+    --card: #1e1e22;
+    --bar-bg: #19191d;
+    --text: #ececef;
+    --muted: #9898a0;
+    --accent: #3b82f6;
+    --accent-soft: #1b2434;
+    --accent-border: #2a3b58;
+    --accent-text: #93c5fd;
+    --note-bg: #2e2611;
+    --note-text: #fde68a;
+    --danger-bg: #261717;
+    --danger-border: #5c2323;
+    --border: #2c2c32;
+    --branch-bg: #211b33;
+    --branch-border: #3b2d63;
+    --branch-text: #c4b5fd;
+    --label-bg: #122922;
+    --label-border: #1e4d3f;
+    --label-text: #6ee7b7;
+    --goto-bg: #2b1a10;
+    --goto-border: #5c341d;
+    --goto-text: #fdba74;
+  }
+
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  /* Top Bar */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; background: var(--card); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; gap: 6px;
+  }
+  .menu-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 8px; padding: 5px 9px; font-size: 14px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .tabs { display: flex; gap: 9px; align-items: center; overflow-x: auto; flex: 1; }
+  .tab-btn {
+    border: none; background: none; padding: 6px 2px; font-size: 13px;
+    font-weight: 600; color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+  .tab-btn.hidden { display: none; }
+
+  .ch-badge-top {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    background: var(--bg); padding: 4px 8px; border-radius: 12px;
+    border: 1px solid var(--border); max-width: 82px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
+  }
+
+  /* Slide-Out Guide Sidebar */
+  .drawer-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 80;
+  }
+  .drawer-backdrop.open { display: block; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 84%; max-width: 330px;
+    background: var(--card); border-right: 1px solid var(--border);
+    z-index: 85; padding: 18px 16px; overflow-y: auto;
+    transform: translateX(-100%); transition: transform 0.2s ease-out;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .guide-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.5;
+  }
+  .guide-card h4 { margin: 0 0 6px; font-size: 13.5px; color: var(--accent); }
+  .guide-code {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px; font-family: monospace; font-size: 11.5px; white-space: pre-wrap;
+    margin: 6px 0; color: var(--text);
+  }
+  .toggle-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .toggle-row:last-child { border-bottom: none; }
+
+  /* Screens */
+  .screen { display: none; flex: 1; overflow-y: auto; padding: 18px; }
+  .screen.active { display: block; }
+
+  /* STORY MAP SCREEN */
+  #screen-map { display: none; flex-direction: column; padding: 0; overflow: hidden; }
+  #screen-map.active { display: flex; }
+
+  .map-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border);
+    gap: 8px; flex-shrink: 0; flex-wrap: wrap;
+  }
+  .map-mode-group { display: flex; gap: 5px; }
+  .map-mode-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+    padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer;
+  }
+  .map-mode-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .map-zoom-group { display: flex; gap: 4px; align-items: center; }
+
+  .map-legend {
+    display: flex; gap: 10px; align-items: center; padding: 6px 12px;
+    background: var(--bar-bg); border-bottom: 1px solid var(--border);
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    overflow-x: auto; flex-shrink: 0; white-space: nowrap;
+  }
+  .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+  .map-viewport {
+    flex: 1; position: relative; overflow: hidden; background: var(--bg);
+    touch-action: none; cursor: grab;
+    background-image: radial-gradient(var(--border) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .map-viewport:active { cursor: grabbing; }
+  #map-svg { width: 100%; height: 100%; display: block; }
+
+  /* PROJECTS HOME SCREEN */
+  .shelf-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; gap: 8px;
+  }
+  .shelf-title { font-size: 22px; font-weight: 800; margin: 0; }
+  .new-book-btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .filter-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
+  .filter-pill {
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    padding: 5px 12px; border-radius: 16px; font-size: 12px; font-weight: 600;
+    white-space: nowrap; cursor: pointer;
+  }
+  .filter-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .book-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 14px 14px 16px; margin-bottom: 12px;
+    border-left: 6px solid var(--accent); cursor: pointer;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  }
+  .book-card.current-book { box-shadow: 0 0 0 1px var(--accent); }
+  .book-info { flex: 1; min-width: 0; }
+  .book-tag-pill {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 6px; background: var(--bar-bg);
+    color: var(--muted); margin-bottom: 6px; margin-right: 4px;
+  }
+  .book-name { font-size: 17px; font-weight: 700; color: var(--text); margin: 0 0 4px; word-wrap: break-word; }
+  .book-meta { font-size: 12px; color: var(--muted); }
+  .book-edit-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; flex-shrink: 0;
+  }
+
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
+  .mode-option {
+    border: 1.5px solid var(--border); background: var(--bg); border-radius: 10px;
+    padding: 10px; cursor: pointer; text-align: left; color: var(--text);
+  }
+  .mode-option.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .mode-option strong { display: block; font-size: 13px; margin-bottom: 2px; }
+  .mode-option span { font-size: 11px; color: var(--muted); line-height: 1.3; display: block; }
+
+  .color-row { display: flex; gap: 10px; margin: 8px 0 14px; }
+  .color-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .color-swatch.selected { border-color: var(--text); transform: scale(1.1); }
+
+  /* NOTES / REFERENCE SCREEN */
+  .lore-search {
+    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; background: var(--card); color: var(--text);
+    margin-bottom: 10px;
+  }
+  .lore-search:focus { outline: none; border-color: var(--accent); }
+  .lore-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .lore-group { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+  .lore-group-header { display: flex; align-items: center; gap: 8px; padding: 11px 12px; background: var(--bar-bg); cursor: pointer; user-select: none; }
+  .lore-caret { font-size: 12px; color: var(--muted); width: 16px; text-align: center; flex-shrink: 0; }
+  .lore-group-title-input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 15.5px; font-weight: 800; color: var(--text); padding: 2px 4px; }
+  .lore-group-title-input:focus { outline: none; border-bottom: 1px solid var(--accent); }
+  .lore-group-count { font-size: 11.5px; font-weight: 700; color: var(--muted); background: var(--card); padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border); flex-shrink: 0; }
+  .order-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 6px; padding: 3px 7px; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  .order-btn:disabled { opacity: 0.3; cursor: default; }
+  .lore-group-body { padding: 10px 12px 12px; border-top: 1px solid var(--border); }
+  .lore-group.collapsed .lore-group-body { display: none; }
+
+  .lore-item-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; margin-bottom: 10px; }
+  .lore-item-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .lore-item-card.item-collapsed .lore-item-top { margin-bottom: 0; }
+  .lore-item-card.item-collapsed .lore-item-body { display: none; }
+  .item-toggle-btn { border: none; background: none; color: var(--muted); font-size: 12px; padding: 2px 4px; cursor: pointer; flex-shrink: 0; }
+  .lore-type-select { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 7px; padding: 3px 6px; font-size: 11.5px; font-weight: 700; flex-shrink: 0; max-width: 105px; }
+  .lore-name-input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 15px; font-weight: 700; color: var(--text); padding: 2px 4px; }
+  .lore-name-input:focus { outline: none; border-bottom: 1px solid var(--accent); }
+  .lore-details-textarea {
+    width: 100%; border: 1px solid transparent; border-radius: 8px;
+    background: var(--card); font-size: 14.5px;
+    line-height: 1.55; color: var(--text); padding: 8px 10px; resize: vertical;
+    overflow-y: auto; min-height: 76px; max-height: 320px; word-wrap: break-word;
+  }
+  .lore-details-textarea:focus { outline: none; border-color: var(--accent); }
+
+  .shifts-box { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .shift-row { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; font-size: 12.5px; }
+  .shift-ch-select { border: 1px solid var(--accent-border); background: var(--accent-soft); color: var(--accent-text); border-radius: 6px; padding: 3px 5px; font-size: 11px; font-weight: 700; flex-shrink: 0; max-width: 95px; }
+  .shift-text-input { flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12.5px; padding: 2px 4px; }
+  .shift-text-input:focus { outline: none; border-bottom-color: var(--accent); }
+
+  .lore-item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); gap: 6px; flex-wrap: wrap; }
+  .footer-meta-group { display: flex; align-items: center; gap: 5px; }
+  .move-group-select { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 6px; padding: 3px 6px; font-size: 11.5px; font-weight: 600; max-width: 120px; }
+  .add-sub-btn { width: 100%; padding: 9px; border: 1px dashed var(--border); background: none; border-radius: 8px; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 2px; }
+
+  .lore-modal-textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--bg); color: var(--text); font-size: 15.5px;
+    line-height: 1.65; padding: 12px; min-height: 220px; max-height: 52dvh;
+    resize: vertical; overflow-y: auto;
+  }
+  .lore-modal-textarea:focus { outline: none; border-color: var(--accent); }
+
+  /* OUTLINE / SCENES SCREEN */
+  .ch-nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; background: var(--card); padding: 8px; border-radius: 12px; border: 1px solid var(--border); }
+  .nav-step-btn { border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  .nav-step-btn:disabled { opacity: 0.35; cursor: default; }
+  .nav-counter { font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; flex: 1; }
+
+  .incoming-branch-strip {
+    background: var(--branch-bg); border: 1px solid var(--branch-border);
+    color: var(--branch-text); border-radius: 10px; padding: 7px 11px;
+    font-size: 12px; font-weight: 600; margin-bottom: 10px;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+  .incoming-chip { background: var(--card); border: 1px solid var(--branch-border); padding: 2px 8px; border-radius: 8px; cursor: pointer; }
+
+  .outline-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .clean-input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 20px; font-weight: 700; color: var(--text); padding: 4px 0; }
+  .clean-input:focus { outline: none; }
+
+  .ch-events-strip { background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 10px; padding: 9px 12px; margin-bottom: 14px; font-size: 12.5px; color: var(--text); }
+  .ch-events-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--accent-text); display: block; margin-bottom: 4px; }
+  .ch-event-line { margin: 3px 0; line-height: 1.4; }
+
+  /* Sandbox Travel & Events Cards */
+  .sandbox-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin-bottom: 12px;
+  }
+  .sandbox-box-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  }
+  .travel-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .travel-chip {
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+    padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .travel-chip.linked { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+
+  .event-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; margin-bottom: 8px;
+  }
+
+  /* Timeline Beat Cards */
+  .beat-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
+  .beat-row.active { border-color: var(--accent); background: var(--accent-soft); }
+  .beat-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); background: none; flex-shrink: 0; cursor: pointer; padding: 0; margin-top: 3px; }
+  .beat-row.done .beat-dot { background: #16a34a; border-color: #16a34a; }
+  .beat-row.active .beat-dot { border-color: var(--accent); }
+
+  .beat-textarea { flex: 1; width: 100%; border: none; background: transparent; font-size: 15px; line-height: 1.5; color: var(--text); padding: 0; resize: vertical; overflow-y: auto; min-height: 28px; max-height: 260px; word-wrap: break-word; }
+  .beat-textarea:focus { outline: none; }
+  .beat-row.done .beat-textarea { text-decoration: line-through; color: var(--muted); }
+
+  .label-beat-card { background: var(--label-bg); border: 1.5px dashed var(--label-border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .label-beat-top { display: flex; align-items: center; gap: 8px; }
+  .label-badge { font-size: 11px; font-weight: 800; color: var(--label-text); background: var(--card); border: 1px solid var(--label-border); padding: 3px 7px; border-radius: 6px; flex-shrink: 0; }
+  .label-name-input { flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--label-border); background: transparent; font-size: 14.5px; font-weight: 800; color: var(--label-text); padding: 2px 4px; }
+  .label-name-input:focus { outline: none; border-bottom-color: var(--accent); }
+
+  .goto-beat-card { background: var(--goto-bg); border: 1.5px solid var(--goto-border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .goto-beat-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .goto-badge { font-size: 11px; font-weight: 800; color: var(--goto-text); background: var(--card); border: 1px solid var(--goto-border); padding: 3px 7px; border-radius: 6px; flex-shrink: 0; }
+  .goto-select { flex: 1; min-width: 125px; border: 1px solid var(--goto-border); background: var(--card); color: var(--text); border-radius: 7px; padding: 4px 7px; font-size: 12px; font-weight: 700; }
+
+  .choice-beat-card { background: var(--branch-bg); border: 1.5px solid var(--branch-border); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  .choice-beat-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .choice-beat-title { flex: 1; min-width: 0; border: none; border-bottom: 1px dashed var(--branch-border); background: transparent; font-size: 13.5px; font-weight: 700; color: var(--branch-text); padding: 2px 4px; }
+  .choice-beat-title:focus { outline: none; }
+
+  .option-box { background: var(--card); border: 1px solid var(--branch-border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .option-top { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .option-letter { font-size: 11px; font-weight: 800; color: var(--branch-text); background: var(--branch-bg); padding: 2px 7px; border-radius: 5px; flex-shrink: 0; }
+  .option-label-input { flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--border); background: transparent; font-size: 14.5px; font-weight: 700; color: var(--text); padding: 2px 4px; }
+  .option-label-input:focus { outline: none; border-bottom-color: var(--accent); }
+  .option-route-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .option-route-select { flex: 1; min-width: 150px; border: 1px solid var(--branch-border); background: var(--bg); color: var(--text); border-radius: 7px; padding: 5px 8px; font-size: 12px; font-weight: 600; }
+  .option-reaction-input { width: 100%; border: none; background: var(--bg); border-radius: 7px; padding: 6px 8px; font-size: 12.5px; color: var(--text); resize: vertical; overflow-y: auto; min-height: 36px; margin-top: 4px; }
+  .option-reaction-input:focus { outline: 1px solid var(--branch-border); }
+
+  .effect-row { display: flex; align-items: center; gap: 5px; margin-top: 6px; }
+  .effect-var-input { flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 6px; padding: 4px 7px; font-size: 12px; }
+  .effect-op-select { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 6px; padding: 4px 5px; font-size: 12px; font-weight: 700; }
+  .effect-val-input { width: 48px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 6px; padding: 4px 6px; font-size: 12px; text-align: center; }
+
+  .beat-actions { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+  .row-actions-inline { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .icon-btn { border: none; background: none; color: var(--muted); font-size: 13px; padding: 4px 6px; cursor: pointer; text-align: right; }
+
+  .add-timeline-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+  .add-beat-btn { padding: 11px 8px; border: 1px dashed var(--border); background: none; border-radius: 10px; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+  .add-beat-btn.choice-add { border-color: var(--branch-border); color: var(--branch-text); background: var(--branch-bg); }
+  .add-beat-btn.label-add { border-color: var(--label-border); color: var(--label-text); background: var(--label-bg); }
+  .add-beat-btn.goto-add { border-color: var(--goto-border); color: var(--goto-text); background: var(--goto-bg); }
+
+  /* RICH-TEXT WRITE SCREEN */
+  #screen-write { display: none; flex-direction: column; padding: 0; overflow: hidden; }
+  #screen-write.active { display: flex; }
+
+  .thin-beat-bar {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 8px 14px; background: var(--bar-bg); border-bottom: 1px solid var(--border);
+    font-size: 13px; line-height: 1.45; color: var(--text); gap: 8px;
+    flex-shrink: 0; cursor: pointer; max-height: 36dvh; overflow-y: auto;
+  }
+  .thin-beat-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; font-weight: 500; }
+  .thin-beat-bar.expanded .thin-beat-text { white-space: pre-wrap; overflow: visible; text-overflow: clip; }
+  .bar-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .mini-pill { border: 1px solid var(--border); background: var(--card); border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer; flex-shrink: 0; }
+  .mini-pill:disabled { opacity: 0.35; }
+
+  /* Formatting Toolbar */
+  .format-bar {
+    display: flex; align-items: center; gap: 4px; padding: 6px 10px;
+    background: var(--card); border-bottom: 1px solid var(--border);
+    overflow-x: auto; flex-shrink: 0;
+  }
+  .fmt-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 6px; padding: 4px 8px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0; min-width: 28px; text-align: center;
+  }
+  .fmt-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; flex-shrink: 0; }
+
+  .note-strip { display: none; padding: 8px 16px; background: var(--note-bg); font-size: 13px; color: var(--note-text); justify-content: space-between; align-items: center; flex-shrink: 0; }
+  .note-strip.show { display: flex; }
+
+  .rich-editor {
+    flex: 1; width: 100%; overflow-y: auto; padding: 18px;
+    font-size: 17.5px; line-height: 1.7; background: var(--bg); color: var(--text);
+    outline: none; word-wrap: break-word;
+  }
+  .rich-editor:empty:before {
+    content: attr(data-placeholder);
+    color: var(--muted); pointer-events: none; display: block;
+  }
+  .rich-editor h1 { font-size: 24px; margin: 0.6em 0 0.3em; }
+  .rich-editor h2 { font-size: 19px; margin: 0.5em 0 0.25em; }
+  .rich-editor blockquote {
+    border-left: 3px solid var(--accent); margin: 8px 0; padding: 4px 12px;
+    color: var(--muted); font-style: italic;
+  }
+
+  /* LIVE PLAYTEST READER VIEW */
+  .playtest-view { display: none; flex: 1; flex-direction: column; overflow-y: auto; padding: 16px 18px 28px; background: var(--bg); }
+  .playtest-view.active { display: flex; }
+  .playtest-stats-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 9px 12px; background: var(--branch-bg); border: 1px solid var(--branch-border); border-radius: 10px; margin-bottom: 14px; }
+  .stat-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border: 1px solid var(--branch-border); border-radius: 8px; padding: 3px 8px; font-size: 12px; font-weight: 700; color: var(--text); }
+  .stat-adj-btn { border: none; background: var(--bar-bg); color: var(--text); border-radius: 4px; padding: 1px 6px; font-weight: 800; cursor: pointer; }
+  .playtest-prose { font-size: 17px; line-height: 1.75; color: var(--text); white-space: pre-wrap; margin-bottom: 18px; }
+  .playtest-choices { display: flex; flex-direction: column; gap: 9px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
+  .playtest-choice-btn { width: 100%; text-align: left; padding: 13px 14px; background: var(--card); border: 1.5px solid var(--branch-border); border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; }
+  .playtest-choice-btn.travel-btn { border-color: var(--accent-border); background: var(--accent-soft); }
+  .playtest-choice-sub { display: block; font-size: 11.5px; font-weight: 600; color: var(--branch-text); margin-top: 3px; }
+
+  .bottom-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--bg); border-top: 1px solid var(--border); gap: 4px; flex-shrink: 0; overflow-x: auto; }
+  .bottom-ch-nav { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .bottom-right-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .word-count { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .nudge-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 6px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); white-space: nowrap; }
+  .nudge-btn.play-active { background: var(--branch-text); color: #fff; border-color: var(--branch-text); }
+
+  /* Save Screen */
+  .section-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 18px 0 8px; display: block; }
+  .section-label:first-child { margin-top: 0; }
+  .sheet-actions { display: flex; flex-direction: column; gap: 8px; }
+  .row-2 { display: flex; gap: 8px; }
+  .full-btn { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; text-align: left; }
+  .full-btn.center { text-align: center; }
+  .full-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); text-align: center; }
+  .full-btn.twine { background: var(--branch-bg); color: var(--branch-text); border-color: var(--branch-border); text-align: center; }
+  .full-btn.danger { color: #ef4444; border-color: var(--danger-border); background: var(--danger-bg); text-align: center; }
+  .full-btn.danger.confirming { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+  .paste-box, .key-input { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font-size: 14px; background: var(--card); color: var(--text); }
+  .paste-box { resize: vertical; }
+  .paste-box:focus, .key-input:focus { outline: none; border-color: var(--accent); }
+  .hint-text { font-size: 12px; color: var(--muted); margin: 4px 0 0; line-height: 1.4; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 100; border: 1px solid rgba(255,255,255,0.12); }
+  .toast.show { opacity: 1; }
+
+  .backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50; align-items: flex-end; }
+  .backdrop.open { display: flex; }
+  .sheet { background: var(--card); width: 100%; border-radius: 18px 18px 0 0; padding: 20px; max-height: 88dvh; overflow-y: auto; animation: up 0.18s ease-out; }
+  @keyframes up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .context-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent); letter-spacing: 0.4px; margin-bottom: 4px; display: block; }
+  .analysis-card { background: var(--bg); padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; margin: 10px 0; color: var(--text); border-left: 3px solid var(--accent); white-space: pre-line; }
+  .continuation-card { background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .continuation-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent-text); display: block; margin-bottom: 6px; }
+  .continuation-text { font-size: 15px; line-height: 1.55; color: var(--text); margin: 0 0 10px; white-space: pre-line; }
+  .dump-area { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 15px; margin-top: 8px; display: none; background: var(--bg); color: var(--text); }
+  .dump-area.show { display: block; }
+
+  .peek-group { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; background: var(--bg); }
+  .peek-group-head { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; background: var(--bar-bg); font-size: 13.5px; font-weight: 800; color: var(--text); cursor: pointer; }
+  .peek-group-body { padding: 8px 10px; }
+  .peek-group.collapsed .peek-group-body { display: none; }
+  .peek-lore-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
+  .peek-lore-item:last-child { margin-bottom: 0; }
+  .peek-lore-head { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .peek-lore-body { font-size: 13px; color: var(--muted); white-space: pre-wrap; line-height: 1.45; }
+  .peek-shift-list { margin-top: 5px; padding-top: 4px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--accent-text); }
+</style>
+</head>
+<body>
+
+  <!-- Slide-Out Guide & Mode Sidebar -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="guide-drawer">
+    <div class="drawer-head">
+      <strong style="font-size:16px;">📖 Guide &amp; Project Tools</strong>
+      <button class="mini-pill" onclick="closeDrawer()">✕</button>
+    </div>
+    <div id="drawer-guide-content"></div>
+  </aside>
+
+  <!-- Minimal Top Bar -->
+  <div class="topbar">
+    <button class="menu-btn" onclick="openDrawer()" title="Guide &amp; Settings">☰</button>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-shelf" onclick="switchTab('shelf')">Projects</button>
+      <button class="tab-btn" id="tab-write" onclick="switchTab('write')">Write</button>
+      <button class="tab-btn" id="tab-outline" onclick="switchTab('outline')">Outline</button>
+      <button class="tab-btn" id="tab-map" onclick="switchTab('map')">🗺️ Map</button>
+      <button class="tab-btn" id="tab-lore" onclick="switchTab('lore')">Notes</button>
+      <button class="tab-btn" id="tab-backup" onclick="switchTab('backup')">Save</button>
+    </div>
+    <span class="ch-badge-top" id="top-ch-label">Project 1</span>
+  </div>
+
+  <!-- SCREEN 0: PROJECTS HOME SCREEN -->
+  <div class="screen active" id="screen-shelf">
+    <div class="shelf-header">
+      <h1 class="shelf-title">Projects</h1>
+      <button class="new-book-btn" onclick="openBookModal(-1)">+ New Project</button>
+    </div>
+    <div class="filter-strip" id="shelf-filters"></div>
+    <div id="books-list"></div>
+  </div>
+
+  <!-- SCREEN 1: RICH-TEXT WRITING PAGE + LIVE PLAYTEST READER -->
+  <div class="screen" id="screen-write">
+    <div class="thin-beat-bar" id="thin-beat-bar" onclick="handleBarClick()">
+      <span class="thin-beat-text" id="bar-beat-text">No beats yet — tap to add one</span>
+      <div class="bar-btns" id="bar-btns" style="display:none;">
+        <button class="mini-pill" onclick="event.stopPropagation(); nextBeat()">Next →</button>
+        <button class="mini-pill" onclick="event.stopPropagation(); markBeatDone()">✓ Done</button>
+      </div>
+    </div>
+
+    <!-- Rich-Text Formatting Toolbar -->
+    <div class="format-bar" id="format-bar">
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execFmt('bold')"><b>B</b></button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execFmt('italic')"><i>I</i></button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execFmt('underline')"><u>U</u></button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execFmt('strikeThrough')"><s>S</s></button>
+      <span class="fmt-sep"></span>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execBlock('H1')">H1</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execBlock('H2')">H2</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execBlock('BLOCKQUOTE')">❝</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execBlock('P')">¶</button>
+      <span class="fmt-sep"></span>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execFmt('justifyLeft')" title="Align Left">⫷</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execFmt('justifyCenter')" title="Align Center">☰</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execFmt('justifyRight')" title="Align Right">⫸</button>
+      <button class="fmt-btn" onmousedown="event.preventDefault(); execFmt('justifyFull')" title="Justify">▤</button>
+    </div>
+
+    <div class="note-strip" id="note-strip">
+      <span id="note-text"></span>
+      <button class="icon-btn" onclick="clearNote()">✕</button>
+    </div>
+
+    <!-- Rich-Text Editor -->
+    <div class="rich-editor" id="editor" contenteditable="true" data-placeholder="Start writing..." oninput="onEditorInput()"></div>
+
+    <!-- Live Playtest Reader View -->
+    <div class="playtest-view" id="playtest-view">
+      <div class="playtest-stats-bar" id="playtest-stats-bar"></div>
+      <div class="playtest-prose" id="playtest-prose"></div>
+      <div class="playtest-choices" id="playtest-choices"></div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="bottom-ch-nav">
+        <button class="mini-pill" id="write-prev-ch" onclick="stepChapter(-1)">←</button>
+        <button class="mini-pill" id="write-next-ch" onclick="stepChapter(1)">→</button>
+        <span class="word-count" id="word-count">0w</span>
+      </div>
+      <div class="bottom-right-btns">
+        <button class="nudge-btn" id="insert-choice-btn" onclick="insertChoiceTemplate()">🔀 +Choice</button>
+        <button class="nudge-btn" id="insert-label-btn" onclick="insertLabelTemplate()">🏷️ +Label</button>
+        <button class="nudge-btn" id="insert-goto-btn" onclick="insertGotoTemplate()">↪ +Jump</button>
+        <button class="nudge-btn" id="insert-if-btn" onclick="openConditionModal()">+If</button>
+        <button class="nudge-btn" id="playtest-toggle-btn" onclick="togglePlaytest()">▶ Play</button>
+        <button class="nudge-btn" onclick="openLorePeek()">📝</button>
+        <button class="nudge-btn" id="ai-helper-btn" onclick="openHelper()">💡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: OUTLINE / SCENES & LOCATIONS -->
+  <div class="screen" id="screen-outline">
+    <div class="ch-nav-bar">
+      <button class="nav-step-btn" id="out-prev-ch" onclick="stepChapter(-1)">← Prev</button>
+      <span class="nav-counter" id="out-ch-counter">Chapter 1 of 1</span>
+      <button class="nav-step-btn" id="out-next-ch" onclick="stepChapter(1)">Next →</button>
+    </div>
+
+    <div class="incoming-branch-strip" id="incoming-branch-strip" style="display:none;"></div>
+
+    <div class="outline-title-row">
+      <input type="text" class="clean-input" id="ch-title" placeholder="Title..." oninput="renameChapter(this.value)">
+      <button class="nudge-btn" onclick="openLorePeek()">📝 Notes</button>
+    </div>
+
+    <div class="ch-events-strip" id="ch-events-strip" style="display:none;"></div>
+
+    <!-- Sandbox Location Controls (Travel Links & Triggered Events) -->
+    <div id="sandbox-controls" style="display:none;">
+      <div class="sandbox-box">
+        <div class="sandbox-box-head">
+          <strong style="font-size:13px;">🧭 Connected Locations (Travel Links)</strong>
+        </div>
+        <div class="travel-chip-row" id="sandbox-travel-chips"></div>
+      </div>
+
+      <div class="sandbox-box">
+        <div class="sandbox-box-head">
+          <strong style="font-size:13px;">⚡ Location Events &amp; Actions</strong>
+          <button class="mini-pill" onclick="addSandboxEvent()">+ Add Event</button>
+        </div>
+        <div id="sandbox-events-list"></div>
+      </div>
+    </div>
+
+    <!-- Chronological Timeline List -->
+    <div id="beat-list"></div>
+
+    <!-- Add Story Beat / Choice Beat / Label Beat / Direct Jump Beat -->
+    <div class="add-timeline-bar" id="add-timeline-bar">
+      <button class="add-beat-btn" onclick="addBeat('story')">+ Beat</button>
+      <button class="add-beat-btn choice-add" id="btn-add-choice" onclick="addBeat('choice')">+ 🔀 Choice</button>
+      <button class="add-beat-btn label-add" id="btn-add-label" onclick="addBeat('label')">+ 🏷️ Label</button>
+      <button class="add-beat-btn goto-add" id="btn-add-goto" onclick="addBeat('goto')">+ ↪ Jump</button>
+    </div>
+
+    <button class="full-btn center" id="send-structure-btn" style="margin-top:14px; border-color:var(--accent-border); color:var(--accent-text); background:var(--accent-soft);" onclick="sendOutlineToWrite()">📋 Send Structure to Write Page</button>
+
+    <div class="row-2" style="margin-top:14px;">
+      <button class="full-btn center" id="add-unit-btn" onclick="addChapter()">+ New Chapter</button>
+      <button class="full-btn danger" id="del-ch-outline-btn" onclick="handleDeleteChapter('del-ch-outline-btn')">Delete Chapter</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: INTERACTIVE STORY MAP / LOCATION WEB -->
+  <div class="screen" id="screen-map">
+    <div class="map-toolbar">
+      <div class="map-mode-group">
+        <button class="map-mode-btn active" id="map-mode-book" onclick="setMapMode('book')">Overview</button>
+        <button class="map-mode-btn" id="map-mode-chapter" onclick="setMapMode('chapter')">Internal Flow</button>
+      </div>
+      <div class="map-zoom-group">
+        <button class="mini-pill" onclick="zoomMap(-0.15)">−</button>
+        <button class="mini-pill" onclick="resetMapView()">Fit</button>
+        <button class="mini-pill" onclick="zoomMap(0.15)">+</button>
+      </div>
+    </div>
+    <div class="map-legend">
+      <span><span class="legend-dot" style="background:#94a3b8;"></span>Linear / Travel</span>
+      <span><span class="legend-dot" style="background:#7c3aed;"></span>Choice</span>
+      <span><span class="legend-dot" style="background:#ea580c;"></span>Jump</span>
+      <span><span class="legend-dot" style="background:#059669;"></span>Label</span>
+      <span>↺ Foldback</span>
+    </div>
+    <div class="map-viewport" id="map-viewport">
+      <svg id="map-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: GROUPED & COLLAPSIBLE NOTES / REFERENCE -->
+  <div class="screen" id="screen-lore">
+    <div class="shelf-header" style="margin-bottom:10px;">
+      <h2 style="font-size:19px; font-weight:800; margin:0;" id="lore-book-heading">Notes</h2>
+      <button class="new-book-btn" onclick="addLoreGroup()">+ New Group</button>
+    </div>
+
+    <input type="text" class="lore-search" id="lore-search-input" placeholder="Search characters, locations, events, trackers..." oninput="renderLore()">
+
+    <div class="lore-toolbar">
+      <span class="hint-text" style="margin:0;">Tap group or card arrow to minimize</span>
+      <button class="mini-pill" id="toggle-all-lore-btn" onclick="toggleAllLoreGroups()">Collapse All</button>
+    </div>
+
+    <div id="lore-list"></div>
+  </div>
+
+  <!-- SCREEN 5: SAVE / EXPORT / SETTINGS -->
+  <div class="screen" id="screen-backup">
+    <span class="section-label">Folder Storage (Story Helper/)</span>
+    <div class="sheet-actions">
+      <button class="full-btn primary" onclick="syncCurrentProjectToFolder(false)">📁 Sync Current Project to Folder</button>
+      <p class="hint-text" id="folder-sync-status">Auto-saves the active project into /storage/emulated/0/Story Helper/.</p>
+    </div>
+
+    <div id="twine-export-section">
+      <span class="section-label">Twine SugarCube 2 Export</span>
+      <div class="sheet-actions">
+        <div class="row-2">
+          <button class="full-btn twine" onclick="exportSugarCubeTwee()">🕷️ Save SugarCube (.twee)</button>
+          <button class="full-btn twine" onclick="copySugarCubeTwee()">📋 Copy SugarCube (.twee)</button>
+        </div>
+        <p class="hint-text">Exports chapters/locations, foldback &lt;&lt;replace&gt;&gt;, jumps, and Trackers to StoryInit.</p>
+      </div>
+    </div>
+
+    <span class="section-label">Appearance</span>
+    <div class="sheet-actions">
+      <button class="full-btn center" id="theme-toggle-btn" onclick="toggleDarkMode()">🌙 Switch to Dark Mode</button>
+    </div>
+
+    <span class="section-label">Free AI Connection ($0 Free Tier)</span>
+    <div class="sheet-actions">
+      <input type="text" class="key-input" id="api-key-input" placeholder="Paste Groq (gsk_...) or OpenRouter (sk-or-...) key" oninput="saveApiKey(this.value)">
+      <button class="full-btn center" id="test-key-btn" onclick="testAiConnection()">⚡ Test AI Connection</button>
+      <p class="hint-text" id="ai-status-text">Paste a Groq (gsk_...) or OpenRouter (sk-or-...) key, then tap Test AI Connection.</p>
+    </div>
+
+    <span class="section-label">Copy Current Project to Clipboard</span>
+    <div class="sheet-actions">
+      <div class="row-2">
+        <button class="full-btn center" onclick="copyStory()">📋 Copy Draft</button>
+        <button class="full-btn center" onclick="copyOutline()">📋 Copy Outline</button>
+      </div>
+      <button class="full-btn center" onclick="copyLore()">📋 Copy Notes</button>
+    </div>
+
+    <span class="section-label">Paste to Import (Into Current Section)</span>
+    <div class="sheet-actions">
+      <textarea class="paste-box" id="paste-import-box" rows="3" placeholder="Paste beats (separate multi-line beats with a blank line) or draft text here..."></textarea>
+      <div class="row-2">
+        <button class="full-btn center" onclick="importPastedBeats()">+ Add as Beats</button>
+        <button class="full-btn center" onclick="importPastedStory()">+ Add to Draft</button>
+      </div>
+    </div>
+
+    <span class="section-label">Export Files / Load Backup</span>
+    <div class="sheet-actions">
+      <div class="row-2">
+        <button class="full-btn center" onclick="exportTxt()">📥 Draft (.txt)</button>
+        <button class="full-btn center" onclick="exportOutlineTxt()">📥 Outline (.txt)</button>
+      </div>
+      <div class="row-2">
+        <button class="full-btn center" onclick="exportJson()">💾 Full Library (.json)</button>
+        <button class="full-btn center" onclick="document.getElementById('file-in').click()">📂 Load Backup</button>
+      </div>
+      <input type="file" id="file-in" accept=".json" style="display:none" onchange="importJson(event)">
+      <button class="full-btn danger" id="del-ch-save-btn" style="margin-top:16px;" onclick="handleDeleteChapter('del-ch-save-btn')">Delete Current Section</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- EXPANDED NOTE EDITOR MODAL -->
+  <div class="backdrop" id="lore-expand-backdrop" onclick="closeLoreExpandModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+        <strong style="font-size:16px;" id="lore-expand-title">Edit Note</strong>
+        <button class="mini-pill" onclick="closeLoreExpandModal()">✓ Done</button>
+      </div>
+      <textarea class="lore-modal-textarea" id="lore-expand-textarea" placeholder="Write multi-paragraph profiles, location details, or tracker notes..." oninput="syncExpandedLoreText(this.value)"></textarea>
+    </div>
+  </div>
+
+  <!-- INSERT CONDITIONAL [IF / ELSE] MODAL -->
+  <div class="backdrop" id="cond-backdrop" onclick="closeConditionModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:16px;">🔀 Insert Conditional Text</strong>
+        <button class="mini-pill" onclick="closeConditionModal()">✕</button>
+      </div>
+      <p class="hint-text" style="margin-bottom:12px;">Show different dialogue or scenes based on a Tracker value.</p>
+
+      <span class="section-label">Tracker / Variable Name</span>
+      <input type="text" class="key-input" id="cond-var-input" list="known-vars-list" placeholder="e.g. Relationship, Mood, Score">
+      <datalist id="known-vars-list"></datalist>
+
+      <div class="row-2" style="margin-top:10px;">
+        <div style="flex:1;">
+          <span class="section-label" style="margin-top:0;">Condition</span>
+          <select class="key-input" id="cond-op-select">
+            <option value=">=">&gt;= (At least)</option>
+            <option value="==">== (Equals)</option>
+            <option value="<=">&lt;= (At most)</option>
+            <option value=">">&gt; (Greater than)</option>
+            <option value="<">&lt; (Less than)</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <span class="section-label" style="margin-top:0;">Value</span>
+          <input type="number" class="key-input" id="cond-val-input" value="1">
+        </div>
+      </div>
+
+      <span class="section-label">If True</span>
+      <textarea class="paste-box" id="cond-true-text" rows="2" placeholder="Text shown when condition is met..."></textarea>
+
+      <span class="section-label">Else (Optional)</span>
+      <textarea class="paste-box" id="cond-false-text" rows="2" placeholder="Fallback text..."></textarea>
+
+      <button class="full-btn primary" style="margin-top:12px;" onclick="insertConditionBlock()">+ Insert Into Draft</button>
+    </div>
+  </div>
+
+  <!-- PROJECT CREATE / EDIT MODAL -->
+  <div class="backdrop" id="book-backdrop" onclick="closeBookModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong style="font-size:16px;" id="book-modal-title">New Project</strong>
+        <button class="mini-pill" onclick="closeBookModal()">✕ Close</button>
+      </div>
+
+      <span class="section-label">Project Title</span>
+      <input type="text" class="key-input" id="book-title-input" placeholder="e.g. Untitled Draft, My Story...">
+
+      <span class="section-label">Category / Tag</span>
+      <input type="text" class="key-input" id="book-tag-input" placeholder="e.g. Draft, Novel, Interactive, Sandbox...">
+
+      <span class="section-label">Project Mode</span>
+      <div class="mode-grid" id="book-mode-picker">
+        <button type="button" class="mode-option" data-mode="linear" onclick="selectBookMode('linear')">
+          <strong>📖 Linear Story</strong>
+          <span>Chapters, rich-text formatting, simple beats &amp; Notes.</span>
+        </button>
+        <button type="button" class="mode-option" data-mode="branching" onclick="selectBookMode('branching')">
+          <strong>🔀 Branching Story</strong>
+          <span>Chapters, Choices, Labels, Jumps, Map &amp; Playtest.</span>
+        </button>
+        <button type="button" class="mode-option" data-mode="sandbox" onclick="selectBookMode('sandbox')">
+          <strong>🧭 Open-World Sandbox</strong>
+          <span>Reusable Locations, triggered Events, Trackers &amp; Map.</span>
+        </button>
+        <button type="button" class="mode-option" data-mode="custom" onclick="selectBookMode('custom')">
+          <strong>⚙️ Custom</strong>
+          <span>Toggle any feature on or off freely.</span>
+        </button>
+      </div>
+
+      <div id="sandbox-time-opt" style="display:none; margin-bottom:12px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600;">
+          <input type="checkbox" id="book-time-toggle"> Enable Day / Time of Day system (Morning, Afternoon, Evening, Night)
+        </label>
+      </div>
+
+      <div id="starter-template-opt" style="margin-bottom:12px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600;">
+          <input type="checkbox" id="book-starter-toggle" checked> Include a short starter example for this mode
+        </label>
+      </div>
+
+      <span class="section-label">Accent Color</span>
+      <div class="color-row" id="book-color-picker"></div>
+
+      <div class="sheet-actions">
+        <button class="full-btn primary" onclick="saveBookDetails()">Save Project</button>
+        <button class="full-btn danger" id="del-book-btn" style="display:none;" onclick="handleDeleteBook()">Delete Entire Project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK NOTES PEEK SHEET -->
+  <div class="backdrop" id="lore-peek-backdrop" onclick="closeLorePeek(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="font-size:16px;">📝 Notes Quick-Peek</strong>
+        <div style="display:flex; gap:6px;">
+          <button class="mini-pill" onclick="closeLorePeek(); switchTab('lore');">+ Edit Notes</button>
+          <button class="mini-pill" onclick="closeLorePeek()">✕</button>
+        </div>
+      </div>
+      <input type="text" class="lore-search" id="peek-lore-search" placeholder="Filter notes..." oninput="renderLorePeekList()">
+      <div id="peek-lore-list"></div>
+    </div>
+  </div>
+
+  <!-- AI HELPER SHEET -->
+  <div class="backdrop" id="backdrop" onclick="closeHelper(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="context-tag" id="helper-tag">DRAFT ANALYSIS</span>
+        <button class="mini-pill" id="refresh-tip-btn" onclick="refreshHelper()">↻ Try another angle</button>
+      </div>
+
+      <div class="analysis-card" id="prompt-text"></div>
+
+      <div class="continuation-card" id="starter-box">
+        <span class="continuation-label">Suggested Next Lines</span>
+        <p class="continuation-text" id="starter-text"></p>
+        <button class="full-btn primary" id="insert-btn" style="padding:10px;" onclick="insertStarter()">+ Insert Into Draft</button>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="full-btn" onclick="insertSkip()">⏭️ Skip this part for now</button>
+        <button class="full-btn" onclick="toggleDumpBox()">🗣️ Jot a quick pinned note</button>
+      </div>
+
+      <textarea class="dump-area" id="dump-box" rows="2" placeholder="Write a quick reminder..."></textarea>
+      <button class="full-btn primary" id="dump-save-btn" style="display:none; margin-top:8px;" onclick="saveDump()">Pin Note</button>
+    </div>
+  </div>
+
+<script>
+  const BOOK_COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0d9488'];
+  const LORE_TYPES = ['Character', 'Location', 'Event', 'Tracker', 'Note'];
+  const LORE_ICONS = {
+    'Character': '👤 Character',
+    'Location': '📍 Location',
+    'Event': '⚡ Event',
+    'Tracker': '🧩 Tracker',
+    'Note': '📝 Note',
+    'Place': '📍 Location',
+    'Variable': '🧩 Tracker'
+  };
+  const TIME_PERIODS = ['Morning', 'Afternoon', 'Evening', 'Night'];
+  const MODE_LABELS = {
+    linear: 'Linear Story',
+    branching: 'Branching Story',
+    sandbox: 'Open-World Sandbox',
+    custom: 'Custom'
+  };
+
+  function defaultFeaturesForMode(mode, useTime = false) {
+    if (mode === 'linear') {
+      return { branching: false, map: false, playtest: false, twine: false, sandbox: false, useTime: false, ai: true };
+    }
+    if (mode === 'sandbox') {
+      return { branching: true, map: true, playtest: true, twine: true, sandbox: true, useTime: !!useTime, ai: true };
+    }
+    return { branching: true, map: true, playtest: true, twine: true, sandbox: false, useTime: !!useTime, ai: true };
+  }
+
+  function slugifyLabel(str) {
+    return (str || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+  }
+  function slugifySugarVar(str) {
+    const clean = (str || '').trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+    return '$' + (clean || 'stat');
+  }
+  function escXml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function trunc(str, max = 28) {
+    const s = String(str || '').trim();
+    return s.length > max ? s.slice(0, max - 1) + '…' : s;
+  }
+
+  // Convert plain text to basic HTML paragraphs for rich-text editor migration
+  function plainToHtml(txt) {
+    if (!txt) return '';
+    return txt.split(/\n/).map(line => line ? `<div>${escXml(line)}</div>` : '<div><br></div>').join('');
+  }
+  function htmlToPlain(html) {
+    if (!html) return '';
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(div|p|h1|h2|blockquote)>/gi, '\n');
+    return (tmp.textContent || tmp.innerText || '').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function htmlToSugarCubeMarkup(html) {
+    if (!html) return '';
+    let s = html
+      .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n! $1\n')
+      .replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n!! $1\n')
+      .replace(/<(b|strong)[^>]*>([\s\S]*?)<\/\1>/gi, "''$2''")
+      .replace(/<(i|em)[^>]*>([\s\S]*?)<\/\1>/gi, '//$2//')
+      .replace(/<u[^>]*>([\s\S]*?)<\/u>/gi, '__$1__')
+      .replace(/<(s|strike|del)[^>]*>([\s\S]*?)<\/\1>/gi, '==$2==')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(div|p|blockquote)>/gi, '\n');
+    const tmp = document.createElement('div');
+    tmp.innerHTML = s;
+    return (tmp.textContent || tmp.innerText || '').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function normalizeBookData(book) {
+    if (!book.mode) book.mode = 'branching';
+    if (!book.features || typeof book.features !== 'object') {
+      book.features = defaultFeaturesForMode(book.mode, false);
+    }
+    if (!Array.isArray(book.loreGroups)) {
+      const oldFlat = Array.isArray(book.lore) ? book.lore : [];
+      book.loreGroups = oldFlat.length > 0
+        ? [{ id: Date.now(), title: "General Notes", collapsed: false, items: oldFlat }]
+        : [];
+      delete book.lore;
+    }
+    book.loreGroups.forEach(g => {
+      if (!Array.isArray(g.items)) g.items = [];
+      g.items.forEach(item => {
+        if (item.type === 'Place') item.type = 'Location';
+        if (item.type === 'Variable') item.type = 'Tracker';
+        if (!Array.isArray(item.shifts)) item.shifts = [];
+        if (typeof item.chapterIdx !== 'number') item.chapterIdx = -1;
+        if (typeof item.collapsed !== 'boolean') item.collapsed = false;
+      });
+    });
+
+    if (!Array.isArray(book.chapters)) book.chapters = [];
+    book.chapters.forEach(ch => {
+      if (typeof ch.html !== 'string') {
+        ch.html = ch.text ? plainToHtml(ch.text) : '';
+      }
+      if (typeof ch.text !== 'string') {
+        ch.text = htmlToPlain(ch.html);
+      }
+      if (!Array.isArray(ch.beats)) ch.beats = [];
+      if (!Array.isArray(ch.travelTo)) ch.travelTo = [];
+      if (!Array.isArray(ch.events)) ch.events = [];
+      ch.beats.forEach(b => {
+        if (!b.kind) b.kind = 'story';
+        if (b.kind === 'choice') {
+          if (!Array.isArray(b.options)) b.options = [];
+          b.options.forEach(opt => {
+            if (!Array.isArray(opt.effects)) opt.effects = [];
+            if (!opt.routeType) opt.routeType = 'continue';
+            if (!opt.targetLabel) opt.targetLabel = '';
+            if (typeof opt.targetChIdx !== 'number') opt.targetChIdx = -1;
+            if (typeof opt.reaction !== 'string') opt.reaction = '';
+          });
+        }
+        if (b.kind === 'label' && typeof b.labelName !== 'string') b.labelName = b.text || '';
+        if (b.kind === 'goto') {
+          if (!b.gotoType) b.gotoType = 'label';
+          if (typeof b.targetLabel !== 'string') b.targetLabel = '';
+          if (typeof b.targetChIdx !== 'number') b.targetChIdx = -1;
+        }
+      });
+    });
+
+    if (!book.playState || typeof book.playState !== 'object') {
+      book.playState = { vars: {}, activeLabel: '', inlineChoicesMade: {}, day: 1, periodIdx: 0 };
+    }
+    if (!book.playState.vars) book.playState.vars = {};
+    if (typeof book.playState.activeLabel !== 'string') book.playState.activeLabel = '';
+    if (!book.playState.inlineChoicesMade) book.playState.inlineChoicesMade = {};
+    if (typeof book.playState.day !== 'number') book.playState.day = 1;
+    if (typeof book.playState.periodIdx !== 'number') book.playState.periodIdx = 0;
+  }
+
+  function loadLibrary() {
+    const savedLib = JSON.parse(localStorage.getItem('storyLibrary_v1'));
+    if (savedLib && Array.isArray(savedLib.books) && savedLib.books.length > 0) {
+      savedLib.books.forEach(normalizeBookData);
+      return savedLib;
+    }
+    return {
+      bookIdx: 0,
+      books: [{
+        id: Date.now(),
+        title: "My First Project",
+        tag: "Draft",
+        mode: "linear",
+        features: defaultFeaturesForMode('linear'),
+        color: BOOK_COLORS[0],
+        updatedAt: Date.now(),
+        chIdx: 0,
+        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", html: "", beats: [], travelTo: [], events: [] }],
+        loreGroups: [],
+        playState: { vars: {}, activeLabel: '', inlineChoicesMade: {}, day: 1, periodIdx: 0 }
+      }]
+    };
+  }
+
+  let lib = loadLibrary();
+  let activeTab = 'shelf';
+  let activeShelfFilter = "All";
+  let editingBookIdx = -1;
+  let selectedBookColor = BOOK_COLORS[0];
+  let selectedBookMode = 'linear';
+  let isPlaytestMode = false;
+  let expandedLoreTarget = null;
+
+  let mapMode = 'book';
+  let mapPanX = 24, mapPanY = 24, mapZoom = 1;
+  let mapDragging = false, mapDragStartX = 0, mapDragStartY = 0, mapDidDrag = false;
+
+  let apiKey = localStorage.getItem('storyHelper_freeKey') || "";
+  let isDark = localStorage.getItem('storyHelper_darkMode') === 'true';
+  let localAnalyses = [], localIdx = 0, currentContinuation = "", previousAiAngles = [], isFetching = false;
+  let deleteConfirmTimer = null, deleteBookConfirmTimer = null;
+  let persistTimer = null, autoSyncTimer = null;
+
+  function curBook() {
+    const b = lib.books[lib.bookIdx];
+    normalizeBookData(b);
+    return b;
+  }
+  function curCh() {
+    const b = curBook();
+    return b.chapters[b.chIdx];
+  }
+  function chapterLabel(book, idx) {
+    if (idx < 0 || idx >= book.chapters.length) return "";
+    const unit = book.features.sandbox ? 'Location' : 'Ch';
+    return book.chapters[idx].title || `${unit} ${idx + 1}`;
+  }
+
+  // Debounced persistence & single-project folder sync for smooth mobile performance
+  function persist(immediate = false) {
+    curBook().updatedAt = Date.now();
+    const doSave = () => {
+      try { localStorage.setItem('storyLibrary_v1', JSON.stringify(lib)); } catch {}
+    };
+    clearTimeout(persistTimer);
+    if (immediate) doSave();
+    else persistTimer = setTimeout(doSave, 450);
+
+    clearTimeout(autoSyncTimer);
+    autoSyncTimer = setTimeout(() => syncCurrentProjectToFolder(true), 1800);
+  }
+
+  function safeFolderName(str) {
+    return (str || 'Untitled_Project').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'Untitled_Project';
+  }
+
+  function syncCurrentProjectToFolder(silent = true) {
+    if (!window.AndroidStorage || !window.AndroidStorage.saveFile) {
+      if (!silent) download('Story_Library_Backup.json', JSON.stringify(lib, null, 2), 'application/json');
+      return;
+    }
+    const book = curBook();
+    const folder = safeFolderName(book.title);
+    const jsonRes = window.AndroidStorage.saveFile("", "Story_Library_Backup.json", JSON.stringify(lib, null, 2), silent);
+    window.AndroidStorage.saveFile(folder, `${folder}_Draft.txt`, buildStoryTextForBook(book), true);
+    window.AndroidStorage.saveFile(folder, `${folder}_Outline.txt`, buildOutlineTextForBook(book), true);
+    window.AndroidStorage.saveFile(folder, `${folder}_Notes.txt`, buildLoreTextForBook(book), true);
+    if (book.features.twine) {
+      window.AndroidStorage.saveFile(folder, `${folder}_SugarCube.twee`, buildSugarCubeTweeForBook(book), true);
+    }
+
+    const statusEl = document.getElementById('folder-sync-status');
+    if (statusEl) {
+      if (String(jsonRes).startsWith("ERROR:")) {
+        statusEl.textContent = "⚠️ Folder permission needed in Android Settings.";
+        statusEl.style.color = "#ef4444";
+      } else {
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        statusEl.textContent = `✅ Synced "${book.title}" at ${now} → /storage/emulated/0/Story Helper/${folder}/`;
+        statusEl.style.color = "#16a34a";
+      }
+    }
+  }
+
+  // ==========================================
+  // SLIDE-OUT GUIDE SIDEBAR
+  // ==========================================
+  function openDrawer() {
+    renderDrawerContent();
+    document.getElementById('drawer-backdrop').classList.add('open');
+    document.getElementById('guide-drawer').classList.add('open');
+  }
+  function closeDrawer() {
+    document.getElementById('drawer-backdrop').classList.remove('open');
+    document.getElementById('guide-drawer').classList.remove('open');
+  }
+  function toggleProjectFeature(key, checked) {
+    const book = curBook();
+    book.features[key] = checked;
+    persist(true);
+    updateModeVisibility();
+    renderActiveTab();
+  }
+  function renderDrawerContent() {
+    const book = curBook();
+    const f = book.features;
+    const el = document.getElementById('drawer-guide-content');
+
+    let guideHtml = '';
+    if (book.mode === 'linear') {
+      guideHtml = `
+        <div class="guide-card">
+          <h4>📖 Linear Story Guide</h4>
+          <p style="margin:0 0 6px;">1. Use <strong>Outline</strong> to list chapter beats in order.</p>
+          <p style="margin:0 0 6px;">2. Use <strong>Write</strong> with the formatting bar (Bold, Italic, Headings, Justify) to draft cleanly.</p>
+          <p style="margin:0;">3. Store character profiles and research in <strong>Notes</strong>.</p>
+        </div>
+      `;
+    } else if (f.sandbox) {
+      guideHtml = `
+        <div class="guide-card">
+          <h4>🧭 Open-World Sandbox Guide</h4>
+          <p style="margin:0 0 6px;">1. Each entry in <strong>Scenes</strong> is a reusable <strong>Location</strong> (e.g., Home, Office, Cafe).</p>
+          <p style="margin:0 0 6px;">2. Tap connected locations under <strong>Travel Links</strong> to build your world map.</p>
+          <p style="margin:0 0 6px;">3. Add <strong>Events</strong> with conditions (e.g., <code>Score >= 2</code>) and test everything live in <strong>▶ Play</strong>.</p>
+        </div>
+      `;
+    } else {
+      guideHtml = `
+        <div class="guide-card">
+          <h4>🔀 Branching Story Guide</h4>
+          <p style="margin:0 0 6px;">1. In <strong>Outline</strong>, mix <strong>Beats</strong>, <strong>Choices</strong>, <strong>Labels</strong>, and <strong>Jumps</strong> in order, then tap <strong>Send Structure to Write</strong>.</p>
+          <p style="margin:0 0 6px;">2. Use <strong>Foldback</strong> choices for quick dialogue reactions, and <strong>Labels + Jumps</strong> to split routes.</p>
+          <div class="guide-code">[CHOICE]
+* Agree (Trust +1)
+  They smiled. "Thanks."
+* Refuse -> [GOTO: alt_scene]
+[ENDCHOICE]</div>
+          <p style="margin:0;">3. Tap <strong>▶ Play</strong> to test, or export to <strong>Twine SugarCube (.twee)</strong> on the Save tab.</p>
+        </div>
+      `;
+    }
+
+    el.innerHTML = `
+      ${guideHtml}
+      <div class="guide-card">
+        <h4>⚙️ Active Project Features (${MODE_LABELS[book.mode] || 'Custom'})</h4>
+        <div class="toggle-row"><span>Branching (Choices/Labels/Jumps)</span><input type="checkbox" ${f.branching ? 'checked' : ''} onchange="toggleProjectFeature('branching', this.checked)"></div>
+        <div class="toggle-row"><span>Story Map Tab</span><input type="checkbox" ${f.map ? 'checked' : ''} onchange="toggleProjectFeature('map', this.checked)"></div>
+        <div class="toggle-row"><span>Playtest Reader (▶ Play)</span><input type="checkbox" ${f.playtest ? 'checked' : ''} onchange="toggleProjectFeature('playtest', this.checked)"></div>
+        <div class="toggle-row"><span>Sandbox Locations &amp; Events</span><input type="checkbox" ${f.sandbox ? 'checked' : ''} onchange="toggleProjectFeature('sandbox', this.checked)"></div>
+        <div class="toggle-row"><span>Day / Time of Day System</span><input type="checkbox" ${f.useTime ? 'checked' : ''} onchange="toggleProjectFeature('useTime', this.checked)"></div>
+        <div class="toggle-row"><span>Twine SugarCube Export</span><input type="checkbox" ${f.twine ? 'checked' : ''} onchange="toggleProjectFeature('twine', this.checked)"></div>
+      </div>
+    `;
+  }
+
+  // ==========================================
+  // MODE VISIBILITY & ACTIVE-TAB-ONLY RENDERING
+  // ==========================================
+  function updateModeVisibility() {
+    const book = curBook();
+    const f = book.features;
+    document.getElementById('tab-map').classList.toggle('hidden', !f.map);
+    document.getElementById('tab-outline').textContent = f.sandbox ? 'Scenes' : 'Outline';
+    document.getElementById('twine-export-section').style.display = f.twine ? 'block' : 'none';
+
+    const showBranching = !!f.branching;
+    document.getElementById('btn-add-choice').style.display = showBranching ? 'block' : 'none';
+    document.getElementById('btn-add-label').style.display = showBranching ? 'block' : 'none';
+    document.getElementById('btn-add-goto').style.display = showBranching ? 'block' : 'none';
+    document.getElementById('send-structure-btn').style.display = showBranching ? 'block' : 'none';
+    document.getElementById('sandbox-controls').style.display = f.sandbox ? 'block' : 'none';
+
+    const unitName = f.sandbox ? 'Location' : 'Chapter';
+    document.getElementById('add-unit-btn').textContent = `+ New ${unitName}`;
+    document.getElementById('del-ch-outline-btn').textContent = `Delete ${unitName}`;
+
+    if (!f.playtest && isPlaytestMode) isPlaytestMode = false;
+  }
+
+  function switchTab(name) {
+    activeTab = name;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('screen-' + name).classList.add('active');
+    resetDeleteButtons();
+    renderActiveTab();
+  }
+
+  function renderActiveTab() {
+    applyTheme();
+    updateModeVisibility();
+    updateChapterNavUI();
+
+    if (activeTab === 'shelf') renderBookshelf();
+    else if (activeTab === 'write') renderWriteTab();
+    else if (activeTab === 'outline') renderOutlineTab();
+    else if (activeTab === 'map') renderStoryMap();
+    else if (activeTab === 'lore') renderLore();
+    else if (activeTab === 'backup') {
+      document.getElementById('api-key-input').value = apiKey;
+      updateKeyStatus();
+    }
+  }
+
+  function applyTheme() {
+    document.body.classList.toggle('dark', isDark);
+    const btn = document.getElementById('theme-toggle-btn');
+    if (btn) btn.textContent = isDark ? '☀️ Switch to Light Mode' : '🌙 Switch to Dark Mode';
+  }
+  function toggleDarkMode() {
+    isDark = !isDark;
+    localStorage.setItem('storyHelper_darkMode', isDark);
+    renderActiveTab();
+  }
+  function autoResize(el) {
+    if (!el) return;
+    requestAnimationFrame(() => {
+      el.style.height = 'auto';
+      if (el.scrollHeight > 0) el.style.height = (el.scrollHeight + 4) + 'px';
+    });
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2100);
+  }
+
+  // ==========================================
+  // RICH-TEXT WRITER & FORMATTING
+  // ==========================================
+  function execFmt(cmd) {
+    document.execCommand(cmd, false, null);
+    onEditorInput();
+  }
+  function execBlock(tag) {
+    document.execCommand('formatBlock', false, tag);
+    onEditorInput();
+  }
+  function onEditorInput() {
+    const ed = document.getElementById('editor');
+    const ch = curCh();
+    ch.html = ed.innerHTML;
+    ch.text = htmlToPlain(ch.html);
+    updateWords();
+    persist(false);
+  }
+  function updateWords() {
+    const t = (curCh().text || '').trim();
+    const w = t ? t.split(/\s+/).length : 0;
+    document.getElementById('word-count').textContent = w + 'w';
+  }
+  function insertTextAtCursor(str) {
+    const ed = document.getElementById('editor');
+    ed.focus();
+    const html = plainToHtml(str);
+    if (!document.execCommand('insertHTML', false, html)) {
+      ed.innerHTML += html;
+    }
+    onEditorInput();
+  }
+
+  function renderWriteTab() {
+    const book = curBook();
+    const ch = curCh();
+    const f = book.features;
+
+    const barText = document.getElementById('bar-beat-text');
+    const barBtns = document.getElementById('bar-btns');
+    if (ch.beats.length === 0) {
+      barText.textContent = f.sandbox ? `Location: ${ch.title || 'Untitled'}` : 'No beats yet — tap to add one';
+      barText.style.color = 'var(--muted)';
+      barBtns.style.display = 'none';
+    } else {
+      const b = ch.beats[ch.activeBeat] || ch.beats[0];
+      barText.textContent = b.kind === 'label' ? `🏷️ Label: ${b.labelName}`
+        : b.kind === 'goto' ? `↪ Jump → ${b.targetLabel || chapterLabel(book, b.targetChIdx)}`
+        : b.kind === 'choice' ? `🔀 Choice: ${b.text || 'Decision'}`
+        : `Beat ${ch.activeBeat + 1}: ${b.text || '(empty)'}`;
+      barText.style.color = 'var(--text)';
+      barBtns.style.display = 'flex';
+    }
+
+    const strip = document.getElementById('note-strip');
+    if (ch.note) {
+      strip.classList.add('show');
+      document.getElementById('note-text').textContent = ch.note;
+    } else {
+      strip.classList.remove('show');
+    }
+
+    const ed = document.getElementById('editor');
+    const pt = document.getElementById('playtest-view');
+    const fmtBar = document.getElementById('format-bar');
+    const playBtn = document.getElementById('playtest-toggle-btn');
+
+    playBtn.style.display = f.playtest ? 'inline-block' : 'none';
+    document.getElementById('insert-choice-btn').style.display = (!isPlaytestMode && f.branching) ? 'inline-block' : 'none';
+    document.getElementById('insert-label-btn').style.display = (!isPlaytestMode && f.branching) ? 'inline-block' : 'none';
+    document.getElementById('insert-goto-btn').style.display = (!isPlaytestMode && f.branching) ? 'inline-block' : 'none';
+    document.getElementById('insert-if-btn').style.display = (!isPlaytestMode && f.branching) ? 'inline-block' : 'none';
+
+    if (isPlaytestMode && f.playtest) {
+      ed.style.display = 'none';
+      fmtBar.style.display = 'none';
+      pt.classList.add('active');
+      playBtn.textContent = '✍️ Edit';
+      playBtn.classList.add('play-active');
+      renderPlaytestView();
+    } else {
+      ed.style.display = 'block';
+      fmtBar.style.display = 'flex';
+      pt.classList.remove('active');
+      playBtn.textContent = '▶ Play';
+      playBtn.classList.remove('play-active');
+      if (ed.innerHTML !== ch.html) ed.innerHTML = ch.html || '';
+      updateWords();
+    }
+  }
+
+  // ==========================================
+  // SANDBOX LOCATIONS, TRAVEL LINKS & EVENTS
+  // ==========================================
+  function toggleTravelLink(targetIdx) {
+    const ch = curCh();
+    const pos = ch.travelTo.indexOf(targetIdx);
+    if (pos >= 0) ch.travelTo.splice(pos, 1);
+    else ch.travelTo.push(targetIdx);
+    persist(true);
+    renderSandboxControls();
+  }
+  function addSandboxEvent() {
+    curCh().events.push({
+      title: 'New Event',
+      trigger: 'action', // 'action' | 'auto'
+      condVar: '',
+      condOp: '>=',
+      condVal: 0,
+      text: '',
+      advanceTime: false,
+      effects: []
+    });
+    persist(true);
+    renderSandboxControls();
+  }
+  function updateSandboxEvent(eIdx, field, val) {
+    curCh().events[eIdx][field] = val;
+    persist(false);
+  }
+  function deleteSandboxEvent(eIdx) {
+    curCh().events.splice(eIdx, 1);
+    persist(true);
+    renderSandboxControls();
+  }
+  function renderSandboxControls() {
+    const book = curBook();
+    const ch = curCh();
+    const chipsEl = document.getElementById('sandbox-travel-chips');
+    chipsEl.innerHTML = book.chapters.map((other, idx) => {
+      if (idx === book.chIdx) return '';
+      const linked = ch.travelTo.includes(idx);
+      return `<button class="travel-chip ${linked ? 'linked' : ''}" onclick="toggleTravelLink(${idx})">${linked ? '✓ ' : '+ '}${other.title || 'Location ' + (idx + 1)}</button>`;
+    }).join('') || `<span class="hint-text">Add another Location below to link travel paths.</span>`;
+
+    const evEl = document.getElementById('sandbox-events-list');
+    if (!ch.events.length) {
+      evEl.innerHTML = `<p class="hint-text" style="margin:0;">No events yet. Add an Action Button or Auto-Play event for this location.</p>`;
+      return;
+    }
+    evEl.innerHTML = ch.events.map((ev, eIdx) => `
+      <div class="event-card">
+        <div class="option-top">
+          <select class="lore-type-select" onchange="updateSandboxEvent(${eIdx}, 'trigger', this.value)">
+            <option value="action" ${ev.trigger === 'action' ? 'selected' : ''}>🔘 Action</option>
+            <option value="auto" ${ev.trigger === 'auto' ? 'selected' : ''}>⚡ Auto</option>
+          </select>
+          <input type="text" class="option-label-input" value="${escXml(ev.title)}" placeholder="Event / Action label..." oninput="updateSandboxEvent(${eIdx}, 'title', this.value)">
+          <button class="icon-btn" onclick="deleteSandboxEvent(${eIdx})">✕</button>
+        </div>
+        <div class="effect-row" style="margin-bottom:6px;">
+          <input type="text" class="effect-var-input" list="known-vars-list" value="${escXml(ev.condVar || '')}" placeholder="Condition Tracker (optional)" oninput="updateSandboxEvent(${eIdx}, 'condVar', this.value)">
+          <select class="effect-op-select" onchange="updateSandboxEvent(${eIdx}, 'condOp', this.value)">
+            <option value=">=" ${ev.condOp === '>=' ? 'selected' : ''}>&gt;=</option>
+            <option value="==" ${ev.condOp === '==' ? 'selected' : ''}>==</option>
+            <option value="<=" ${ev.condOp === '<=' ? 'selected' : ''}>&lt;=</option>
+          </select>
+          <input type="number" class="effect-val-input" value="${ev.condVal ?? 0}" oninput="updateSandboxEvent(${eIdx}, 'condVal', Number(this.value))">
+        </div>
+        <textarea class="option-reaction-input" rows="2" placeholder="Scene text when this event triggers..." oninput="updateSandboxEvent(${eIdx}, 'text', this.value)">${escXml(ev.text || '')}</textarea>
+        ${book.features.useTime ? `<label style="display:flex; align-items:center; gap:6px; font-size:11.5px; margin-top:6px; color:var(--muted);"><input type="checkbox" ${ev.advanceTime ? 'checked' : ''} onchange="updateSandboxEvent(${eIdx}, 'advanceTime', this.checked)"> Advances time of day</label>` : ''}
+      </div>
+    `).join('');
+  }
+
+  // ==========================================
+  // PROJECTS HOME SCREEN & MODAL
+  // ==========================================
+  function renderBookshelf() {
+    const filtersEl = document.getElementById('shelf-filters');
+    const tags = ['All', ...new Set(lib.books.map(b => (b.tag || 'Uncategorized').trim()).filter(Boolean))];
+    if (!tags.includes(activeShelfFilter)) activeShelfFilter = 'All';
+
+    filtersEl.innerHTML = tags.map(t =>
+      `<button class="filter-pill ${t === activeShelfFilter ? 'active' : ''}" onclick="setShelfFilter('${t.replace(/'/g, "\\'")}')">${t}</button>`
+    ).join('');
+
+    const listEl = document.getElementById('books-list');
+    listEl.innerHTML = '';
+
+    lib.books.forEach((book, idx) => {
+      normalizeBookData(book);
+      const bookTag = (book.tag || 'Uncategorized').trim();
+      if (activeShelfFilter !== 'All' && bookTag !== activeShelfFilter) return;
+
+      const totalWords = book.chapters.reduce((sum, c) => {
+        const t = (c.text || '').trim();
+        return sum + (t ? t.split(/\s+/).length : 0);
+      }, 0);
+      const unitLbl = book.features.sandbox ? 'loc' : 'ch';
+      const isCurrent = idx === lib.bookIdx;
+
+      const card = document.createElement('div');
+      card.className = 'book-card' + (isCurrent ? ' current-book' : '');
+      card.style.borderLeftColor = book.color || BOOK_COLORS[0];
+      card.onclick = () => openBook(idx);
+      card.innerHTML = `
+        <div class="book-info">
+          <span class="book-tag-pill">${MODE_LABELS[book.mode] || 'Custom'}</span>
+          <span class="book-tag-pill">${bookTag}${isCurrent ? ' • Open' : ''}</span>
+          <div class="book-name">${escXml(book.title || 'Untitled Project')}</div>
+          <div class="book-meta">${book.chapters.length} ${unitLbl} • ${totalWords} words</div>
+        </div>
+        <button class="book-edit-btn" onclick="event.stopPropagation(); openBookModal(${idx})">Edit</button>
+      `;
+      listEl.appendChild(card);
+    });
+  }
+
+  function setShelfFilter(tag) { activeShelfFilter = tag; renderBookshelf(); }
+  function openBook(idx) {
+    lib.bookIdx = idx;
+    isPlaytestMode = false;
+    persist(true);
+    switchTab('write');
+    showToast(`Opened "${curBook().title}"`);
+  }
+
+  function selectBookMode(mode) {
+    selectedBookMode = mode;
+    document.querySelectorAll('#book-mode-picker .mode-option').forEach(btn => {
+      btn.classList.toggle('selected', btn.dataset.mode === mode);
+    });
+    document.getElementById('sandbox-time-opt').style.display = (mode === 'sandbox' || mode === 'custom') ? 'block' : 'none';
+  }
+
+  function openBookModal(idx) {
+    editingBookIdx = idx;
+    clearTimeout(deleteBookConfirmTimer);
+    const delBtn = document.getElementById('del-book-btn');
+    delBtn.classList.remove('confirming');
+    delBtn.textContent = 'Delete Entire Project';
+
+    if (idx === -1) {
+      document.getElementById('book-modal-title').textContent = 'New Project';
+      document.getElementById('book-title-input').value = '';
+      document.getElementById('book-tag-input').value = 'Draft';
+      selectedBookColor = BOOK_COLORS[lib.books.length % BOOK_COLORS.length];
+      selectBookMode('linear');
+      document.getElementById('book-time-toggle').checked = false;
+      document.getElementById('starter-template-opt').style.display = 'block';
+      document.getElementById('book-starter-toggle').checked = true;
+      delBtn.style.display = 'none';
+    } else {
+      const b = lib.books[idx];
+      document.getElementById('book-modal-title').textContent = 'Edit Project';
+      document.getElementById('book-title-input').value = b.title;
+      document.getElementById('book-tag-input').value = b.tag || '';
+      selectedBookColor = b.color || BOOK_COLORS[0];
+      selectBookMode(b.mode || 'branching');
+      document.getElementById('book-time-toggle').checked = !!b.features.useTime;
+      document.getElementById('starter-template-opt').style.display = 'none';
+      delBtn.style.display = 'block';
+    }
+
+    renderColorPicker();
+    document.getElementById('book-backdrop').classList.add('open');
+  }
+
+  function closeBookModal(e) {
+    if (!e || e.target.id === 'book-backdrop') document.getElementById('book-backdrop').classList.remove('open');
+  }
+  function renderColorPicker() {
+    document.getElementById('book-color-picker').innerHTML = BOOK_COLORS.map(c =>
+      `<div class="color-swatch ${c === selectedBookColor ? 'selected' : ''}" style="background:${c}" onclick="selectBookColor('${c}')"></div>`
+    ).join('');
+  }
+  function selectBookColor(c) { selectedBookColor = c; renderColorPicker(); }
+
+  function buildStarterChapters(mode) {
+    if (mode === 'sandbox') {
+      return [
+        {
+          title: 'Main Hub', activeBeat: 0, note: '', beats: [],
+          html: '<div>You are at the Main Hub. Choose where to go or take an action below.</div>',
+          text: 'You are at the Main Hub. Choose where to go or take an action below.',
+          travelTo: [1],
+          events: [{ title: 'Check Messages', trigger: 'action', condVar: '', condOp: '>=', condVal: 0, text: 'You check your messages and note a new lead.', advanceTime: true, effects: [] }]
+        },
+        {
+          title: 'Downtown', activeBeat: 0, note: '', beats: [],
+          html: '<div>The streets are busy and bright.</div>',
+          text: 'The streets are busy and bright.',
+          travelTo: [0],
+          events: []
+        }
+      ];
+    }
+    if (mode === 'branching') {
+      const sampleText = 'The phone rang twice before you picked up.\n\n[CHOICE]\n* Answer honestly (Trust +1)\n  "Thanks for being straight with me," they replied.\n* Change the subject -> [GOTO: later_scene]\n[ENDCHOICE]\n\n[LABEL: later_scene]\nThe conversation moved on to what happens next.';
+      return [{
+        title: 'Chapter 1', activeBeat: 0, note: '',
+        text: sampleText, html: plainToHtml(sampleText),
+        beats: [
+          { kind: 'story', text: 'Opening hook: the phone rings.', done: false },
+          { kind: 'choice', text: 'How do you respond?', done: false, options: [
+            { label: 'Answer honestly', routeType: 'continue', targetLabel: '', targetChIdx: -1, reaction: 'They appreciate your honesty.', effects: [{ varName: 'Trust', op: '+', val: 1 }] },
+            { label: 'Change the subject', routeType: 'label', targetLabel: 'later_scene', targetChIdx: -1, reaction: '', effects: [] }
+          ]},
+          { kind: 'label', labelName: 'later_scene', text: '', done: false }
+        ],
+        travelTo: [], events: []
+      }];
+    }
+    return [{ title: 'Chapter 1', activeBeat: 0, note: '', text: '', html: '', beats: [{ kind: 'story', text: 'Opening scene beat...', done: false }], travelTo: [], events: [] }];
+  }
+
+  function saveBookDetails() {
+    const title = document.getElementById('book-title-input').value.trim() || `Project ${lib.books.length + 1}`;
+    const tag = document.getElementById('book-tag-input').value.trim() || 'Draft';
+    const useTime = document.getElementById('book-time-toggle').checked;
+
+    if (editingBookIdx === -1) {
+      const includeStarter = document.getElementById('book-starter-toggle').checked;
+      const chapters = includeStarter
+        ? buildStarterChapters(selectedBookMode)
+        : [{ title: selectedBookMode === 'sandbox' ? 'Location 1' : 'Chapter 1', activeBeat: 0, note: '', text: '', html: '', beats: [], travelTo: [], events: [] }];
+      lib.books.push({
+        id: Date.now(), title, tag, mode: selectedBookMode,
+        features: defaultFeaturesForMode(selectedBookMode, useTime),
+        color: selectedBookColor, updatedAt: Date.now(), chIdx: 0,
+        chapters, loreGroups: [],
+        playState: { vars: {}, activeLabel: '', inlineChoicesMade: {}, day: 1, periodIdx: 0 }
+      });
+      lib.bookIdx = lib.books.length - 1;
+      persist(true);
+      closeBookModal();
+      switchTab('write');
+      showToast(`Created "${title}"`);
+    } else {
+      const b = lib.books[editingBookIdx];
+      b.title = title;
+      b.tag = tag;
+      b.color = selectedBookColor;
+      if (b.mode !== selectedBookMode) {
+        b.mode = selectedBookMode;
+        b.features = defaultFeaturesForMode(selectedBookMode, useTime);
+      } else {
+        b.features.useTime = useTime;
+      }
+      persist(true);
+      closeBookModal();
+      renderActiveTab();
+      showToast('Project updated');
+    }
+  }
+
+  function handleDeleteBook() {
+    const btn = document.getElementById('del-book-btn');
+    if (!btn.classList.contains('confirming')) {
+      btn.classList.add('confirming');
+      btn.textContent = lib.books.length <= 1 ? 'Tap again to reset project' : 'Tap again to permanently delete';
+      clearTimeout(deleteBookConfirmTimer);
+      deleteBookConfirmTimer = setTimeout(() => { btn.classList.remove('confirming'); btn.textContent = 'Delete Entire Project'; }, 3500);
+      return;
+    }
+    if (lib.books.length <= 1) {
+      lib.books[0] = {
+        id: Date.now(), title: "My First Project", tag: "Draft", mode: "linear",
+        features: defaultFeaturesForMode('linear'), color: BOOK_COLORS[0], updatedAt: Date.now(), chIdx: 0,
+        chapters: [{ title: "Chapter 1", activeBeat: 0, note: "", text: "", html: "", beats: [], travelTo: [], events: [] }],
+        loreGroups: [], playState: { vars: {}, activeLabel: '', inlineChoicesMade: {}, day: 1, periodIdx: 0 }
+      };
+      lib.bookIdx = 0;
+    } else {
+      lib.books.splice(editingBookIdx, 1);
+      lib.bookIdx = Math.max(0, Math.min(lib.bookIdx, lib.books.length - 1));
+    }
+    persist(true);
+    closeBookModal();
+    renderActiveTab();
+    showToast('Project removed');
+  }
+
+  // ==========================================
+  // OUTLINE TAB RENDERING
+  // ==========================================
+  function renderOutlineTab() {
+    const book = curBook();
+    const ch = curCh();
+    const f = book.features;
+
+    document.getElementById('ch-title').value = ch.title;
+    renderIncomingBranches();
+    renderOutlineChapterEvents();
+    if (f.sandbox) renderSandboxControls();
+
+    const list = document.getElementById('beat-list');
+    list.innerHTML = '';
+
+    const localLabels = getLabelsInChapter(ch);
+    const allVars = Object.keys(getAllBookVariables(book));
+    const dl = document.getElementById('known-vars-list');
+    if (dl) dl.innerHTML = allVars.map(v => `<option value="${escXml(v)}">`).join('');
+
+    ch.beats.forEach((beat, i) => {
+      const moveBtns = `
+        <button class="order-btn" ${i === 0 ? 'disabled' : ''} onclick="moveTimelineBeat(${i}, -1)">↑</button>
+        <button class="order-btn" ${i === ch.beats.length - 1 ? 'disabled' : ''} onclick="moveTimelineBeat(${i}, 1)">↓</button>
+      `;
+
+      if (beat.kind === 'label' && f.branching) {
+        const card = document.createElement('div');
+        card.className = 'label-beat-card';
+        card.innerHTML = `
+          <div class="label-beat-top">
+            <span class="label-badge">🏷️ LABEL</span>
+            <input type="text" class="label-name-input" id="label-in-${i}" value="${escXml(beat.labelName || '')}" placeholder="label_name..." onfocus="setActiveBeat(${i})" onchange="editLabelBeat(${i}, this.value)">
+            <div class="row-actions-inline">${moveBtns}<button class="icon-btn" onclick="delBeat(${i})">✕</button></div>
+          </div>
+        `;
+        list.appendChild(card);
+        return;
+      }
+
+      if (beat.kind === 'goto' && f.branching) {
+        const card = document.createElement('div');
+        card.className = 'goto-beat-card';
+        const targetHtml = beat.gotoType === 'chapter'
+          ? `<select class="goto-select" onchange="updateGotoBeatField(${i}, 'targetChIdx', Number(this.value))">${book.chapters.map((tc, tIdx) => `<option value="${tIdx}" ${beat.targetChIdx === tIdx ? 'selected' : ''}>${escXml(tc.title || 'Section ' + (tIdx + 1))}</option>`).join('')}</select>`
+          : `<select class="goto-select" onchange="updateGotoBeatField(${i}, 'targetLabel', this.value)">${localLabels.length === 0 ? `<option value="">(Add a 🏷️ Label first)</option>` : localLabels.map(lbl => `<option value="${lbl}" ${slugifyLabel(beat.targetLabel) === lbl ? 'selected' : ''}>🏷️ ${lbl}</option>`).join('')}</select>`;
+        card.innerHTML = `
+          <div class="goto-beat-top">
+            <span class="goto-badge">↪ JUMP</span>
+            <select class="goto-select" style="max-width:125px;" onchange="updateGotoBeatField(${i}, 'gotoType', this.value)">
+              <option value="label" ${beat.gotoType !== 'chapter' ? 'selected' : ''}>To 🏷️ Label</option>
+              <option value="chapter" ${beat.gotoType === 'chapter' ? 'selected' : ''}>To Section</option>
+            </select>
+            ${targetHtml}
+            <div class="row-actions-inline" style="margin-left:auto;">${moveBtns}<button class="icon-btn" onclick="delBeat(${i})">✕</button></div>
+          </div>
+        `;
+        list.appendChild(card);
+        return;
+      }
+
+      if (beat.kind === 'choice' && f.branching) {
+        const card = document.createElement('div');
+        card.className = 'choice-beat-card';
+        const optionsHtml = (beat.options || []).map((opt, oIdx) => {
+          const letter = String.fromCharCode(65 + oIdx);
+          let routeDetailHtml = '';
+          if (opt.routeType === 'label') {
+            routeDetailHtml = `<select class="option-route-select" onchange="updateChoiceOptionField(${i}, ${oIdx}, 'targetLabel', this.value)">${localLabels.length === 0 ? `<option value="">(Add a 🏷️ Label first)</option>` : localLabels.map(lbl => `<option value="${lbl}" ${slugifyLabel(opt.targetLabel) === lbl ? 'selected' : ''}>🏷️ ${lbl}</option>`).join('')}</select>`;
+          } else if (opt.routeType === 'chapter') {
+            routeDetailHtml = `<select class="option-route-select" onchange="updateChoiceOptionField(${i}, ${oIdx}, 'targetChIdx', Number(this.value))">${book.chapters.map((tc, tIdx) => `<option value="${tIdx}" ${opt.targetChIdx === tIdx ? 'selected' : ''}>${escXml(tc.title || 'Section ' + (tIdx + 1))}</option>`).join('')}</select>`;
+          }
+          const effectsHtml = (opt.effects || []).map((eff, eIdx) => `
+            <div class="effect-row">
+              <input type="text" class="effect-var-input" list="known-vars-list" value="${escXml(eff.varName || '')}" placeholder="Tracker (e.g. Trust, Score)" onchange="updateOptionEffect(${i}, ${oIdx}, ${eIdx}, 'varName', this.value)">
+              <select class="effect-op-select" onchange="updateOptionEffect(${i}, ${oIdx}, ${eIdx}, 'op', this.value)">
+                <option value="+" ${eff.op === '+' ? 'selected' : ''}>+</option>
+                <option value="-" ${eff.op === '-' ? 'selected' : ''}>-</option>
+                <option value="=" ${eff.op === '=' ? 'selected' : ''}>=</option>
+              </select>
+              <input type="number" class="effect-val-input" value="${eff.val ?? 1}" oninput="updateOptionEffect(${i}, ${oIdx}, ${eIdx}, 'val', this.value)">
+              <button class="icon-btn" style="padding:2px 4px;" onclick="deleteOptionEffect(${i}, ${oIdx}, ${eIdx})">✕</button>
+            </div>
+          `).join('');
+          return `
+            <div class="option-box">
+              <div class="option-top">
+                <span class="option-letter">Opt ${letter}</span>
+                <input type="text" class="option-label-input" value="${escXml(opt.label || '')}" placeholder="Choice text..." oninput="updateChoiceOptionField(${i}, ${oIdx}, 'label', this.value)">
+                <button class="icon-btn" onclick="deleteChoiceOption(${i}, ${oIdx})">✕</button>
+              </div>
+              <div class="option-route-row">
+                <select class="option-route-select" onchange="updateChoiceOptionField(${i}, ${oIdx}, 'routeType', this.value)">
+                  <option value="continue" ${opt.routeType === 'continue' ? 'selected' : ''}>↳ Continue straight (Foldback)</option>
+                  <option value="label" ${opt.routeType === 'label' ? 'selected' : ''}>↳ Jump to 🏷️ Label</option>
+                  <option value="chapter" ${opt.routeType === 'chapter' ? 'selected' : ''}>↳ Jump to Section</option>
+                </select>
+                ${routeDetailHtml}
+                <button class="mini-pill" style="font-size:11px; padding:3px 7px;" onclick="addOptionEffect(${i}, ${oIdx})">+ Tracker</button>
+              </div>
+              <textarea class="option-reaction-input" rows="1" placeholder="Immediate reaction note (optional)..." oninput="updateChoiceOptionField(${i}, ${oIdx}, 'reaction', this.value); autoResize(this)">${escXml(opt.reaction || '')}</textarea>
+              ${effectsHtml}
+            </div>
+          `;
+        }).join('');
+        card.innerHTML = `
+          <div class="choice-beat-header">
+            <span class="label-badge" style="color:var(--branch-text); border-color:var(--branch-border);">🔀 CHOICE</span>
+            <input type="text" class="choice-beat-title" value="${escXml(beat.text || '')}" placeholder="Decision prompt..." onfocus="setActiveBeat(${i})" oninput="editBeat(${i}, this)">
+            <div class="row-actions-inline">${moveBtns}<button class="icon-btn" onclick="delBeat(${i})">✕</button></div>
+          </div>
+          ${optionsHtml}
+          <button class="mini-pill" style="width:100%; text-align:center; padding:6px;" onclick="addChoiceOption(${i})">+ Add Option</button>
+        `;
+        list.appendChild(card);
+        card.querySelectorAll('.option-reaction-input').forEach(autoResize);
+        return;
+      }
+
+      const row = document.createElement('div');
+      row.className = 'beat-row' + (i === ch.activeBeat ? ' active' : '') + (beat.done ? ' done' : '');
+      row.innerHTML = `
+        <button class="beat-dot" onclick="toggleDone(${i})"></button>
+        <textarea class="beat-textarea" rows="1" id="beat-in-${i}" placeholder="Beat ${i+1}..." onfocus="setActiveBeat(${i})" oninput="editBeat(${i}, this)">${escXml(beat.text)}</textarea>
+        <div class="beat-actions">
+          <div class="row-actions-inline">${moveBtns}</div>
+          <div class="row-actions-inline">
+            <button class="icon-btn" onclick="goWriteBeat(${i})">✍️ Go</button>
+            <button class="icon-btn" onclick="delBeat(${i})">✕</button>
+          </div>
+        </div>
+      `;
+      list.appendChild(row);
+      autoResize(row.querySelector('textarea'));
+    });
+  }
+
+  // ==========================================
+  // INTERACTIVE STORY MAP / LOCATION WEB
+  // ==========================================
+  function setMapMode(mode) {
+    mapMode = mode;
+    document.getElementById('map-mode-book').classList.toggle('active', mode === 'book');
+    document.getElementById('map-mode-chapter').classList.toggle('active', mode === 'chapter');
+    resetMapView();
+    renderStoryMap();
+  }
+  function zoomMap(delta) { mapZoom = Math.max(0.45, Math.min(1.8, +(mapZoom + delta).toFixed(2))); applyMapTransform(); }
+  function resetMapView() { mapPanX = 20; mapPanY = 20; mapZoom = 1; applyMapTransform(); }
+  function applyMapTransform() {
+    const g = document.getElementById('map-transform-group');
+    if (g) g.setAttribute('transform', `translate(${mapPanX}, ${mapPanY}) scale(${mapZoom})`);
+  }
+  function initMapPanning() {
+    const vp = document.getElementById('map-viewport');
+    if (!vp) return;
+    const startDrag = (x, y) => { mapDragging = true; mapDidDrag = false; mapDragStartX = x - mapPanX; mapDragStartY = y - mapPanY; };
+    const moveDrag = (x, y) => {
+      if (!mapDragging) return;
+      const nx = x - mapDragStartX, ny = y - mapDragStartY;
+      if (Math.abs(nx - mapPanX) > 4 || Math.abs(ny - mapPanY) > 4) mapDidDrag = true;
+      mapPanX = nx; mapPanY = ny; applyMapTransform();
+    };
+    const endDrag = () => { mapDragging = false; };
+    vp.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endDrag);
+    vp.addEventListener('touchstart', e => { if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    vp.addEventListener('touchmove', e => { if (e.touches.length === 1 && mapDragging) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    vp.addEventListener('touchend', endDrag);
+  }
+  function openChapterFromMap(chIdx, beatIdx = -1) {
+    if (mapDidDrag) return;
+    const book = curBook();
+    if (chIdx < 0 || chIdx >= book.chapters.length) return;
+    book.chIdx = chIdx;
+    if (beatIdx >= 0 && beatIdx < book.chapters[chIdx].beats.length) book.chapters[chIdx].activeBeat = beatIdx;
+    persist(true);
+    switchTab('outline');
+  }
+
+  function renderStoryMap() {
+    const svg = document.getElementById('map-svg');
+    if (!svg) return;
+    const book = curBook();
+    const colors = {
+      cardBg: isDark ? '#1e1e22' : '#ffffff', cardStroke: isDark ? '#3a3a44' : '#d6d3cd',
+      activeStroke: isDark ? '#3b82f6' : '#2563eb', text: isDark ? '#ececef' : '#222222',
+      muted: isDark ? '#9898a0' : '#6b7280', linear: isDark ? '#64748b' : '#94a3b8',
+      choice: isDark ? '#a78bfa' : '#7c3aed', choiceBg: isDark ? '#211b33' : '#f5f3ff',
+      label: isDark ? '#34d399' : '#059669', labelBg: isDark ? '#122922' : '#ecfdf5',
+      goto: isDark ? '#fb923c' : '#ea580c', gotoBg: isDark ? '#2b1a10' : '#fff7ed',
+      pillBg: isDark ? '#141416' : '#faf9f6'
+    };
+    const defs = `
+      <defs>
+        <marker id="arr-linear" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${colors.linear}"/></marker>
+        <marker id="arr-choice" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${colors.choice}"/></marker>
+        <marker id="arr-goto" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${colors.goto}"/></marker>
+      </defs>
+    `;
+    let edgesSvg = '', nodesSvg = '';
+
+    if (mapMode === 'book') {
+      const nodeW = 200, nodeH = 62, gapY = 42, startX = 20, startY = 16;
+      const chPos = book.chapters.map((ch, idx) => ({ x: startX, y: startY + idx * (nodeH + gapY), w: nodeW, h: nodeH }));
+      let rightLane = 0;
+
+      book.chapters.forEach((ch, idx) => {
+        const p = chPos[idx];
+        const outgoing = [];
+        let hasJump = false;
+
+        if (book.features.sandbox) {
+          (ch.travelTo || []).forEach(tIdx => {
+            if (tIdx >= 0 && tIdx < book.chapters.length) outgoing.push({ type: 'linear', to: tIdx, label: 'Travel' });
+          });
+        } else {
+          (ch.beats || []).forEach(b => {
+            if (b.kind === 'choice') {
+              (b.options || []).forEach(opt => {
+                if (opt.routeType === 'chapter' && opt.targetChIdx >= 0 && opt.targetChIdx < book.chapters.length) {
+                  outgoing.push({ type: 'choice', to: opt.targetChIdx, label: trunc(opt.label || 'Choice', 18) });
+                }
+              });
+            } else if (b.kind === 'goto' && b.gotoType === 'chapter' && b.targetChIdx >= 0 && b.targetChIdx < book.chapters.length) {
+              hasJump = true;
+              outgoing.push({ type: 'goto', to: b.targetChIdx, label: 'Jump' });
+            }
+          });
+          if (idx + 1 < book.chapters.length && !hasJump) {
+            edgesSvg += `<line x1="${p.x + p.w/2}" y1="${p.y + p.h}" x2="${p.x + p.w/2}" y2="${chPos[idx+1].y - 2}" stroke="${colors.linear}" stroke-width="2" marker-end="url(#arr-linear)"/>`;
+          }
+        }
+
+        outgoing.forEach(edge => {
+          const tp = chPos[edge.to];
+          const laneX = p.x + p.w + 30 + (rightLane++ % 4) * 32;
+          const y1 = p.y + p.h/2, y2 = tp.y + tp.h/2;
+          const stroke = edge.type === 'choice' ? colors.choice : edge.type === 'goto' ? colors.goto : colors.linear;
+          const marker = edge.type === 'choice' ? 'url(#arr-choice)' : edge.type === 'goto' ? 'url(#arr-goto)' : 'url(#arr-linear)';
+          const dash = edge.type === 'goto' ? 'stroke-dasharray="5,4"' : '';
+          edgesSvg += `<path d="M ${p.x + p.w} ${y1} C ${laneX} ${y1}, ${laneX} ${y2}, ${tp.x + tp.w + 3} ${y2}" fill="none" stroke="${stroke}" stroke-width="2" ${dash} marker-end="${marker}"/>`;
+        });
+
+        const isCurrent = idx === book.chIdx;
+        nodesSvg += `
+          <g style="cursor:pointer;" onclick="openChapterFromMap(${idx})">
+            <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="12" fill="${colors.cardBg}" stroke="${isCurrent ? colors.activeStroke : colors.cardStroke}" stroke-width="${isCurrent ? 2.5 : 1.5}"/>
+            <text x="${p.x + 12}" y="${p.y + 24}" font-size="13.5" font-weight="800" fill="${colors.text}">${escXml(trunc(ch.title || 'Section ' + (idx + 1), 22))}</text>
+            <text x="${p.x + 12}" y="${p.y + 44}" font-size="11" fill="${colors.muted}">${book.features.sandbox ? `${(ch.events||[]).length} events • ${(ch.travelTo||[]).length} links` : `${(ch.beats||[]).length} beats`}</text>
+          </g>
+        `;
+      });
+    } else {
+      const ch = curCh();
+      const beats = ch.beats || [];
+      const nodeW = 210, startX = 16;
+      let curY = 16;
+      const nodes = [{ kind: 'start', title: ch.title || 'Start', x: startX, y: curY, w: nodeW, h: 40 }];
+      curY += 68;
+      const labelIdxMap = {};
+
+      beats.forEach((b, bIdx) => {
+        const h = b.kind === 'choice' ? 64 : (b.kind === 'label' || b.kind === 'goto' ? 40 : 48);
+        if (b.kind === 'label' && b.labelName) labelIdxMap[slugifyLabel(b.labelName)] = nodes.length;
+        nodes.push({ kind: b.kind, beat: b, bIdx, x: startX, y: curY, w: nodeW, h });
+        curY += h + 28;
+      });
+
+      let rightLane = 0;
+      nodes.forEach((n, idx) => {
+        if (idx + 1 < nodes.length && n.kind !== 'goto') {
+          edgesSvg += `<line x1="${n.x + n.w/2}" y1="${n.y + n.h}" x2="${n.x + n.w/2}" y2="${nodes[idx+1].y - 2}" stroke="${colors.linear}" stroke-width="2" marker-end="url(#arr-linear)"/>`;
+        }
+        if (n.kind === 'choice') {
+          (n.beat.options || []).forEach(opt => {
+            if (opt.routeType === 'label' && opt.targetLabel && typeof labelIdxMap[slugifyLabel(opt.targetLabel)] === 'number') {
+              const tN = nodes[labelIdxMap[slugifyLabel(opt.targetLabel)]];
+              const laneX = n.x + n.w + 26 + (rightLane++ % 4) * 26;
+              edgesSvg += `<path d="M ${n.x + n.w} ${n.y + n.h/2} C ${laneX} ${n.y + n.h/2}, ${laneX} ${tN.y + tN.h/2}, ${tN.x + tN.w + 3} ${tN.y + tN.h/2}" fill="none" stroke="${colors.choice}" stroke-width="2" marker-end="url(#arr-choice)"/>`;
+            }
+          });
+        }
+        if (n.kind === 'goto' && n.beat.targetLabel && typeof labelIdxMap[slugifyLabel(n.beat.targetLabel)] === 'number') {
+          const tN = nodes[labelIdxMap[slugifyLabel(n.beat.targetLabel)]];
+          const laneX = n.x + n.w + 26 + (rightLane++ % 4) * 26;
+          edgesSvg += `<path d="M ${n.x + n.w} ${n.y + n.h/2} C ${laneX} ${n.y + n.h/2}, ${laneX} ${tN.y + tN.h/2}, ${tN.x + tN.w + 3} ${tN.y + tN.h/2}" fill="none" stroke="${colors.goto}" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr-goto)"/>`;
+        }
+
+        const fill = n.kind === 'start' ? colors.activeStroke : n.kind === 'label' ? colors.labelBg : n.kind === 'goto' ? colors.gotoBg : n.kind === 'choice' ? colors.choiceBg : colors.cardBg;
+        const stroke = n.kind === 'start' ? colors.activeStroke : n.kind === 'label' ? colors.label : n.kind === 'goto' ? colors.goto : n.kind === 'choice' ? colors.choice : colors.cardStroke;
+        const txtCol = n.kind === 'start' ? '#fff' : colors.text;
+        const labelTxt = n.kind === 'start' ? `▶ ${n.title}` : n.kind === 'label' ? `🏷️ ${n.beat.labelName}` : n.kind === 'goto' ? `↪ Jump → ${n.beat.targetLabel || 'Section'}` : n.kind === 'choice' ? `🔀 ${n.beat.text || 'Choice'}` : `Beat ${n.bIdx + 1}: ${n.beat.text || ''}`;
+
+        nodesSvg += `
+          <g style="cursor:pointer;" onclick="openChapterFromMap(${book.chIdx}, ${n.bIdx ?? -1})">
+            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+            <text x="${n.x + 12}" y="${n.y + n.h/2 + 4}" font-size="12" font-weight="700" fill="${txtCol}">${escXml(trunc(labelTxt, 26))}</text>
+          </g>
+        `;
+      });
+    }
+
+    svg.innerHTML = `${defs}<g id="map-transform-group" transform="translate(${mapPanX}, ${mapPanY}) scale(${mapZoom})">${edgesSvg}${nodesSvg}</g>`;
+  }
+
+  // ==========================================
+  // PLAYTEST READER (BRANCHING + SANDBOX + OPTIONAL TIME)
+  // ==========================================
+  function togglePlaytest() {
+    isPlaytestMode = !isPlaytestMode;
+    const book = curBook();
+    if (isPlaytestMode) {
+      book.playState.vars = getAllBookVariables(book);
+      book.playState.activeLabel = '';
+      book.playState.inlineChoicesMade = {};
+    }
+    renderWriteTab();
+  }
+  function advanceTimeSlot() {
+    const ps = curBook().playState;
+    ps.periodIdx = (ps.periodIdx + 1) % TIME_PERIODS.length;
+    if (ps.periodIdx === 0) ps.day++;
+  }
+  function adjustPlayVar(varName, delta) {
+    const book = curBook();
+    const vars = getAllBookVariables(book);
+    vars[varName] = (Number(vars[varName]) || 0) + delta;
+    book.playState.vars = vars;
+    persist(false);
+    renderPlaytestView();
+  }
+  function resetPlaytestStats() {
+    const book = curBook();
+    book.playState = { vars: {}, activeLabel: '', inlineChoicesMade: {}, day: 1, periodIdx: 0 };
+    book.playState.vars = getAllBookVariables(book);
+    persist(true);
+    renderPlaytestView();
+    showToast('Playtest reset');
+  }
+  function checkCondition(vars, varName, op, val) {
+    if (!varName || !varName.trim()) return true;
+    const cur = Number(vars[varName.trim()] ?? 0);
+    const tgt = Number(val);
+    if (op === '>=') return cur >= tgt;
+    if (op === '<=') return cur <= tgt;
+    if (op === '==') return cur === tgt;
+    if (op === '>') return cur > tgt;
+    if (op === '<') return cur < tgt;
+    return true;
+  }
+  function triggerSandboxEventInPlay(eIdx) {
+    const book = curBook();
+    const ev = curCh().events[eIdx];
+    if (!ev) return;
+    if (book.features.useTime && ev.advanceTime) advanceTimeSlot();
+    document.getElementById('playtest-prose').textContent = ev.text || '(No event text yet.)';
+    persist(false);
+    renderPlaytestStatsOnly();
+  }
+  function renderPlaytestStatsOnly() {
+    const book = curBook();
+    const vars = getAllBookVariables(book);
+    const varKeys = Object.keys(vars);
+    const timeChip = book.features.useTime
+      ? `<span class="stat-chip">🕒 Day ${book.playState.day} • ${TIME_PERIODS[book.playState.periodIdx]} <button class="stat-adj-btn" onclick="advanceTimeSlot(); renderPlaytestView();">→</button></span>`
+      : '';
+    document.getElementById('playtest-stats-bar').innerHTML = timeChip + (varKeys.map(k => `
+      <span class="stat-chip">${escXml(k)}: <strong>${vars[k]}</strong>
+        <button class="stat-adj-btn" onclick="adjustPlayVar('${k.replace(/'/g, "\\'")}', -1)">-</button>
+        <button class="stat-adj-btn" onclick="adjustPlayVar('${k.replace(/'/g, "\\'")}', 1)">+</button>
+      </span>
+    `).join('') || (timeChip ? '' : `<span class="hint-text" style="margin:0;">No Trackers yet.</span>`)) + `<button class="mini-pill" style="margin-left:auto; font-size:11px;" onclick="resetPlaytestStats()">↺ Reset</button>`;
+  }
+
+  function renderPlaytestView() {
+    const book = curBook();
+    const ch = curCh();
+    const vars = getAllBookVariables(book);
+    renderPlaytestStatsOnly();
+
+    let text = evaluateConditionals(ch.text || '', vars);
+    const activeLbl = slugifyLabel(book.playState.activeLabel);
+    if (activeLbl) {
+      const m = text.match(new RegExp(`\\[LABEL:\\s*${activeLbl}\\s*\\]`, 'i'));
+      if (m && typeof m.index === 'number') text = text.slice(m.index + m[0].length).trim();
+    }
+
+    const choiceRegex = /\[CHOICE\]([\s\S]*?)\[ENDCHOICE\]/i;
+    let outputChunks = [], pendingInlineOptions = null, pendingChoiceKey = '', choiceCounter = 0, pendingChapterJump = null;
+
+    while (text.length > 0) {
+      const m = text.match(choiceRegex);
+      if (!m) {
+        const res = resolveDirectGotos(text, book);
+        if (res.text) outputChunks.push(res.text);
+        if (res.chapterJumpTarget) pendingChapterJump = res.chapterJumpTarget;
+        break;
+      }
+      const before = text.slice(0, m.index).trim();
+      if (before) {
+        const rb = resolveDirectGotos(before, book);
+        if (rb.text) outputChunks.push(rb.text);
+        if (rb.chapterJumpTarget) { pendingChapterJump = rb.chapterJumpTarget; break; }
+      }
+      const cKey = `ch${book.chIdx}_c${choiceCounter++}`;
+      const chosenOpt = book.playState.inlineChoicesMade[cKey];
+      if (!chosenOpt) {
+        pendingInlineOptions = parseInlineChoiceBlock(m[1]);
+        pendingChoiceKey = cKey;
+        break;
+      } else {
+        if (chosenOpt.reactionLines?.length) outputChunks.push(chosenOpt.reactionLines.join('\n'));
+        let after = text.slice(m.index + m[0].length);
+        if (chosenOpt.gotoLabel) {
+          const jm = after.match(new RegExp(`\\[LABEL:\\s*${chosenOpt.gotoLabel}\\s*\\]`, 'i'));
+          if (jm && typeof jm.index === 'number') after = after.slice(jm.index + jm[0].length);
+        }
+        text = after.trim();
+      }
+    }
+
+    // Auto-play Sandbox events if condition met
+    if (book.features.sandbox && ch.events.length) {
+      ch.events.forEach(ev => {
+        if (ev.trigger === 'auto' && checkCondition(vars, ev.condVar, ev.condOp, ev.condVal) && ev.text) {
+          outputChunks.push(`— ${ev.title} —\n${ev.text}`);
+        }
+      });
+    }
+
+    const cleanProse = outputChunks.join('\n\n')
+      .replace(/\[LABEL:\s*[^\]]+\]/gi, '').replace(/\[(GOTO|GOTO_CH):\s*[^\]]+\]/gi, '').replace(/\[Beat:\s*[^\]]+\]/gi, '')
+      .replace(/\n{3,}/g, '\n\n').trim();
+    document.getElementById('playtest-prose').textContent = cleanProse || '(No text written yet.)';
+
+    const choicesBox = document.getElementById('playtest-choices');
+    let btnsHtml = '';
+
+    if (pendingInlineOptions?.length) {
+      btnsHtml += pendingInlineOptions.map((opt, idx) => {
+        const encoded = encodeURIComponent(JSON.stringify(opt));
+        return `<button class="playtest-choice-btn" onclick="selectInlinePlayChoice('${pendingChoiceKey}', ${idx}, '${encoded}')">${escXml(opt.label || `Option ${idx + 1}`)}</button>`;
+      }).join('');
+    } else if (pendingChapterJump) {
+      btnsHtml += `<button class="playtest-choice-btn" onclick="executeCrossChapterGoto(${pendingChapterJump.chIdx}, '${pendingChapterJump.label}')">Continue → ${escXml(chapterLabel(book, pendingChapterJump.chIdx))}</button>`;
+    } else if (book.features.sandbox) {
+      // Sandbox action buttons + travel buttons
+      (ch.events || []).forEach((ev, eIdx) => {
+        if (ev.trigger === 'action' && checkCondition(vars, ev.condVar, ev.condOp, ev.condVal)) {
+          btnsHtml += `<button class="playtest-choice-btn" onclick="triggerSandboxEventInPlay(${eIdx})">⚡ ${escXml(ev.title)}</button>`;
+        }
+      });
+      (ch.travelTo || []).forEach(tIdx => {
+        if (tIdx >= 0 && tIdx < book.chapters.length) {
+          btnsHtml += `<button class="playtest-choice-btn travel-btn" onclick="executeCrossChapterGoto(${tIdx}, '')">🧭 Go to ${escXml(chapterLabel(book, tIdx))}</button>`;
+        }
+      });
+    } else if (book.chIdx + 1 < book.chapters.length) {
+      btnsHtml += `<button class="playtest-choice-btn" onclick="stepChapter(1)">Continue → ${escXml(chapterLabel(book, book.chIdx + 1))}</button>`;
+    } else {
+      btnsHtml = `<p class="hint-text" style="text-align:center;">— End —</p>`;
+    }
+    choicesBox.innerHTML = btnsHtml;
+  }
+
+  // ==========================================
+  // TIMELINE & NOTES HELPERS
+  // ==========================================
+  function getLabelsInChapter(ch) {
+    const set = new Set();
+    (ch.beats || []).forEach(b => { if (b.kind === 'label' && b.labelName) set.add(slugifyLabel(b.labelName)); });
+    for (const m of (ch.text || '').matchAll(/\[LABEL:\s*([^\]]+)\]/gi)) set.add(slugifyLabel(m[1]));
+    return [...set].filter(Boolean);
+  }
+  function getAllBookVariables(book) {
+    const vars = {};
+    (book.loreGroups || []).forEach(g => (g.items || []).forEach(item => {
+      if ((item.type === 'Tracker' || item.type === 'Variable') && item.name) {
+        const m = (item.details || '').match(/(-?\d+)/);
+        vars[item.name.trim()] = m ? Number(m[1]) : 0;
+      }
+    }));
+    (book.chapters || []).forEach(ch => (ch.beats || []).forEach(b => {
+      if (b.kind === 'choice') (b.options || []).forEach(o => (o.effects || []).forEach(e => {
+        if (e.varName && !(e.varName.trim() in vars)) vars[e.varName.trim()] = 0;
+      }));
+    }));
+    Object.assign(vars, book.playState.vars || {});
+    return vars;
+  }
+  function ensureVariableInLore(book, varName) {
+    const clean = (varName || '').trim();
+    if (!clean) return;
+    let exists = false;
+    (book.loreGroups || []).forEach(g => (g.items || []).forEach(item => {
+      if ((item.name || '').trim().toLowerCase() === clean.toLowerCase()) exists = true;
+    }));
+    if (!exists) {
+      let vg = book.loreGroups.find(g => (g.title || '').toLowerCase().includes('tracker') || (g.title || '').toLowerCase().includes('stat'));
+      if (!vg) { vg = { id: Date.now(), title: "Trackers", collapsed: false, items: [] }; book.loreGroups.push(vg); }
+      vg.items.push({ type: 'Tracker', name: clean, details: '0', chapterIdx: -1, collapsed: false, shifts: [] });
+    }
+  }
+
+  function addBeat(kind = 'story') {
+    const ch = curCh();
+    if (kind === 'label') ch.beats.push({ kind: 'label', labelName: `anchor_${ch.beats.length + 1}`, text: '', done: false });
+    else if (kind === 'goto') ch.beats.push({ kind: 'goto', gotoType: 'label', targetLabel: getLabelsInChapter(ch)[0] || '', targetChIdx: Math.min(curBook().chIdx + 1, curBook().chapters.length - 1), text: '', done: false });
+    else if (kind === 'choice') ch.beats.push({ kind: 'choice', text: 'Decision Point', done: false, options: [{ label: '', routeType: 'continue', targetLabel: '', targetChIdx: -1, reaction: '', effects: [] }, { label: '', routeType: 'continue', targetLabel: '', targetChIdx: -1, reaction: '', effects: [] }] });
+    else ch.beats.push({ kind: 'story', text: '', done: false });
+    ch.activeBeat = ch.beats.length - 1;
+    persist(true); renderOutlineTab();
+  }
+  function moveTimelineBeat(idx, delta) {
+    const ch = curCh(), target = idx + delta;
+    if (target < 0 || target >= ch.beats.length) return;
+    const [m] = ch.beats.splice(idx, 1);
+    ch.beats.splice(target, 0, m);
+    persist(true); renderOutlineTab();
+  }
+  function editBeat(i, el) { curCh().beats[i].text = el.value; autoResize(el); persist(false); }
+  function editLabelBeat(i, val) { curCh().beats[i].labelName = val; persist(true); renderOutlineTab(); }
+  function updateGotoBeatField(i, field, val) { curCh().beats[i][field] = val; persist(true); renderOutlineTab(); }
+  function addChoiceOption(bIdx) { curCh().beats[bIdx].options.push({ label: '', routeType: 'continue', targetLabel: '', targetChIdx: -1, reaction: '', effects: [] }); persist(true); renderOutlineTab(); }
+  function deleteChoiceOption(bIdx, oIdx) { curCh().beats[bIdx].options.splice(oIdx, 1); persist(true); renderOutlineTab(); }
+  function updateChoiceOptionField(bIdx, oIdx, field, val) {
+    curCh().beats[bIdx].options[oIdx][field] = val;
+    persist(false);
+    if (field === 'routeType' || field === 'targetChIdx') renderOutlineTab();
+  }
+  function addOptionEffect(bIdx, oIdx) { curCh().beats[bIdx].options[oIdx].effects.push({ varName: '', op: '+', val: 1 }); persist(true); renderOutlineTab(); }
+  function updateOptionEffect(bIdx, oIdx, eIdx, field, val) {
+    curCh().beats[bIdx].options[oIdx].effects[eIdx][field] = field === 'val' ? Number(val) : val;
+    if (field === 'varName' && val.trim()) ensureVariableInLore(curBook(), val.trim());
+    persist(false);
+  }
+  function deleteOptionEffect(bIdx, oIdx, eIdx) { curCh().beats[bIdx].options[oIdx].effects.splice(eIdx, 1); persist(true); renderOutlineTab(); }
+
+  function sendOutlineToWrite() {
+    const book = curBook(), ch = curCh();
+    if (!ch.beats.length) return showToast('Add beats, choices, or labels first!');
+    const blocks = ch.beats.map((b, idx) => {
+      if (b.kind === 'label') return `[LABEL: ${slugifyLabel(b.labelName) || 'label_' + (idx + 1)}]`;
+      if (b.kind === 'goto') return b.gotoType === 'chapter' && b.targetChIdx >= 0 ? `[GOTO_CH: ${chapterLabel(book, b.targetChIdx)}]` : `[GOTO: ${slugifyLabel(b.targetLabel) || 'merge'}]`;
+      if (b.kind === 'choice') {
+        const opts = (b.options || []).map((o, oIdx) => {
+          const effs = (o.effects || []).filter(e => e.varName).map(e => `${e.varName} ${e.op}${e.val}`).join(', ');
+          const effTag = effs ? ` (${effs})` : '';
+          const gotoTag = o.routeType === 'label' && o.targetLabel ? ` -> [GOTO: ${slugifyLabel(o.targetLabel)}]` : (o.routeType === 'chapter' && o.targetChIdx >= 0 ? ` -> [CHAPTER: ${chapterLabel(book, o.targetChIdx)}]` : '');
+          const react = o.reaction?.trim() ? `\n  ${o.reaction.trim()}` : '';
+          return `* ${o.label || 'Option ' + (oIdx + 1)}${effTag}${gotoTag}${react}`;
+        }).join('\n');
+        return `[CHOICE]\n${opts}\n[ENDCHOICE]`;
+      }
+      return b.text ? `[Beat: ${b.text}]` : '';
+    }).filter(Boolean).join('\n\n');
+
+    const newHtml = plainToHtml(blocks);
+    ch.html = ch.html ? ch.html + '<div><br></div>' + newHtml : newHtml;
+    ch.text = htmlToPlain(ch.html);
+    persist(true);
+    switchTab('write');
+    showToast('Structure sent to Write!');
+  }
+
+  function renderIncomingBranches() {
+    const book = curBook(), activeIdx = book.chIdx, strip = document.getElementById('incoming-branch-strip'), inc = [];
+    book.chapters.forEach((srcCh, srcIdx) => {
+      if (book.features.sandbox && (srcCh.travelTo || []).includes(activeIdx)) {
+        inc.push({ srcIdx, srcTitle: srcCh.title || `Loc ${srcIdx + 1}`, choiceLabel: 'Travel' });
+      }
+      (srcCh.beats || []).forEach(b => {
+        if (b.kind === 'choice') (b.options || []).forEach(o => { if (o.routeType === 'chapter' && o.targetChIdx === activeIdx) inc.push({ srcIdx, srcTitle: srcCh.title || `Ch ${srcIdx + 1}`, choiceLabel: o.label || 'Choice' }); });
+        else if (b.kind === 'goto' && b.gotoType === 'chapter' && b.targetChIdx === activeIdx) inc.push({ srcIdx, srcTitle: srcCh.title || `Ch ${srcIdx + 1}`, choiceLabel: 'Jump' });
+      });
+    });
+    if (!inc.length) { strip.style.display = 'none'; strip.innerHTML = ''; }
+    else {
+      strip.style.display = 'flex';
+      strip.innerHTML = `<span>↳ Reached from:</span>` + inc.map(i => `<span class="incoming-chip" onclick="jumpToChapter(${i.srcIdx})">${escXml(i.srcTitle)}: ${escXml(i.choiceLabel)}</span>`).join('');
+    }
+  }
+  function jumpToChapter(idx) { curBook().chIdx = idx; persist(true); renderActiveTab(); }
+
+  // ==========================================
+  // NOTES / LORE SCREEN (LAZY-RENDERED GROUPS)
+  // ==========================================
+  function renderLore() {
+    const book = curBook();
+    document.getElementById('lore-book-heading').textContent = `${book.title} • Notes`;
+    const query = (document.getElementById('lore-search-input').value || '').toLowerCase().trim();
+    const listEl = document.getElementById('lore-list');
+    listEl.innerHTML = '';
+
+    const anyOpen = book.loreGroups.some(g => !g.collapsed);
+    document.getElementById('toggle-all-lore-btn').textContent = anyOpen ? 'Collapse All' : 'Expand All';
+
+    if (!book.loreGroups.length) {
+      listEl.innerHTML = `<p class="hint-text" style="text-align:center; padding:24px 10px;">No groups yet. Tap <strong>+ New Group</strong> to organize Characters, Locations, Events, or Trackers.</p>`;
+      return;
+    }
+
+    book.loreGroups.forEach((group, gIdx) => {
+      const groupTitleMatch = (group.title || '').toLowerCase().includes(query);
+      const visibleItems = (group.items || []).map((item, iIdx) => ({ item, iIdx })).filter(({ item }) => {
+        if (!query || groupTitleMatch) return true;
+        return (item.name || '').toLowerCase().includes(query) || (item.details || '').toLowerCase().includes(query);
+      });
+      if (query && !groupTitleMatch && !visibleItems.length) return;
+
+      const isCollapsed = query ? false : !!group.collapsed;
+      const groupEl = document.createElement('div');
+      groupEl.className = 'lore-group' + (isCollapsed ? ' collapsed' : '');
+
+      const header = document.createElement('div');
+      header.className = 'lore-group-header';
+      header.onclick = () => toggleLoreGroup(gIdx);
+      header.innerHTML = `
+        <span class="lore-caret">${isCollapsed ? '▶' : '▼'}</span>
+        <input type="text" class="lore-group-title-input" id="lore-group-title-${gIdx}" value="${escXml(group.title || '')}" placeholder="Group name..." onclick="event.stopPropagation()" oninput="renameLoreGroup(${gIdx}, this.value)">
+        <span class="lore-group-count">${(group.items || []).length}</span>
+        <button class="order-btn" ${gIdx === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); moveLoreGroup(${gIdx}, -1)">↑</button>
+        <button class="order-btn" ${gIdx === book.loreGroups.length - 1 ? 'disabled' : ''} onclick="event.stopPropagation(); moveLoreGroup(${gIdx}, 1)">↓</button>
+        <button class="icon-btn" onclick="event.stopPropagation(); deleteLoreGroup(${gIdx})">✕</button>
+      `;
+      groupEl.appendChild(header);
+
+      // Performance: skip building inner DOM for collapsed groups
+      if (!isCollapsed) {
+        const body = document.createElement('div');
+        body.className = 'lore-group-body';
+
+        visibleItems.forEach(({ item, iIdx }) => {
+          const itemCollapsed = query ? false : !!item.collapsed;
+          const card = document.createElement('div');
+          card.className = 'lore-item-card' + (itemCollapsed ? ' item-collapsed' : '');
+          card.innerHTML = `
+            <div class="lore-item-top">
+              <button class="item-toggle-btn" onclick="toggleLoreItemCollapse(${gIdx}, ${iIdx})">${itemCollapsed ? '▸' : '▾'}</button>
+              <select class="lore-type-select" onchange="updateLoreItemType(${gIdx}, ${iIdx}, this.value)">
+                ${LORE_TYPES.map(t => `<option value="${t}" ${item.type === t ? 'selected' : ''}>${LORE_ICONS[t]}</option>`).join('')}
+              </select>
+              <input type="text" class="lore-name-input" id="lore-item-name-${gIdx}-${iIdx}" value="${escXml(item.name || '')}" placeholder="Name..." oninput="updateLoreItemName(${gIdx}, ${iIdx}, this.value)">
+              <button class="icon-btn" onclick="deleteLoreItem(${gIdx}, ${iIdx})">✕</button>
+            </div>
+            ${!itemCollapsed ? `
+              <div class="lore-item-body">
+                <textarea class="lore-details-textarea" id="lore-details-${gIdx}-${iIdx}" rows="3" placeholder="Details or starting tracker value..." oninput="updateLoreItemDetails(${gIdx}, ${iIdx}, this)">${escXml(item.details || '')}</textarea>
+                <div class="lore-item-footer">
+                  <div class="footer-meta-group">
+                    <span class="hint-text" style="margin:0; font-size:11px;">Sec:</span>
+                    <select class="move-group-select" style="max-width:85px;" onchange="updateLoreItemChapter(${gIdx}, ${iIdx}, Number(this.value))">
+                      <option value="-1" ${item.chapterIdx === -1 ? 'selected' : ''}>Any</option>
+                      ${book.chapters.map((c, cIdx) => `<option value="${cIdx}" ${item.chapterIdx === cIdx ? 'selected' : ''}>${escXml(c.title || 'Sec ' + (cIdx + 1))}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="footer-meta-group">
+                    <button class="mini-pill" style="font-size:11px; padding:3px 7px;" onclick="openLoreExpandModal(${gIdx}, ${iIdx})">⤢ Expand</button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          `;
+          body.appendChild(card);
+          if (!itemCollapsed) autoResize(card.querySelector('textarea'));
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.className = 'add-sub-btn';
+        addBtn.textContent = `+ Add to ${group.title || 'Group'}`;
+        addBtn.onclick = () => addLoreItem(gIdx);
+        body.appendChild(addBtn);
+        groupEl.appendChild(body);
+      }
+      listEl.appendChild(groupEl);
+    });
+  }
+
+  function toggleLoreItemCollapse(gIdx, iIdx) { curBook().loreGroups[gIdx].items[iIdx].collapsed = !curBook().loreGroups[gIdx].items[iIdx].collapsed; persist(true); renderLore(); }
+  function openLoreExpandModal(gIdx, iIdx) {
+    expandedLoreTarget = { gIdx, iIdx };
+    const item = curBook().loreGroups[gIdx].items[iIdx];
+    document.getElementById('lore-expand-title').textContent = `${LORE_ICONS[item.type] || item.type}: ${item.name || 'Untitled'}`;
+    document.getElementById('lore-expand-textarea').value = item.details || '';
+    document.getElementById('lore-expand-backdrop').classList.add('open');
+  }
+  function syncExpandedLoreText(val) {
+    if (!expandedLoreTarget) return;
+    const { gIdx, iIdx } = expandedLoreTarget;
+    curBook().loreGroups[gIdx].items[iIdx].details = val;
+    const ta = document.getElementById(`lore-details-${gIdx}-${iIdx}`);
+    if (ta) { ta.value = val; autoResize(ta); }
+    persist(false);
+  }
+  function closeLoreExpandModal(e) {
+    if (!e || e.target.id === 'lore-expand-backdrop') {
+      document.getElementById('lore-expand-backdrop').classList.remove('open');
+      expandedLoreTarget = null;
+      renderLore();
+    }
+  }
+  function addLoreGroup() { curBook().loreGroups.push({ id: Date.now(), title: "", collapsed: false, items: [] }); persist(true); renderLore(); }
+  function renameLoreGroup(gIdx, val) { curBook().loreGroups[gIdx].title = val; persist(false); }
+  function toggleLoreGroup(gIdx) { curBook().loreGroups[gIdx].collapsed = !curBook().loreGroups[gIdx].collapsed; persist(true); renderLore(); }
+  function toggleAllLoreGroups() { const b = curBook(); const any = b.loreGroups.some(g => !g.collapsed); b.loreGroups.forEach(g => g.collapsed = any); persist(true); renderLore(); }
+  function moveLoreGroup(gIdx, d) { const g = curBook().loreGroups, t = gIdx + d; if (t < 0 || t >= g.length) return; const [m] = g.splice(gIdx, 1); g.splice(t, 0, m); persist(true); renderLore(); }
+  function deleteLoreGroup(gIdx) { if (!confirm('Delete this group?')) return; curBook().loreGroups.splice(gIdx, 1); persist(true); renderLore(); }
+  function addLoreItem(gIdx) { curBook().loreGroups[gIdx].items.push({ type: 'Character', name: '', details: '', chapterIdx: -1, collapsed: false, shifts: [] }); persist(true); renderLore(); }
+  function updateLoreItemType(gIdx, iIdx, v) { curBook().loreGroups[gIdx].items[iIdx].type = v; persist(false); }
+  function updateLoreItemName(gIdx, iIdx, v) { curBook().loreGroups[gIdx].items[iIdx].name = v; persist(false); }
+  function updateLoreItemDetails(gIdx, iIdx, el) { curBook().loreGroups[gIdx].items[iIdx].details = el.value; autoResize(el); persist(false); }
+  function updateLoreItemChapter(gIdx, iIdx, chIdx) { curBook().loreGroups[gIdx].items[iIdx].chapterIdx = chIdx; persist(false); }
+  function deleteLoreItem(gIdx, iIdx) { curBook().loreGroups[gIdx].items.splice(iIdx, 1); persist(true); renderLore(); }
+
+  function renderOutlineChapterEvents() {
+    const book = curBook(), activeChIdx = book.chIdx, strip = document.getElementById('ch-events-strip'), lines = [];
+    (book.loreGroups || []).forEach(g => (g.items || []).forEach(item => {
+      if (item.chapterIdx === activeChIdx && item.name) lines.push(`• <strong>[${item.type}] ${escXml(item.name)}</strong>`);
+    }));
+    strip.style.display = lines.length ? 'block' : 'none';
+    strip.innerHTML = lines.length ? `<span class="ch-events-title">📝 Linked Notes</span>` + lines.map(l => `<div class="ch-event-line">${l}</div>`).join('') : '';
+  }
+
+  function openLorePeek() { document.getElementById('peek-lore-search').value = ''; renderLorePeekList(); document.getElementById('lore-peek-backdrop').classList.add('open'); }
+  function closeLorePeek(e) { if (!e || e.target.id === 'lore-peek-backdrop') document.getElementById('lore-peek-backdrop').classList.remove('open'); }
+  function renderLorePeekList() {
+    const book = curBook(), q = (document.getElementById('peek-lore-search').value || '').toLowerCase().trim(), c = document.getElementById('peek-lore-list');
+    c.innerHTML = book.loreGroups.map(g => {
+      const items = (g.items || []).filter(i => !q || (i.name||'').toLowerCase().includes(q) || (i.details||'').toLowerCase().includes(q));
+      if (!items.length && q) return '';
+      return `<div class="peek-group"><div class="peek-group-head"><span>${escXml(g.title || 'Group')}</span><span>${items.length}</span></div><div class="peek-group-body">${items.map(i => `<div class="peek-lore-item"><div class="peek-lore-head">${LORE_ICONS[i.type]||i.type}: ${escXml(i.name||'Unnamed')}</div><div class="peek-lore-body">${escXml(i.details||'')}</div></div>`).join('')}</div></div>`;
+    }).join('') || `<p class="hint-text" style="text-align:center;">No notes yet.</p>`;
+  }
+
+  // ==========================================
+  // NAVIGATION, EXPORTS & SUGARCUBE COMPILER
+  // ==========================================
+  function updateChapterNavUI() {
+    const book = curBook(), total = book.chapters.length, idx = book.chIdx, ch = curCh();
+    const unit = book.features.sandbox ? 'Location' : 'Chapter';
+    document.getElementById('top-ch-label').textContent = `${book.title} • ${ch.title || unit + ' ' + (idx + 1)}`;
+    document.getElementById('out-ch-counter').textContent = `${unit} ${idx + 1} of ${total}`;
+    document.getElementById('out-prev-ch').disabled = idx <= 0;
+    document.getElementById('out-next-ch').disabled = idx >= total - 1;
+    document.getElementById('write-prev-ch').disabled = idx <= 0;
+    document.getElementById('write-next-ch').disabled = idx >= total - 1;
+  }
+  function stepChapter(d) {
+    const book = curBook(), next = book.chIdx + d;
+    if (next < 0 || next >= book.chapters.length) return;
+    book.chIdx = next; book.playState.activeLabel = ''; book.playState.inlineChoicesMade = {};
+    persist(true); renderActiveTab();
+  }
+  function addChapter() {
+    const book = curBook();
+    const unit = book.features.sandbox ? 'Location' : 'Chapter';
+    book.chapters.push({ title: `${unit} ${book.chapters.length + 1}`, activeBeat: 0, note: "", text: "", html: "", beats: [], travelTo: [], events: [] });
+    book.chIdx = book.chapters.length - 1;
+    persist(true); renderActiveTab();
+  }
+  function resetDeleteButtons() {
+    clearTimeout(deleteConfirmTimer);
+    const unit = curBook().features.sandbox ? 'Location' : 'Chapter';
+    const b1 = document.getElementById('del-ch-outline-btn'), b2 = document.getElementById('del-ch-save-btn');
+    if (b1) { b1.classList.remove('confirming'); b1.textContent = `Delete ${unit}`; }
+    if (b2) { b2.classList.remove('confirming'); b2.textContent = `Delete Current ${unit}`; }
+  }
+  function handleDeleteChapter(btnId) {
+    const book = curBook(), btn = document.getElementById(btnId);
+    if (!btn.classList.contains('confirming')) {
+      btn.classList.add('confirming'); btn.textContent = 'Tap again to confirm';
+      clearTimeout(deleteConfirmTimer); deleteConfirmTimer = setTimeout(resetDeleteButtons, 3500);
+      return;
+    }
+    resetDeleteButtons();
+    if (book.chapters.length <= 1) {
+      book.chapters[0] = { title: book.features.sandbox ? 'Location 1' : 'Chapter 1', activeBeat: 0, note: '', text: '', html: '', beats: [], travelTo: [], events: [] };
+      book.chIdx = 0;
+    } else {
+      book.chapters.splice(book.chIdx, 1);
+      book.chIdx = Math.max(0, book.chIdx - 1);
+    }
+    persist(true); renderActiveTab(); showToast('Deleted');
+  }
+  function renameChapter(val) { curCh().title = val; persist(false); updateChapterNavUI(); }
+  function setActiveBeat(i) { curCh().activeBeat = i; persist(false); }
+  function goWriteBeat(i) { curCh().activeBeat = i; persist(true); switchTab('write'); }
+  function toggleDone(i) { curCh().beats[i].done = !curCh().beats[i].done; persist(true); renderOutlineTab(); }
+  function delBeat(i) { curCh().beats.splice(i, 1); persist(true); renderOutlineTab(); }
+  function handleBarClick() {
+    if (!curCh().beats.length) { switchTab('outline'); addBeat('story'); }
+    else document.getElementById('thin-beat-bar').classList.toggle('expanded');
+  }
+  function nextBeat() { const ch = curCh(); if (ch.beats.length > 1) { ch.activeBeat = (ch.activeBeat + 1) % ch.beats.length; persist(true); renderWriteTab(); } }
+  function markBeatDone() { const ch = curCh(); if (ch.beats[ch.activeBeat]) ch.beats[ch.activeBeat].done = true; if (ch.activeBeat < ch.beats.length - 1) ch.activeBeat++; persist(true); renderWriteTab(); }
+
+  // Insert Templates
+  function insertChoiceTemplate() { insertTextAtCursor(`\n[CHOICE]\n* Option A (Score +1)\n  Immediate response...\n* Option B\n  Immediate response...\n[ENDCHOICE]\n`); }
+  function insertLabelTemplate() { insertTextAtCursor(`\n[LABEL: scene_anchor]\n`); }
+  function insertGotoTemplate() { insertTextAtCursor(`\n[GOTO: ${getLabelsInChapter(curCh())[0] || 'merge_point'}]\n`); }
+  function openConditionModal() {
+    const allVars = Object.keys(getAllBookVariables(curBook()));
+    document.getElementById('known-vars-list').innerHTML = allVars.map(v => `<option value="${escXml(v)}">`).join('');
+    document.getElementById('cond-var-input').value = allVars[0] || '';
+    document.getElementById('cond-true-text').value = '';
+    document.getElementById('cond-false-text').value = '';
+    document.getElementById('cond-backdrop').classList.add('open');
+  }
+  function closeConditionModal(e) { if (!e || e.target.id === 'cond-backdrop') document.getElementById('cond-backdrop').classList.remove('open'); }
+  function insertConditionBlock() {
+    const v = document.getElementById('cond-var-input').value.trim() || 'Score';
+    const op = document.getElementById('cond-op-select').value;
+    const val = document.getElementById('cond-val-input').value || '1';
+    const t = document.getElementById('cond-true-text').value.trim() || 'Text when true...';
+    const f = document.getElementById('cond-false-text').value.trim();
+    ensureVariableInLore(curBook(), v);
+    insertTextAtCursor(f ? `\n[IF ${v} ${op} ${val}]\n${t}\n[ELSE]\n${f}\n[ENDIF]\n` : `\n[IF ${v} ${op} ${val}]\n${t}\n[ENDIF]\n`);
+    closeConditionModal();
+  }
+
+  // Conditionals, Gotos, Inline Choices Parsing
+  function evaluateConditionals(raw, vars) {
+    return raw.replace(/\[IF\s+(.+?)\s*(>=|<=|==|>|<)\s*(-?\d+)\]([\s\S]*?)\[ENDIF\]/gi, (_, vn, op, tgt, body) => {
+      const parts = body.split(/\[ELSE\]/i);
+      return (checkCondition(vars, vn, op, tgt) ? parts[0] : (parts[1] || '')).trim();
+    });
+  }
+  function resolveDirectGotos(raw, book) {
+    let rem = raw, out = [], chapterJumpTarget = null, safety = 0;
+    while (rem.length > 0 && safety++ < 40) {
+      const m = rem.match(/\[(GOTO|GOTO_CH):\s*([^\]]+)\]/i);
+      if (!m) { out.push(rem); break; }
+      const before = rem.slice(0, m.index).trim();
+      if (before) out.push(before);
+      const after = rem.slice(m.index + m[0].length);
+      if (m[1].toUpperCase() === 'GOTO_CH') {
+        const [chT, lbl] = m[2].trim().split('#').map(s => s.trim());
+        const idx = book.chapters.findIndex(c => (c.title || '').toLowerCase() === chT.toLowerCase());
+        if (idx >= 0) chapterJumpTarget = { chIdx: idx, label: lbl ? slugifyLabel(lbl) : '' };
+        break;
+      } else {
+        const lm = after.match(new RegExp(`\\[LABEL:\\s*${slugifyLabel(m[2])}\\s*\\]`, 'i'));
+        rem = lm ? after.slice(lm.index + lm[0].length).trim() : after.trim();
+      }
+    }
+    return { text: out.join('\n\n'), chapterJumpTarget };
+  }
+  function parseInlineChoiceBlock(blockText) {
+    const options = []; let cur = null;
+    blockText.split(/\r?\n/).forEach(line => {
+      const tr = line.trim();
+      if (tr.startsWith('* ')) {
+        if (cur) options.push(cur);
+        let rest = tr.slice(2).trim(), gotoLabel = '', gotoChapter = '';
+        const chM = rest.match(/->\s*\[CHAPTER:\s*([^\]]+)\]/i);
+        if (chM) { gotoChapter = chM[1].trim(); rest = rest.replace(chM[0], '').trim(); }
+        const lbM = rest.match(/->\s*\[GOTO:\s*([^\]]+)\]/i);
+        if (lbM) { gotoLabel = slugifyLabel(lbM[1]); rest = rest.replace(lbM[0], '').trim(); }
+        const effects = [], efM = rest.match(/\(([^)]+)\)\s*$/);
+        if (efM) {
+          efM[1].split(',').forEach(p => { const m = p.trim().match(/^(.+?)\s*(\+|-|=)\s*(-?\d+)$/); if (m) effects.push({ varName: m[1].trim(), op: m[2], val: Number(m[3]) }); });
+          rest = rest.replace(efM[0], '').trim();
+        }
+        cur = { label: rest, effects, gotoLabel, gotoChapter, reactionLines: [] };
+      } else if (cur && tr) cur.reactionLines.push(tr);
+    });
+    if (cur) options.push(cur);
+    return options;
+  }
+  function selectInlinePlayChoice(choiceKey, optIdx, encodedOpt) {
+    const book = curBook(), opt = JSON.parse(decodeURIComponent(encodedOpt)), vars = getAllBookVariables(book);
+    (opt.effects || []).forEach(e => {
+      const k = (e.varName || '').trim(); if (!k) return;
+      const cv = Number(vars[k]) || 0;
+      vars[k] = e.op === '+' ? cv + e.val : e.op === '-' ? cv - e.val : e.val;
+    });
+    book.playState.vars = vars;
+    book.playState.inlineChoicesMade[choiceKey] = opt;
+    if (opt.gotoChapter) {
+      const idx = book.chapters.findIndex(c => (c.title || '').toLowerCase() === opt.gotoChapter.split('#')[0].trim().toLowerCase());
+      if (idx >= 0) { book.chIdx = idx; book.playState.activeLabel = ''; book.playState.inlineChoicesMade = {}; persist(true); renderActiveTab(); return; }
+    }
+    if (opt.gotoLabel) book.playState.activeLabel = opt.gotoLabel;
+    persist(false); renderPlaytestView();
+  }
+  function executeCrossChapterGoto(targetChIdx, targetLbl) {
+    const book = curBook();
+    book.chIdx = targetChIdx; book.playState.activeLabel = targetLbl || ''; book.playState.inlineChoicesMade = {};
+    persist(true); renderActiveTab();
+  }
+
+  // Exports
+  function buildStoryTextForBook(book) {
+    return `# ${book.title}\n\n` + book.chapters.map((c, i) => `=== ${c.title || 'Section ' + (i + 1)} ===\n\n${c.text}`).join('\n\n\n');
+  }
+  function buildOutlineTextForBook(book) {
+    return `# ${book.title} — Outline\n\n` + book.chapters.map((c, i) => `=== ${c.title || 'Section ' + (i + 1)} ===\n` + (c.beats.map((b, idx) => `${idx + 1}. [${b.kind}] ${b.text || b.labelName || ''}`).join('\n') || '(empty)')).join('\n\n');
+  }
+  function buildLoreTextForBook(book) {
+    return `# ${book.title} — Notes\n\n` + (book.loreGroups || []).map(g => `=== ${g.title || 'Group'} ===\n` + (g.items || []).map(i => `[${i.type}] ${i.name}\n${i.details}`).join('\n\n')).join('\n\n');
+  }
+  function buildSugarCubeTweeForBook(book) {
+    const start = (book.chapters[0]?.title || 'Chapter 1').trim();
+    const passages = [
+      `:: StoryTitle\n${book.title}`,
+      `:: StoryData\n${JSON.stringify({ ifid: "D674C58C-DEFA-4F70-B7A2-27742230C0FC", format: "SugarCube", "format-version": "2.36.1", start }, null, 2)}`
+    ];
+    const vars = getAllBookVariables(book);
+    const initLines = Object.keys(vars).map(k => `<<set ${slugifySugarVar(k)} to ${Number(vars[k]) || 0}>>`);
+    if (book.features.useTime) {
+      initLines.push(`<<set $day to 1>>`);
+      initLines.push(`<<set $period to "Morning">>`);
+    }
+    if (initLines.length) passages.push(`:: StoryInit\n${initLines.join('\n')}`);
+
+    book.chapters.forEach((ch, idx) => {
+      let body = htmlToSugarCubeMarkup(ch.html || plainToHtml(ch.text || ''));
+      body = body.replace(/\[IF\s+(.+?)\s*(>=|<=|==|>|<)\s*(-?\d+)\]([\s\S]*?)\[ENDIF\]/gi, (_, vn, op, tgt, b) => {
+        const p = b.split(/\[ELSE\]/i);
+        return p[1] !== undefined ? `<<if ${slugifySugarVar(vn)} ${op === '==' ? 'is' : op} ${tgt}>>\n${p[0].trim()}\n<<else>>\n${p[1].trim()}\n<</if>>` : `<<if ${slugifySugarVar(vn)} ${op === '==' ? 'is' : op} ${tgt}>>\n${p[0].trim()}\n<</if>>`;
+      });
+      if (book.features.sandbox && ch.travelTo?.length) {
+        body += '\n\n' + ch.travelTo.map(tIdx => `[[Go to ${chapterLabel(book, tIdx)}->${chapterLabel(book, tIdx)}]]`).join('\n');
+      }
+      passages.push(`:: ${(ch.title || 'Section ' + (idx + 1)).trim()}\n${body}`);
+    });
+    return passages.join('\n\n');
+  }
+
+  function download(name, content, type, subFolder = "") {
+    if (window.AndroidStorage && window.AndroidStorage.saveFile) { window.AndroidStorage.saveFile(subFolder, name, content, false); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click();
+  }
+  function exportSugarCubeTwee() { const f = safeFolderName(curBook().title); download(`${f}_SugarCube.twee`, buildSugarCubeTweeForBook(curBook()), 'text/plain', f); }
+  function copySugarCubeTwee() { copyToClipboard(buildSugarCubeTweeForBook(curBook()), 'SugarCube (.twee)'); }
+  function exportTxt() { const f = safeFolderName(curBook().title); download(`${f}_Draft.txt`, buildStoryTextForBook(curBook()), 'text/plain', f); }
+  function exportOutlineTxt() { const f = safeFolderName(curBook().title); download(`${f}_Outline.txt`, buildOutlineTextForBook(curBook()), 'text/plain', f); }
+  function exportJson() { download('Story_Library_Backup.json', JSON.stringify(lib, null, 2), 'application/json'); }
+  function copyToClipboard(text, label) {
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => showToast(label + ' copied!'));
+    else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast(label + ' copied!'); }
+  }
+  function copyStory() { copyToClipboard(buildStoryTextForBook(curBook()), 'Draft'); }
+  function copyOutline() { copyToClipboard(buildOutlineTextForBook(curBook()), 'Outline'); }
+  function copyLore() { copyToClipboard(buildLoreTextForBook(curBook()), 'Notes'); }
+  function importPastedBeats() {
+    const box = document.getElementById('paste-import-box'), raw = box.value.trim();
+    if (!raw) return showToast('Paste some lines first!');
+    const lines = (/\n\s*\n/.test(raw) ? raw.split(/\n\s*\n/) : raw.split(/\r?\n/)).map(l => l.trim()).filter(Boolean);
+    lines.forEach(l => curCh().beats.push({ kind: 'story', text: l, done: false }));
+    box.value = ''; persist(true); switchTab('outline'); showToast(`Added ${lines.length} beats`);
+  }
+  function importPastedStory() {
+    const box = document.getElementById('paste-import-box'), raw = box.value.trim();
+    if (!raw) return showToast('Paste some text first!');
+    const ch = curCh();
+    ch.html = ch.html ? ch.html + '<div><br></div>' + plainToHtml(raw) : plainToHtml(raw);
+    ch.text = htmlToPlain(ch.html);
+    box.value = ''; persist(true); switchTab('write'); showToast('Added to draft');
+  }
+  function importJson(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const p = JSON.parse(ev.target.result);
+        if (p?.books?.length) { p.books.forEach(normalizeBookData); lib = p; persist(true); switchTab('shelf'); showToast('Backup loaded!'); }
+        else alert('Invalid backup file.');
+      } catch { alert('Invalid backup file.'); }
+    };
+    r.readAsText(f);
+  }
+
+  // AI Helper
+  function saveApiKey(val) { apiKey = val.trim(); localStorage.setItem('storyHelper_freeKey', apiKey); updateKeyStatus(); }
+  function updateKeyStatus() {
+    const s = document.getElementById('ai-status-text');
+    if (!apiKey) { s.textContent = "Paste a Groq (gsk_...) or OpenRouter (sk-or-...) key, then tap Test."; s.style.color = "var(--muted)"; }
+    else { s.textContent = "Key saved. Tap Test AI Connection to verify."; s.style.color = "var(--accent)"; }
+  }
+  async function callAiProvider(messages, maxTokens = 260) {
+    if (!apiKey) throw new Error("No API key entered on the Save tab.");
+    const isGroq = apiKey.startsWith('gsk_');
+    const res = await fetch(isGroq ? "https://api.groq.com/openai/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+      body: JSON.stringify({ model: isGroq ? "llama-3.3-70b-versatile" : "openrouter/free", messages, temperature: 0.85, max_tokens: maxTokens })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json?.error?.message || `HTTP ${res.status}`);
+    return { text: json.choices[0].message.content.trim(), provider: isGroq ? "GROQ" : "OPENROUTER" };
+  }
+  async function testAiConnection() {
+    const s = document.getElementById('ai-status-text');
+    s.textContent = "Testing...";
+    try { const r = await callAiProvider([{ role: "user", content: "Reply READY" }], 10); s.textContent = `✅ Connected to ${r.provider}!`; s.style.color = "#16a34a"; }
+    catch (e) { s.textContent = `❌ ${e.message}`; s.style.color = "#ef4444"; }
+  }
+  async function openHelper() {
+    document.getElementById('backdrop').classList.add('open');
+    document.getElementById('prompt-text').textContent = "Reading your draft...";
+    document.getElementById('starter-box').style.display = 'none';
+    if (!apiKey) {
+      document.getElementById('helper-tag').textContent = "OFFLINE TIP";
+      document.getElementById('prompt-text').textContent = "Add a free Groq or OpenRouter key on the Save tab for live AI suggestions, or continue from your last sentence.";
+      currentContinuation = "Before anything else could be said, the room went completely still.";
+      document.getElementById('starter-text').textContent = currentContinuation;
+      document.getElementById('starter-box').style.display = 'block';
+      return;
+    }
+    try {
+      const res = await callAiProvider([
+        { role: "system", content: "Output ONLY:\nANALYSIS: <1-2 short sentences>\nNEXT_LINES: <2-3 sentences continuing the draft>" },
+        { role: "user", content: `Draft:\n${(curCh().text || '').slice(-1500)}` }
+      ]);
+      const parts = res.text.split(/NEXT_LINES\s*:/i);
+      document.getElementById('helper-tag').textContent = res.provider;
+      document.getElementById('prompt-text').textContent = (parts[0] || '').replace(/ANALYSIS\s*:/i, '').trim();
+      currentContinuation = (parts[1] || parts[0] || '').trim();
+      document.getElementById('starter-text').textContent = currentContinuation;
+      document.getElementById('starter-box').style.display = 'block';
+    } catch (e) {
+      document.getElementById('prompt-text').textContent = `⚠️ ${e.message}`;
+    }
+  }
+  function refreshHelper() { openHelper(); }
+  function closeHelper(e) { if (!e || e.target.id === 'backdrop') document.getElementById('backdrop').classList.remove('open'); }
+  function insertStarter() { insertTextAtCursor(' ' + currentContinuation); closeHelper(); }
+  function insertSkip() { insertTextAtCursor('\n[Write later]\n'); closeHelper(); }
+  function toggleDumpBox() { const b = document.getElementById('dump-box'); b.classList.toggle('show'); document.getElementById('dump-save-btn').style.display = b.classList.contains('show') ? 'block' : 'none'; b.value = curCh().note || ''; }
+  function saveDump() { curCh().note = document.getElementById('dump-box').value; persist(true); renderWriteTab(); closeHelper(); }
+  function clearNote() { curCh().note = ''; persist(true); renderWriteTab(); }
+
+  initMapPanning();
+  renderActiveTab();
+</script>
+</body>
+</html>
